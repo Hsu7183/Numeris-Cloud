@@ -464,7 +464,7 @@
       ]
     }
   ],
-  "report_date": "2026-11-29",
+  "report_date": "2026-11-30",
   "target_date": "2026-11-30",
   "provisional": true,
   "remaining_groups": [
@@ -565,7 +565,7 @@
       "star": 8
     }
   ],
-  "generated_at": "2026-11-29T19:48:47.795819+08:00",
+  "generated_at": "2026-11-30T04:59:30.007287+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -657,27 +657,11 @@
       "count": 9
     },
     {
-      "number": 28,
-      "count": 9
-    },
-    {
       "number": 30,
       "count": 9
     },
     {
-      "number": 32,
-      "count": 9
-    },
-    {
-      "number": 2,
-      "count": 8
-    },
-    {
       "number": 13,
-      "count": 8
-    },
-    {
-      "number": 18,
       "count": 8
     },
     {
@@ -685,7 +669,19 @@
       "count": 8
     },
     {
+      "number": 28,
+      "count": 8
+    },
+    {
+      "number": 32,
+      "count": 8
+    },
+    {
       "number": 1,
+      "count": 7
+    },
+    {
+      "number": 2,
       "count": 7
     },
     {
@@ -709,6 +705,10 @@
       "count": 7
     },
     {
+      "number": 18,
+      "count": 7
+    },
+    {
       "number": 33,
       "count": 7
     },
@@ -722,10 +722,6 @@
     },
     {
       "number": 20,
-      "count": 6
-    },
-    {
-      "number": 27,
       "count": 6
     },
     {
@@ -746,6 +742,10 @@
     },
     {
       "number": 23,
+      "count": 5
+    },
+    {
+      "number": 27,
       "count": 5
     },
     {
@@ -1049,21 +1049,10 @@
     ]
   },
   "california_daily": {
-    "report_date": "2026-11-29",
-    "status": "current",
-    "draw": {
-      "draw_date": "2026-11-29",
-      "draw_no": "12075",
-      "numbers": [
-        2,
-        18,
-        27,
-        28,
-        32
-      ],
-      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
-    },
-    "checked_at": "2026-11-29T19:48:43.568128+08:00",
+    "report_date": "2026-11-30",
+    "status": "pending",
+    "draw": null,
+    "checked_at": "2026-11-30T04:59:24.894617+08:00",
     "errors": []
   },
   "score_colors": [
