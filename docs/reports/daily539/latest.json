@@ -464,8 +464,8 @@
       ]
     }
   ],
-  "report_date": "2026-12-03",
-  "target_date": "2026-12-03",
+  "report_date": "2026-12-04",
+  "target_date": "2026-12-04",
   "provisional": true,
   "remaining_groups": [
     {
@@ -481,16 +481,18 @@
       "available": true
     },
     {
-      "source_date": "2026-12-01",
+      "source_date": "2026-12-02",
       "offset": 2,
       "numbers": [],
       "available": false
     },
     {
-      "source_date": "2026-11-21",
+      "source_date": "2026-11-23",
       "offset": 11,
       "numbers": [
-        20
+        7,
+        22,
+        30
       ],
       "available": true
     },
@@ -505,10 +507,13 @@
   ],
   "remaining_numbers": [
     4,
+    7,
     12,
     17,
     20,
+    22,
     28,
+    30,
     34
   ],
   "stars": [
@@ -553,7 +558,7 @@
       "star": 8
     }
   ],
-  "generated_at": "2026-12-03T10:01:47.366758+08:00",
+  "generated_at": "2026-12-04T02:03:55.237720+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -1036,10 +1041,10 @@
     ]
   },
   "california_daily": {
-    "report_date": "2026-12-03",
+    "report_date": "2026-12-04",
     "status": "pending",
     "draw": null,
-    "checked_at": "2026-12-03T10:01:41.729683+08:00",
+    "checked_at": "2026-12-04T02:03:49.176490+08:00",
     "errors": []
   },
   "score_colors": [

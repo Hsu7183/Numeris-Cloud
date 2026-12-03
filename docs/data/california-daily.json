@@ -1,8 +1,8 @@
 {
-  "report_date": "2026-12-03",
+  "report_date": "2026-12-04",
   "status": "pending",
   "draw": null,
-  "checked_at": "2026-12-03T10:01:41.729683+08:00",
+  "checked_at": "2026-12-04T02:03:49.176490+08:00",
   "errors": [],
   "draws": {
     "2026-11-24": {
@@ -1298,6 +1298,18 @@
         31,
         32,
         35
+      ],
+      "source_url": "https://webthirdthrees.sc888.net/index.php?s=/LotteryFan/index"
+    },
+    "2026-12-03": {
+      "draw_date": "2026-12-03",
+      "draw_no": "12079",
+      "numbers": [
+        3,
+        4,
+        6,
+        13,
+        38
       ],
       "source_url": "https://webthirdthrees.sc888.net/index.php?s=/LotteryFan/index"
     }
