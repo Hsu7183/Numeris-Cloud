@@ -87,3 +87,12 @@ tbody tr:nth-child(5n) td,tbody tr:nth-child(5n) th { border-bottom:2px solid #5
 .score-line-item .rank-pair b,.score-item .rank-pair b{transform:translate(-50%,-50%) scale(1.36)}
 
 .matrix-wrap { overflow-x:auto; } .matrix-wrap table { min-width:1100px; } .matrix-col { width:1.81%; } tbody tr:nth-child(5n) td,tbody tr:nth-child(5n) th { border-bottom:1px solid var(--grid); } tbody tr:nth-child(6n) td,tbody tr:nth-child(6n) th { border-bottom:2px solid #5b876e; }
+
+/* Align all 49 upper-ranking cells within the page, without horizontal scrolling. */
+.score-section{min-width:0;max-width:100%;container-type:inline-size}
+.score-scroll{width:100%;max-width:100%;overflow:visible}
+.score-scroll .score-line{width:100%;min-width:0;max-width:100%;grid-template-columns:repeat(49,minmax(0,1fr))}
+.score-line-item{min-width:0;height:76px}
+.score-line-item>span{left:50%;top:4px;transform:translateX(-50%);font-size:clamp(1px,.55cqw,8px);line-height:10px;white-space:nowrap}
+.score-line-item .rank-pair b{left:50%;top:50%;width:clamp(5px,1.6cqw,26px);height:clamp(5px,1.6cqw,26px);font-size:clamp(3px,1cqw,16px);transform:translate(-50%,-50%)}
+.score-line-item .rank-pair strong{left:50%;right:auto;top:auto;bottom:5px;transform:translateX(-50%);font-size:clamp(1px,.65cqw,10px);line-height:12px}

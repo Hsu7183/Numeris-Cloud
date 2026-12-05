@@ -1,5 +1,20 @@
 /* Shared ranking layout; counts remain counts and scores retain their colors. */
 body .ranking-layout-cell{position:relative!important;height:72px!important;padding:0!important;counter-increment:none}
-body .ranking-layout-cell .ranking-layout-ball{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:clamp(14px,1.4vw,26px)!important;height:clamp(14px,1.4vw,26px)!important;border:1px solid currentColor!important;border-radius:50%!important;font:700 clamp(8px,.85vw,13px)/1 Arial,sans-serif!important;padding:0!important;margin:0!important;white-space:nowrap}
+body .ranking-layout-cell .ranking-layout-ball{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:clamp(18px,2vw,32px)!important;height:clamp(18px,2vw,32px)!important;border:1px solid currentColor!important;border-radius:50%!important;font:700 clamp(11px,1.2vw,18px)/1 Arial,sans-serif!important;padding:0!important;margin:0!important;white-space:nowrap}
 body .ranking-layout-cell .ranking-layout-rank{position:absolute!important;left:3px!important;top:3px!important;display:block!important;color:#718078;font:400 9px/12px Arial,sans-serif!important;background:transparent!important;padding:0!important}
-body .ranking-layout-cell .ranking-layout-value{position:absolute!important;right:3px!important;bottom:4px!important;left:auto!important;top:auto!important;display:block!important;font:400 12px/14px Arial,sans-serif!important;opacity:1!important;margin:0!important;padding:0!important;background:transparent!important;white-space:nowrap}
+body .ranking-layout-cell .ranking-layout-value{position:absolute!important;right:3px!important;bottom:4px!important;left:auto!important;top:auto!important;display:block!important;font:400 10px/12px Arial,sans-serif!important;opacity:1!important;margin:0!important;padding:0!important;background:transparent!important;white-space:nowrap}
+
+/* Historical position hits: aligned rank / ball / count, with readable column widths. */
+#position-hits.ranking-strip{max-width:100%;overflow-x:auto!important}
+#position-hits.ranking-strip table{min-width:2028px!important;table-layout:fixed}
+#position-hits .ranking-layout-cell{height:84px!important;width:52px!important}
+#position-hits .ranking-layout-rank{left:50%!important;right:auto!important;transform:translateX(-50%);text-align:center;white-space:nowrap;top:5px!important}
+#position-hits .ranking-layout-value{left:50%!important;right:auto!important;transform:translateX(-50%);text-align:center;bottom:5px!important}
+
+/* Fit all 39 historical positions within the available page width. */
+#position-hits.ranking-strip{container-type:inline-size;min-width:0!important;overflow:visible!important}
+#position-hits.ranking-strip table{width:100%!important;min-width:0!important;table-layout:fixed}
+#position-hits .ranking-layout-cell{width:calc(100% / 39)!important;min-width:0!important}
+#position-hits .ranking-layout-rank{font-size:clamp(1px,.65cqw,9px)!important}
+#position-hits .ranking-layout-ball{width:clamp(5px,1.8cqw,28px)!important;height:clamp(5px,1.8cqw,28px)!important;font-size:clamp(3px,1.1cqw,16px)!important}
+#position-hits .ranking-layout-value{font-size:clamp(1px,.72cqw,10px)!important}

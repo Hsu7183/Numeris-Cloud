@@ -7,7 +7,7 @@
     const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const version = encodeURIComponent(data.generated_at);
     for (const card of cards) {
-      card.querySelector('[data-report-status]').textContent = `${data.report_date} 總表｜開獎日期 ${data.cutoff.draw_date}（${data.cutoff.draw_no} 期）`;
+      card.querySelector('[data-report-status]').textContent = `${data.report_date} 總表｜資料截至 ${data.cutoff.draw_date}（${data.cutoff.draw_no} 期）`;
       card.querySelector('[data-report-note]').textContent =
         (data.report_date < today ? '目前顯示最近成功產生的存檔；今日報表尚待更新。' : '') +
         '左下第一格：遺漏3、1、8、9期號碼；依總表截止日重算。';

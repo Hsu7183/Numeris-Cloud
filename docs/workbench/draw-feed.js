@@ -1,8 +1,10 @@
 "use strict";
 
 window.NumerisDrawFeed = (() => {
-  // Use the same published GitHub snapshot from FastAPI and GitHub Pages.
-  const base = "https://raw.githubusercontent.com/Hsu7183/Numeris-Cloud/main/docs/data/";
+  // Follow this site's snapshot so local scheduled updates are visible locally.
+  const base = location.protocol === "file:"
+    ? "https://raw.githubusercontent.com/Hsu7183/Numeris-Cloud/main/docs/data/"
+    : new URL("../data/", document.currentScript.src).href;
   const options = {
     daily539: { file: "539-workbench.json", size: 5, max: 39 },
     lotto649: { file: "lotto649.json", size: 6, max: 49 },

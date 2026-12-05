@@ -1,10 +1,10 @@
 (() => {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("649-ranking-layout.css?v=1", document.currentScript.src).href;
+  css.href = new URL("649-ranking-layout.css?v=6", document.currentScript.src).href;
   document.head.appendChild(css);
   function arrange() {
-    document.querySelectorAll("#numbers.row .cell, .compact-hit-ranking td, #latest-ranking td, #position-hits td").forEach((cell) => {
+    document.querySelectorAll("#numbers.row .cell, #numbers.ranking-strip td, .compact-hit-ranking td, #latest-ranking td, #position-hits td").forEach((cell) => {
       if (cell.dataset.rankLayout) return;
       const ball = cell.querySelector(".ball, b, .position-ball");
       const value = cell.querySelector(".count, .hits, .position-hit-count") || cell.querySelector("small");

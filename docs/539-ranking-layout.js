@@ -1,7 +1,7 @@
 (() => {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("539-ranking-layout.css?v=1", document.currentScript.src).href;
+  css.href = new URL("539-ranking-layout.css?v=5", document.currentScript.src).href;
   document.head.appendChild(css);
   function arrange() {
     document.querySelectorAll("#numbers.row .cell, .compact-hit-ranking td, #latest-ranking td, #position-hits td").forEach((cell) => {
