@@ -550,7 +550,7 @@
       "star": 9
     }
   ],
-  "generated_at": "2026-12-07T06:45:28.528529+08:00",
+  "generated_at": "2026-12-07T20:03:06.135144+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -615,7 +615,7 @@
   "whole_report_number_counts": [
     {
       "number": 5,
-      "count": 12
+      "count": 13
     },
     {
       "number": 12,
@@ -662,6 +662,10 @@
       "count": 8
     },
     {
+      "number": 18,
+      "count": 8
+    },
+    {
       "number": 27,
       "count": 8
     },
@@ -671,10 +675,6 @@
     },
     {
       "number": 16,
-      "count": 7
-    },
-    {
-      "number": 18,
       "count": 7
     },
     {
@@ -698,6 +698,10 @@
       "count": 6
     },
     {
+      "number": 14,
+      "count": 6
+    },
+    {
       "number": 15,
       "count": 6
     },
@@ -710,6 +714,10 @@
       "count": 6
     },
     {
+      "number": 29,
+      "count": 6
+    },
+    {
       "number": 37,
       "count": 6
     },
@@ -719,14 +727,6 @@
     },
     {
       "number": 11,
-      "count": 5
-    },
-    {
-      "number": 14,
-      "count": 5
-    },
-    {
-      "number": 29,
       "count": 5
     },
     {
@@ -746,6 +746,10 @@
       "count": 4
     },
     {
+      "number": 26,
+      "count": 4
+    },
+    {
       "number": 38,
       "count": 4
     },
@@ -759,10 +763,6 @@
     },
     {
       "number": 21,
-      "count": 3
-    },
-    {
-      "number": 26,
       "count": 3
     },
     {
@@ -1018,9 +1018,20 @@
   },
   "california_daily": {
     "report_date": "2026-12-07",
-    "status": "pending",
-    "draw": null,
-    "checked_at": "2026-12-07T06:45:23.444646+08:00",
+    "status": "current",
+    "draw": {
+      "draw_date": "2026-12-07",
+      "draw_no": "12083",
+      "numbers": [
+        5,
+        14,
+        18,
+        26,
+        29
+      ],
+      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
+    },
+    "checked_at": "2026-12-07T20:03:01.392662+08:00",
     "errors": []
   },
   "score_colors": [
