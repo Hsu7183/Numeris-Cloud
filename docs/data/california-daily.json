@@ -1,19 +1,19 @@
 {
-  "report_date": "2026-12-07",
+  "report_date": "2026-12-08",
   "status": "current",
   "draw": {
-    "draw_date": "2026-12-07",
-    "draw_no": "12083",
+    "draw_date": "2026-12-08",
+    "draw_no": "12084",
     "numbers": [
-      5,
-      14,
-      18,
-      26,
-      29
+      4,
+      13,
+      15,
+      20,
+      21
     ],
     "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
   },
-  "checked_at": "2026-12-07T21:06:51.335065+08:00",
+  "checked_at": "2026-12-08T12:58:14.075202+08:00",
   "errors": [],
   "draws": {
     "2026-11-24": {
@@ -1369,6 +1369,18 @@
         18,
         26,
         29
+      ],
+      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
+    },
+    "2026-12-08": {
+      "draw_date": "2026-12-08",
+      "draw_no": "12084",
+      "numbers": [
+        4,
+        13,
+        15,
+        20,
+        21
       ],
       "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
     }
