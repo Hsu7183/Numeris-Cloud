@@ -556,7 +556,7 @@
       "star": 9
     }
   ],
-  "generated_at": "2026-12-09T09:50:07.461241+08:00",
+  "generated_at": "2026-12-09T23:27:48.785842+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -632,15 +632,15 @@
       "count": 11
     },
     {
+      "number": 20,
+      "count": 11
+    },
+    {
       "number": 25,
       "count": 11
     },
     {
       "number": 19,
-      "count": 10
-    },
-    {
-      "number": 20,
       "count": 10
     },
     {
@@ -656,6 +656,10 @@
       "count": 9
     },
     {
+      "number": 13,
+      "count": 9
+    },
+    {
       "number": 17,
       "count": 9
     },
@@ -664,7 +668,7 @@
       "count": 8
     },
     {
-      "number": 13,
+      "number": 18,
       "count": 8
     },
     {
@@ -677,10 +681,6 @@
     },
     {
       "number": 16,
-      "count": 7
-    },
-    {
-      "number": 18,
       "count": 7
     },
     {
@@ -712,6 +712,10 @@
       "count": 6
     },
     {
+      "number": 29,
+      "count": 6
+    },
+    {
       "number": 33,
       "count": 6
     },
@@ -721,10 +725,6 @@
     },
     {
       "number": 15,
-      "count": 5
-    },
-    {
-      "number": 29,
       "count": 5
     },
     {
@@ -748,6 +748,10 @@
       "count": 4
     },
     {
+      "number": 9,
+      "count": 4
+    },
+    {
       "number": 14,
       "count": 4
     },
@@ -757,10 +761,6 @@
     },
     {
       "number": 4,
-      "count": 3
-    },
-    {
-      "number": 9,
       "count": 3
     },
     {
@@ -1019,9 +1019,20 @@
   },
   "california_daily": {
     "report_date": "2026-12-09",
-    "status": "pending",
-    "draw": null,
-    "checked_at": "2026-12-09T09:50:00.184863+08:00",
+    "status": "current",
+    "draw": {
+      "draw_date": "2026-12-09",
+      "draw_no": "12085",
+      "numbers": [
+        9,
+        13,
+        18,
+        20,
+        29
+      ],
+      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
+    },
+    "checked_at": "2026-12-09T23:27:43.757377+08:00",
     "errors": []
   },
   "score_colors": [
