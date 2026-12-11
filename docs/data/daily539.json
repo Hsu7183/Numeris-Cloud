@@ -2,9 +2,69 @@
   "game_name": "今彩539",
   "requested_limit": 200,
   "draw_count": 200,
-  "latest_draw_no": "115000293",
-  "latest_draw_date": "2026-12-04",
+  "latest_draw_no": "115000298",
+  "latest_draw_date": "2026-12-10",
   "draws": [
+    {
+      "draw_no": "115000298",
+      "draw_date": "2026-12-10",
+      "numbers": [
+        2,
+        14,
+        30,
+        32,
+        39
+      ],
+      "source_status": "official"
+    },
+    {
+      "draw_no": "115000297",
+      "draw_date": "2026-12-09",
+      "numbers": [
+        10,
+        11,
+        12,
+        25,
+        26
+      ],
+      "source_status": "official"
+    },
+    {
+      "draw_no": "115000296",
+      "draw_date": "2026-12-08",
+      "numbers": [
+        5,
+        14,
+        21,
+        23,
+        30
+      ],
+      "source_status": "official"
+    },
+    {
+      "draw_no": "115000295",
+      "draw_date": "2026-12-07",
+      "numbers": [
+        9,
+        19,
+        31,
+        33,
+        38
+      ],
+      "source_status": "official"
+    },
+    {
+      "draw_no": "115000294",
+      "draw_date": "2026-12-05",
+      "numbers": [
+        1,
+        17,
+        18,
+        22,
+        39
+      ],
+      "source_status": "official"
+    },
     {
       "draw_no": "115000293",
       "draw_date": "2026-12-04",
@@ -2342,66 +2402,6 @@
         24,
         38,
         39
-      ],
-      "source_status": "official"
-    },
-    {
-      "draw_no": "115000098",
-      "draw_date": "2026-04-21",
-      "numbers": [
-        1,
-        6,
-        14,
-        26,
-        28
-      ],
-      "source_status": "official"
-    },
-    {
-      "draw_no": "115000097",
-      "draw_date": "2026-04-20",
-      "numbers": [
-        3,
-        4,
-        5,
-        20,
-        36
-      ],
-      "source_status": "official"
-    },
-    {
-      "draw_no": "115000096",
-      "draw_date": "2026-04-18",
-      "numbers": [
-        7,
-        25,
-        26,
-        29,
-        31
-      ],
-      "source_status": "official"
-    },
-    {
-      "draw_no": "115000095",
-      "draw_date": "2026-04-17",
-      "numbers": [
-        1,
-        2,
-        7,
-        16,
-        26
-      ],
-      "source_status": "official"
-    },
-    {
-      "draw_no": "115000094",
-      "draw_date": "2026-04-16",
-      "numbers": [
-        6,
-        8,
-        12,
-        21,
-        30
       ],
       "source_status": "official"
     }
@@ -6642,6 +6642,6 @@
       ]
     }
   ],
-  "generated_at": "2026-12-05T16:08:24.197941+08:00",
+  "generated_at": "2026-12-11T19:36:52.924825+08:00",
   "source": "台灣彩券官方資料"
 }
