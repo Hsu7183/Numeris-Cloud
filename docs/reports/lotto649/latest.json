@@ -568,8 +568,8 @@
       ]
     }
   ],
-  "report_date": "2026-12-12",
-  "target_date": "2026-12-12",
+  "report_date": "2026-12-13",
+  "target_date": "2026-12-14",
   "provisional": false,
   "remaining_groups": [],
   "remaining_numbers": [],
@@ -615,7 +615,7 @@
       "star": 6
     }
   ],
-  "generated_at": "2026-12-12T05:53:54.957609+08:00",
+  "generated_at": "2026-12-13T06:17:54.760208+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -680,7 +680,7 @@
   "whole_report_number_counts": [
     {
       "number": 36,
-      "count": 13
+      "count": 14
     },
     {
       "number": 40,
@@ -699,15 +699,15 @@
       "count": 10
     },
     {
+      "number": 13,
+      "count": 10
+    },
+    {
       "number": 48,
       "count": 10
     },
     {
-      "number": 6,
-      "count": 9
-    },
-    {
-      "number": 13,
+      "number": 9,
       "count": 9
     },
     {
@@ -715,7 +715,7 @@
       "count": 8
     },
     {
-      "number": 9,
+      "number": 6,
       "count": 8
     },
     {
@@ -724,6 +724,10 @@
     },
     {
       "number": 17,
+      "count": 8
+    },
+    {
+      "number": 22,
       "count": 8
     },
     {
@@ -751,20 +755,12 @@
       "count": 7
     },
     {
-      "number": 22,
-      "count": 7
-    },
-    {
-      "number": 25,
-      "count": 7
-    },
-    {
       "number": 31,
       "count": 7
     },
     {
-      "number": 1,
-      "count": 6
+      "number": 39,
+      "count": 7
     },
     {
       "number": 19,
@@ -779,7 +775,7 @@
       "count": 6
     },
     {
-      "number": 23,
+      "number": 25,
       "count": 6
     },
     {
@@ -795,12 +791,12 @@
       "count": 6
     },
     {
-      "number": 39,
+      "number": 46,
       "count": 6
     },
     {
-      "number": 46,
-      "count": 6
+      "number": 1,
+      "count": 5
     },
     {
       "number": 11,
@@ -815,19 +811,23 @@
       "count": 5
     },
     {
+      "number": 23,
+      "count": 5
+    },
+    {
+      "number": 38,
+      "count": 5
+    },
+    {
+      "number": 41,
+      "count": 5
+    },
+    {
       "number": 47,
       "count": 5
     },
     {
-      "number": 2,
-      "count": 4
-    },
-    {
       "number": 18,
-      "count": 4
-    },
-    {
-      "number": 26,
       "count": 4
     },
     {
@@ -835,19 +835,7 @@
       "count": 4
     },
     {
-      "number": 33,
-      "count": 4
-    },
-    {
       "number": 37,
-      "count": 4
-    },
-    {
-      "number": 38,
-      "count": 4
-    },
-    {
-      "number": 41,
       "count": 4
     },
     {
@@ -859,7 +847,19 @@
       "count": 4
     },
     {
+      "number": 49,
+      "count": 4
+    },
+    {
+      "number": 2,
+      "count": 3
+    },
+    {
       "number": 5,
+      "count": 3
+    },
+    {
+      "number": 26,
       "count": 3
     },
     {
@@ -867,11 +867,11 @@
       "count": 3
     },
     {
-      "number": 42,
+      "number": 33,
       "count": 3
     },
     {
-      "number": 49,
+      "number": 42,
       "count": 3
     }
   ],
@@ -1069,7 +1069,7 @@
     }
   ],
   "ai_brief_comparison": {
-    "source_draw_date": "2026-12-04",
+    "source_draw_date": "2026-12-11",
     "groups": [
       {
         "count": 4,
@@ -1077,32 +1077,34 @@
       },
       {
         "count": 3,
-        "numbers": []
+        "numbers": [
+          36
+        ]
       },
       {
         "count": 2,
         "numbers": [
           8,
-          25,
-          33,
+          13,
           35,
-          40
+          40,
+          41
         ]
       },
       {
         "count": 1,
         "numbers": [
-          1,
-          2,
-          6,
           17,
-          26
+          39,
+          49
         ]
       },
       {
         "count": 0,
         "numbers": [
-          23
+          9,
+          22,
+          38
         ]
       }
     ]
