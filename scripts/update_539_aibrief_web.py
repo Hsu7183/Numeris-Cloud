@@ -26,12 +26,20 @@ def parse(content: str) -> dict:
     date_match = re.search(r"開獎更新日期\s*[:：]\s*(\d{4}/\d{2}/\d{2})", soup.get_text())
     if article is None or date_match is None:
         raise ValueError("來源格式改變，保留上次資料")
-    text = article.get_text(" ", strip=True)
+    text = re.sub(r"[\s*#]+", " ", article.get_text(" ", strip=True))
     if len(text) < 100:
         raise ValueError("文章不完整，保留上次資料")
     ball = r"(?:0?[1-9]|[12]\d|3[0-9])"
     sequence = rf"{ball}(?:\s*[,，、與及和]\s*{ball})*"
-    patterns = [rf"(?<![\d.])({sequence})\s*(?:等)?號", rf"號碼\s*({sequence})(?![\d.])"]
+    # Bare lists without a trailing 號: 21,33,35三合組合 / 比如12、39 / 如2、11、37等.
+    # Only explicitly named balls are included; prose probabilities are never scores.
+    quantifier = r"(?![\d./-])(?!\s*(?:期|年|月|日|週|次|個|位|種|天|%|％))"
+    patterns = [
+        rf"(?<![\d./-])({sequence})\s*(?:等)?號",
+        rf"號碼\s*({sequence})(?![\d./-])",
+        rf"(?<![\d./-])({sequence})\s*(?:二合|三合|四合|五合|組合)",
+        rf"(?:包括|比如|例如|如|留意|納入|參考|考慮|建議)[^。，；！？\d.]{{0,6}}({sequence}){quantifier}",
+    ]
     numbers = set()
     for pattern in patterns:
         for match in re.finditer(pattern, text):

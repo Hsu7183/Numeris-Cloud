@@ -15,7 +15,7 @@ pending=True
 import argparse,subprocess,tempfile,shutil,os
 from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
-from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups
+from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission
 from scripts.daily539_blank_report import calculate_blank_summaries
 from scripts.california_daily import refresh as refresh_california
 ROOT=Path(__file__).resolve().parents[1]
@@ -37,7 +37,8 @@ report_tables=calculate_blank_summaries(ROOT, include_ai=True)
 blank_summaries=report_tables['blank_summaries']
 ai_brief=report_tables['ai_brief']
 omissions=omission_groups(data['draws'],data['cutoff']['draw_date'])
-report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions)
+longest=longest_omission(data['draws'],data['cutoff']['draw_date'])
+report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,longest)
 provisional=data['cutoff']['draw_date']<(target_date-timedelta(days=1)).isoformat()
 fonts=[os.environ.get('NUMERIS_REPORT_FONT',''),'C:/Windows/Fonts/msjh.ttc','/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc']
 font=next((f for f in fonts if f and Path(f).is_file()),None)
@@ -170,6 +171,17 @@ if combined:
    txt(ox+31,yy,label,size,ink,'left')
   txt(ox+5,oy+ph-12,'定義參考：樂透研究院',5.8,ink,'left')
   txt(ox+5,oy+ph-4,'截至 '+data['cutoff']['draw_date']+'｜當期開出＝漏0',5.5,ink,'left')
+  # Last-omission tail: 11 longest-missing numbers, right of the omission box.
+  lx=X+30*cw+2; lw=R-lx-4; lh=(TOP+hh+16*rh+43)-oy-3
+  rect(lx,oy,lw,lh,'#ffffff','#000000')
+  txt(lx+lw/2,oy+6,'最後遺漏 11 名｜下為漏期',6.4,ink)
+  per=6; ch=(lh-10)/2; cellw=lw/per
+  for i,item in enumerate(longest):
+   r,cc=divmod(i,per)
+   bx2=lx+cc*cellw; by2=oy+10+r*ch
+   rect(bx2,by2,cellw,ch,'#ffffff','#9aa39a')
+   txt(bx2+cellw/2,by2+5.2,f"{item['number']:02}",11,score_style(item['number'])[0])
+   txt(bx2+cellw/2,by2+11.4,f"漏{item['gap']}",4.6,ink)
  if pending:
   fx=X+6; fy=TOP+hh+21*rh+3; fw=19*cw-12; fh=55
   rect(fx,fy,fw,fh,'#fffefb','#a5b5a6')
@@ -290,6 +302,7 @@ metadata['top_summary_numbers']={source:sorted({n for g in data[source] for n in
 metadata['blank_summaries']=blank_summaries
 metadata['ai_brief_comparison']=ai_brief
 metadata['omission_analysis']={'cutoff_date':data['cutoff']['draw_date'],'reference_url':'https://lotto.arclink.com.tw/Lotto39yltj.do','definition':'連續未開出期數；當期開出為0期，依總表官方開獎資料計算','groups':omissions}
+metadata['longest_omission']={'cutoff_date':data['cutoff']['draw_date'],'reference_url':'https://lotto.arclink.com.tw/Lotto39yltj.do','definition':'依最近未出現期數由多至少取最後11名；同漏期依球號升序','items':longest}
 metadata['california_daily']={key:value for key,value in california.items() if key!='draws'}
 metadata['score_colors']=[{'minimum':minimum,'label':label,'foreground':foreground,'background':background} for minimum,label,foreground,background in score_bands]
 (stage/'latest.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

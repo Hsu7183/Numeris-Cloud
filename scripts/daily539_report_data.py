@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from collections import Counter
 
 
-def omission_groups(draws, cutoff_date):
+def number_gaps(draws, cutoff_date, ball_count=39):
     """Latest draw has gap zero; count draws, rather than calendar days."""
     history = sorted((r for r in draws if r['draw_date'] <= cutoff_date),
                      key=lambda r: r['draw_date'], reverse=True)
@@ -15,11 +15,26 @@ def omission_groups(draws, cutoff_date):
             gaps.setdefault(number, gap)
     if len(history) < 10:
         raise ValueError('At least ten draws are required for omission groups')
+    for number in range(1, ball_count + 1):
+        gaps.setdefault(number, len(history))
+    return gaps
+
+
+def omission_groups(draws, cutoff_date, ball_count=39):
+    gaps = number_gaps(draws, cutoff_date, ball_count)
     return [{'gap': gap, 'numbers': sorted(n for n, value in gaps.items() if value == gap)}
             for gap in (3, 1, 8, 9)]
 
 
-def whole_report_counts(data, groups, figure, summaries, brief, california, omissions=(), ball_count=39):
+def longest_omission(draws, cutoff_date, count=11, ball_count=39):
+    """Tail of the omission ranking: the numbers missing for the most draws."""
+    gaps = number_gaps(draws, cutoff_date, ball_count)
+    ranked = sorted(gaps.items(), key=lambda item: (-item[1], item[0]))[:count]
+    return [{'number': number, 'gap': gap} for number, gap in ranked]
+
+
+def whole_report_counts(data, groups, figure, summaries, brief, california, omissions=(),
+                        longest_omission=(), ball_count=39):
     """Count displayed ball entries, excluding grid labels and this ranking itself."""
     counts = Counter({n: 0 for n in range(1, ball_count + 1)})
     counts.update(ball['number'] for ball in data['lastWindowSnapshot'])
@@ -37,6 +52,7 @@ def whole_report_counts(data, groups, figure, summaries, brief, california, omis
     counts.update(n for summary in summaries for group in summary['groups'] for n in group['numbers'])
     counts.update(n for group in brief['groups'] for n in group['numbers'])
     counts.update(n for group in omissions for n in group['numbers'])
+    counts.update(item['number'] for item in longest_omission)
     if california['draw']:
         counts.update(california['draw']['numbers'])
     return [{'number': n, 'count': count}
