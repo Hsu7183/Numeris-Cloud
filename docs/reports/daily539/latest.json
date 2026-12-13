@@ -562,7 +562,7 @@
       "star": 3
     }
   ],
-  "generated_at": "2026-12-13T06:17:22.572881+08:00",
+  "generated_at": "2026-12-13T12:01:56.114362+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -627,19 +627,19 @@
   "whole_report_number_counts": [
     {
       "number": 6,
-      "count": 11
+      "count": 12
     },
     {
       "number": 7,
+      "count": 12
+    },
+    {
+      "number": 3,
       "count": 11
     },
     {
       "number": 12,
       "count": 11
-    },
-    {
-      "number": 3,
-      "count": 10
     },
     {
       "number": 5,
@@ -650,7 +650,7 @@
       "count": 10
     },
     {
-      "number": 28,
+      "number": 39,
       "count": 10
     },
     {
@@ -658,15 +658,23 @@
       "count": 9
     },
     {
+      "number": 20,
+      "count": 9
+    },
+    {
       "number": 24,
       "count": 9
     },
     {
-      "number": 39,
+      "number": 28,
       "count": 9
     },
     {
       "number": 10,
+      "count": 8
+    },
+    {
+      "number": 13,
       "count": 8
     },
     {
@@ -678,10 +686,6 @@
       "count": 8
     },
     {
-      "number": 20,
-      "count": 8
-    },
-    {
       "number": 30,
       "count": 8
     },
@@ -690,20 +694,24 @@
       "count": 8
     },
     {
+      "number": 4,
+      "count": 7
+    },
+    {
       "number": 8,
       "count": 7
     },
     {
-      "number": 13,
+      "number": 11,
       "count": 7
     },
     {
-      "number": 4,
-      "count": 6
+      "number": 17,
+      "count": 7
     },
     {
-      "number": 11,
-      "count": 6
+      "number": 31,
+      "count": 7
     },
     {
       "number": 14,
@@ -714,11 +722,7 @@
       "count": 6
     },
     {
-      "number": 17,
-      "count": 6
-    },
-    {
-      "number": 31,
+      "number": 27,
       "count": 6
     },
     {
@@ -727,6 +731,10 @@
     },
     {
       "number": 36,
+      "count": 6
+    },
+    {
+      "number": 37,
       "count": 6
     },
     {
@@ -754,15 +762,7 @@
       "count": 5
     },
     {
-      "number": 37,
-      "count": 5
-    },
-    {
-      "number": 27,
-      "count": 4
-    },
-    {
-      "number": 38,
+      "number": 35,
       "count": 4
     },
     {
@@ -778,7 +778,7 @@
       "count": 3
     },
     {
-      "number": 35,
+      "number": 38,
       "count": 3
     }
   ],
@@ -933,7 +933,7 @@
     }
   ],
   "ai_brief_comparison": {
-    "source_draw_date": "2026-12-11",
+    "source_draw_date": "2026-12-12",
     "groups": [
       {
         "count": 4,
@@ -941,17 +941,15 @@
       },
       {
         "count": 3,
-        "numbers": [
-          28,
-          32
-        ]
+        "numbers": []
       },
       {
         "count": 2,
         "numbers": [
           12,
           30,
-          34
+          31,
+          39
         ]
       },
       {
@@ -959,8 +957,7 @@
         "numbers": [
           3,
           14,
-          15,
-          24,
+          17,
           29,
           36
         ]
@@ -970,10 +967,8 @@
         "numbers": [
           4,
           6,
-          7,
-          13,
-          37,
-          38
+          11,
+          37
         ]
       }
     ]
@@ -1015,11 +1010,73 @@
       }
     ]
   },
+  "longest_omission": {
+    "cutoff_date": "2026-12-12",
+    "reference_url": "https://lotto.arclink.com.tw/Lotto39yltj.do",
+    "definition": "依最近未出現期數由多至少取最後11名；同漏期依球號升序",
+    "items": [
+      {
+        "number": 3,
+        "gap": 19
+      },
+      {
+        "number": 7,
+        "gap": 17
+      },
+      {
+        "number": 24,
+        "gap": 16
+      },
+      {
+        "number": 6,
+        "gap": 15
+      },
+      {
+        "number": 4,
+        "gap": 12
+      },
+      {
+        "number": 34,
+        "gap": 12
+      },
+      {
+        "number": 15,
+        "gap": 11
+      },
+      {
+        "number": 13,
+        "gap": 10
+      },
+      {
+        "number": 35,
+        "gap": 10
+      },
+      {
+        "number": 20,
+        "gap": 8
+      },
+      {
+        "number": 27,
+        "gap": 8
+      }
+    ]
+  },
   "california_daily": {
     "report_date": "2026-12-13",
-    "status": "pending",
-    "draw": null,
-    "checked_at": "2026-12-13T06:17:07.750603+08:00",
+    "status": "current",
+    "draw": {
+      "draw_date": "2026-12-13",
+      "draw_no": "12089",
+      "numbers": [
+        7,
+        13,
+        27,
+        32,
+        37
+      ],
+      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
+    },
+    "checked_at": "2026-12-13T12:01:26.251993+08:00",
     "errors": []
   },
   "score_colors": [
