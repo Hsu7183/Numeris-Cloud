@@ -562,7 +562,7 @@
       "star": 3
     }
   ],
-  "generated_at": "2026-12-14T05:48:07.711867+08:00",
+  "generated_at": "2026-12-14T14:22:22.949751+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -626,12 +626,12 @@
   },
   "whole_report_number_counts": [
     {
-      "number": 6,
+      "number": 3,
       "count": 12
     },
     {
-      "number": 3,
-      "count": 11
+      "number": 6,
+      "count": 12
     },
     {
       "number": 7,
@@ -642,15 +642,15 @@
       "count": 11
     },
     {
+      "number": 39,
+      "count": 11
+    },
+    {
       "number": 5,
       "count": 10
     },
     {
       "number": 25,
-      "count": 10
-    },
-    {
-      "number": 39,
       "count": 10
     },
     {
@@ -714,6 +714,10 @@
       "count": 7
     },
     {
+      "number": 2,
+      "count": 6
+    },
+    {
       "number": 14,
       "count": 6
     },
@@ -728,10 +732,6 @@
     {
       "number": 36,
       "count": 6
-    },
-    {
-      "number": 2,
-      "count": 5
     },
     {
       "number": 9,
@@ -762,7 +762,15 @@
       "count": 5
     },
     {
+      "number": 33,
+      "count": 4
+    },
+    {
       "number": 35,
+      "count": 4
+    },
+    {
+      "number": 38,
       "count": 4
     },
     {
@@ -771,14 +779,6 @@
     },
     {
       "number": 23,
-      "count": 3
-    },
-    {
-      "number": 33,
-      "count": 3
-    },
-    {
-      "number": 38,
       "count": 3
     }
   ],
@@ -1063,9 +1063,20 @@
   },
   "california_daily": {
     "report_date": "2026-12-14",
-    "status": "pending",
-    "draw": null,
-    "checked_at": "2026-12-14T05:47:57.308318+08:00",
+    "status": "current",
+    "draw": {
+      "draw_date": "2026-12-14",
+      "draw_no": "12090",
+      "numbers": [
+        2,
+        3,
+        33,
+        38,
+        39
+      ],
+      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
+    },
+    "checked_at": "2026-12-14T14:22:18.014790+08:00",
     "errors": []
   },
   "score_colors": [
