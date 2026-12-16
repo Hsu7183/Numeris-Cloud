@@ -11,11 +11,8 @@
     ]
   },
   "W": 18,
-  "seed": 1120719,
-  "simN": 15,
-  "seedEpoch": "2026-12-12",
-  "seedBase": 1120715,
-  "seedDate": "2026-12-16",
+  "seed": 20261025,
+  "simN": 600,
   "realCount": 420,
   "windowStart": {
     "issue": "115000285",
@@ -387,41 +384,41 @@
     {
       "strategy": "hot",
       "numbers": [
-        4,
-        5,
-        38,
-        27,
-        17
+        16,
+        13,
+        25,
+        15,
+        12
       ]
     },
     {
       "strategy": "cold",
       "numbers": [
+        5,
         6,
-        9,
-        30,
-        31,
-        36
+        10,
+        17,
+        19
       ]
     },
     {
       "strategy": "overdue",
       "numbers": [
+        5,
         6,
-        9,
-        30,
-        31,
-        36
+        10,
+        17,
+        19
       ]
     },
     {
       "strategy": "hybrid",
       "numbers": [
-        4,
+        16,
+        13,
+        25,
         5,
-        38,
-        6,
-        9
+        6
       ]
     }
   ],
@@ -572,7 +569,7 @@
       "star": 9
     }
   ],
-  "generated_at": "2026-12-16T09:14:23.650954+08:00",
+  "generated_at": "2026-12-16T15:41:34.780840+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -641,35 +638,31 @@
     },
     {
       "number": 5,
-      "count": 12
+      "count": 13
     },
     {
       "number": 7,
       "count": 12
     },
     {
-      "number": 3,
-      "count": 10
-    },
-    {
-      "number": 17,
-      "count": 10
-    },
-    {
-      "number": 4,
-      "count": 9
-    },
-    {
-      "number": 9,
-      "count": 9
+      "number": 10,
+      "count": 11
     },
     {
       "number": 12,
-      "count": 9
+      "count": 11
     },
     {
       "number": 15,
-      "count": 9
+      "count": 11
+    },
+    {
+      "number": 17,
+      "count": 11
+    },
+    {
+      "number": 3,
+      "count": 10
     },
     {
       "number": 24,
@@ -680,27 +673,15 @@
       "count": 9
     },
     {
-      "number": 36,
-      "count": 9
-    },
-    {
       "number": 39,
       "count": 9
     },
     {
+      "number": 13,
+      "count": 8
+    },
+    {
       "number": 20,
-      "count": 8
-    },
-    {
-      "number": 27,
-      "count": 8
-    },
-    {
-      "number": 30,
-      "count": 8
-    },
-    {
-      "number": 31,
       "count": 8
     },
     {
@@ -708,7 +689,11 @@
       "count": 8
     },
     {
-      "number": 10,
+      "number": 16,
+      "count": 7
+    },
+    {
+      "number": 19,
       "count": 7
     },
     {
@@ -716,11 +701,27 @@
       "count": 7
     },
     {
+      "number": 25,
+      "count": 7
+    },
+    {
       "number": 2,
       "count": 6
     },
     {
+      "number": 4,
+      "count": 6
+    },
+    {
+      "number": 9,
+      "count": 6
+    },
+    {
       "number": 14,
+      "count": 6
+    },
+    {
+      "number": 27,
       "count": 6
     },
     {
@@ -732,19 +733,23 @@
       "count": 6
     },
     {
+      "number": 31,
+      "count": 6
+    },
+    {
+      "number": 36,
+      "count": 6
+    },
+    {
       "number": 37,
       "count": 6
     },
     {
-      "number": 38,
-      "count": 6
-    },
-    {
-      "number": 8,
+      "number": 1,
       "count": 5
     },
     {
-      "number": 13,
+      "number": 8,
       "count": 5
     },
     {
@@ -760,23 +765,15 @@
       "count": 5
     },
     {
-      "number": 1,
-      "count": 4
+      "number": 30,
+      "count": 5
     },
     {
       "number": 11,
       "count": 4
     },
     {
-      "number": 16,
-      "count": 4
-    },
-    {
       "number": 18,
-      "count": 4
-    },
-    {
-      "number": 25,
       "count": 4
     },
     {
@@ -788,22 +785,22 @@
       "count": 4
     },
     {
-      "number": 19,
+      "number": 38,
       "count": 3
     }
   ],
   "top_summary_numbers": {
     "sim": [
-      4,
       5,
       6,
-      9,
+      10,
+      12,
+      13,
+      15,
+      16,
       17,
-      27,
-      30,
-      31,
-      36,
-      38
+      19,
+      25
     ],
     "real": [
       3,
@@ -1116,9 +1113,20 @@
   },
   "california_daily": {
     "report_date": "2026-12-16",
-    "status": "pending",
-    "draw": null,
-    "checked_at": "2026-12-16T09:14:13.173674+08:00",
+    "status": "current",
+    "draw": {
+      "draw_date": "2026-12-16",
+      "draw_no": "12092",
+      "numbers": [
+        1,
+        9,
+        10,
+        19,
+        31
+      ],
+      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
+    },
+    "checked_at": "2026-12-16T15:41:29.915272+08:00",
     "errors": []
   },
   "score_colors": [
