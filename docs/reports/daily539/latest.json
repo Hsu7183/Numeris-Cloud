@@ -1,213 +1,216 @@
 {
   "cutoff": {
-    "draw_no": "115000302",
-    "draw_date": "2026-12-15",
+    "draw_no": "115000303",
+    "draw_date": "2026-12-16",
     "numbers": [
-      4,
-      9,
-      11,
-      14,
-      29
+      27,
+      30,
+      34,
+      38,
+      39
     ]
   },
   "W": 18,
-  "seed": 20261025,
-  "simN": 600,
+  "seed": 1120720,
+  "simN": 15,
+  "seedEpoch": "2026-12-12",
+  "seedBase": 1120715,
+  "seedDate": "2026-12-17",
   "realCount": 420,
   "windowStart": {
-    "issue": "115000285",
-    "date": "2026-11-25",
+    "issue": "115000286",
+    "date": "2026-11-26",
     "nums": [
-      6,
       12,
-      29,
-      32,
-      34
+      13,
+      14,
+      21,
+      36
     ]
   },
   "lastWindowSnapshot": [
     {
-      "number": 12,
-      "frequency": 6,
-      "gap": 2
-    },
-    {
       "number": 39,
-      "frequency": 6,
-      "gap": 1
+      "frequency": 7,
+      "gap": 0
     },
     {
-      "number": 32,
+      "number": 12,
       "frequency": 5,
-      "gap": 2
-    },
-    {
-      "number": 28,
-      "frequency": 4,
       "gap": 3
     },
     {
       "number": 30,
+      "frequency": 5,
+      "gap": 0
+    },
+    {
+      "number": 28,
       "frequency": 4,
-      "gap": 2
+      "gap": 4
+    },
+    {
+      "number": 32,
+      "frequency": 4,
+      "gap": 3
     },
     {
       "number": 14,
       "frequency": 4,
-      "gap": 0
+      "gap": 1
     },
     {
-      "number": 29,
+      "number": 38,
       "frequency": 4,
       "gap": 0
     },
     {
       "number": 17,
       "frequency": 3,
-      "gap": 8
-    },
-    {
-      "number": 38,
-      "frequency": 3,
-      "gap": 7
+      "gap": 9
     },
     {
       "number": 21,
       "frequency": 3,
-      "gap": 6
+      "gap": 7
     },
     {
       "number": 31,
       "frequency": 3,
-      "gap": 3
+      "gap": 4
     },
     {
       "number": 36,
       "frequency": 3,
-      "gap": 3
+      "gap": 4
     },
     {
       "number": 33,
       "frequency": 3,
-      "gap": 2
+      "gap": 3
     },
     {
       "number": 9,
       "frequency": 3,
+      "gap": 1
+    },
+    {
+      "number": 29,
+      "frequency": 3,
+      "gap": 1
+    },
+    {
+      "number": 13,
+      "frequency": 2,
+      "gap": 13
+    },
+    {
+      "number": 35,
+      "frequency": 2,
+      "gap": 13
+    },
+    {
+      "number": 8,
+      "frequency": 2,
+      "gap": 10
+    },
+    {
+      "number": 22,
+      "frequency": 2,
+      "gap": 9
+    },
+    {
+      "number": 19,
+      "frequency": 2,
+      "gap": 8
+    },
+    {
+      "number": 26,
+      "frequency": 2,
+      "gap": 6
+    },
+    {
+      "number": 16,
+      "frequency": 2,
+      "gap": 3
+    },
+    {
+      "number": 2,
+      "frequency": 2,
+      "gap": 2
+    },
+    {
+      "number": 5,
+      "frequency": 2,
+      "gap": 2
+    },
+    {
+      "number": 10,
+      "frequency": 2,
+      "gap": 2
+    },
+    {
+      "number": 25,
+      "frequency": 2,
+      "gap": 2
+    },
+    {
+      "number": 4,
+      "frequency": 2,
+      "gap": 1
+    },
+    {
+      "number": 11,
+      "frequency": 2,
+      "gap": 1
+    },
+    {
+      "number": 27,
+      "frequency": 2,
       "gap": 0
     },
     {
       "number": 34,
       "frequency": 2,
-      "gap": 14
-    },
-    {
-      "number": 13,
-      "frequency": 2,
-      "gap": 12
-    },
-    {
-      "number": 35,
-      "frequency": 2,
-      "gap": 12
-    },
-    {
-      "number": 8,
-      "frequency": 2,
-      "gap": 9
-    },
-    {
-      "number": 22,
-      "frequency": 2,
-      "gap": 8
-    },
-    {
-      "number": 19,
-      "frequency": 2,
-      "gap": 7
-    },
-    {
-      "number": 26,
-      "frequency": 2,
-      "gap": 5
-    },
-    {
-      "number": 16,
-      "frequency": 2,
-      "gap": 2
-    },
-    {
-      "number": 2,
-      "frequency": 2,
-      "gap": 1
-    },
-    {
-      "number": 5,
-      "frequency": 2,
-      "gap": 1
-    },
-    {
-      "number": 10,
-      "frequency": 2,
-      "gap": 1
-    },
-    {
-      "number": 25,
-      "frequency": 2,
-      "gap": 1
-    },
-    {
-      "number": 4,
-      "frequency": 2,
       "gap": 0
-    },
-    {
-      "number": 11,
-      "frequency": 2,
-      "gap": 0
-    },
-    {
-      "number": 6,
-      "frequency": 1,
-      "gap": 17
     },
     {
       "number": 15,
       "frequency": 1,
-      "gap": 13
+      "gap": 14
     },
     {
       "number": 20,
       "frequency": 1,
-      "gap": 10
-    },
-    {
-      "number": 27,
-      "frequency": 1,
-      "gap": 10
+      "gap": 11
     },
     {
       "number": 1,
       "frequency": 1,
-      "gap": 8
+      "gap": 9
     },
     {
       "number": 18,
       "frequency": 1,
-      "gap": 8
+      "gap": 9
     },
     {
       "number": 23,
       "frequency": 1,
-      "gap": 6
+      "gap": 7
     },
     {
       "number": 37,
       "frequency": 1,
-      "gap": 3
+      "gap": 4
     },
     {
       "number": 3,
+      "frequency": 0,
+      "gap": 19
+    },
+    {
+      "number": 6,
       "frequency": 0,
       "gap": 19
     },
@@ -224,79 +227,71 @@
   ],
   "ranking": [
     {
-      "number": 2,
-      "score": 3.1
+      "number": 14,
+      "score": 4.1
     },
     {
-      "number": 17,
-      "score": 3.1
-    },
-    {
-      "number": 5,
+      "number": 32,
       "score": 3
     },
     {
-      "number": 10,
-      "score": 3
-    },
-    {
-      "number": 20,
-      "score": 3
-    },
-    {
-      "number": 21,
-      "score": 3
-    },
-    {
-      "number": 4,
+      "number": 22,
       "score": 2.1
-    },
-    {
-      "number": 15,
-      "score": 2.1
-    },
-    {
-      "number": 1,
-      "score": 2
-    },
-    {
-      "number": 6,
-      "score": 2
-    },
-    {
-      "number": 7,
-      "score": 2
-    },
-    {
-      "number": 8,
-      "score": 2
-    },
-    {
-      "number": 13,
-      "score": 2
-    },
-    {
-      "number": 24,
-      "score": 2
-    },
-    {
-      "number": 34,
-      "score": 2
-    },
-    {
-      "number": 39,
-      "score": 2
     },
     {
       "number": 28,
-      "score": 1.2
+      "score": 2.1
     },
     {
-      "number": 3,
+      "number": 2,
+      "score": 2
+    },
+    {
+      "number": 21,
+      "score": 2
+    },
+    {
+      "number": 26,
+      "score": 2
+    },
+    {
+      "number": 29,
+      "score": 2
+    },
+    {
+      "number": 31,
+      "score": 2
+    },
+    {
+      "number": 33,
+      "score": 2
+    },
+    {
+      "number": 35,
+      "score": 2
+    },
+    {
+      "number": 36,
+      "score": 2
+    },
+    {
+      "number": 12,
       "score": 1.1
     },
     {
-      "number": 9,
+      "number": 19,
+      "score": 1.1
+    },
+    {
+      "number": 37,
+      "score": 1.1
+    },
+    {
+      "number": 8,
+      "score": 1
+    },
+    {
+      "number": 10,
       "score": 1
     },
     {
@@ -304,52 +299,52 @@
       "score": 1
     },
     {
-      "number": 12,
+      "number": 13,
       "score": 1
     },
     {
-      "number": 14,
+      "number": 17,
       "score": 1
     },
     {
-      "number": 19,
-      "score": 1
-    },
-    {
-      "number": 23,
-      "score": 1
-    },
-    {
-      "number": 25,
-      "score": 1
-    },
-    {
-      "number": 30,
-      "score": 1
-    },
-    {
-      "number": 31,
-      "score": 1
-    },
-    {
-      "number": 33,
-      "score": 1
-    },
-    {
-      "number": 35,
-      "score": 1
-    },
-    {
-      "number": 36,
-      "score": 1
-    },
-    {
-      "number": 37,
+      "number": 34,
       "score": 1
     },
     {
       "number": 38,
       "score": 1
+    },
+    {
+      "number": 1,
+      "score": 0
+    },
+    {
+      "number": 3,
+      "score": 0
+    },
+    {
+      "number": 4,
+      "score": 0
+    },
+    {
+      "number": 5,
+      "score": 0
+    },
+    {
+      "number": 6,
+      "score": 0
+    },
+    {
+      "number": 7,
+      "score": 0
+    },
+    {
+      "number": 9,
+      "score": 0
+    },
+    {
+      "number": 15,
+      "score": 0
     },
     {
       "number": 16,
@@ -360,11 +355,19 @@
       "score": 0
     },
     {
-      "number": 22,
+      "number": 20,
       "score": 0
     },
     {
-      "number": 26,
+      "number": 23,
+      "score": 0
+    },
+    {
+      "number": 24,
+      "score": 0
+    },
+    {
+      "number": 25,
       "score": 0
     },
     {
@@ -372,11 +375,11 @@
       "score": 0
     },
     {
-      "number": 29,
+      "number": 30,
       "score": 0
     },
     {
-      "number": 32,
+      "number": 39,
       "score": 0
     }
   ],
@@ -384,41 +387,41 @@
     {
       "strategy": "hot",
       "numbers": [
-        16,
-        13,
-        25,
-        15,
-        12
+        32,
+        24,
+        22,
+        27,
+        17
       ]
     },
     {
       "strategy": "cold",
       "numbers": [
-        5,
-        6,
-        10,
-        17,
-        19
+        7,
+        14,
+        15,
+        23,
+        2
       ]
     },
     {
       "strategy": "overdue",
       "numbers": [
-        5,
-        6,
-        10,
-        17,
-        19
+        7,
+        14,
+        15,
+        23,
+        2
       ]
     },
     {
       "strategy": "hybrid",
       "numbers": [
-        16,
-        13,
-        25,
-        5,
-        6
+        32,
+        24,
+        22,
+        7,
+        14
       ]
     }
   ],
@@ -427,19 +430,19 @@
       "strategy": "hot",
       "numbers": [
         39,
+        30,
         12,
-        32,
-        14,
-        29
+        38,
+        14
       ]
     },
     {
       "strategy": "cold",
       "numbers": [
         3,
+        6,
         7,
         24,
-        6,
         15
       ]
     },
@@ -447,26 +450,26 @@
       "strategy": "overdue",
       "numbers": [
         3,
+        6,
         7,
         24,
-        6,
-        34
+        15
       ]
     },
     {
       "strategy": "hybrid",
       "numbers": [
         39,
+        30,
         12,
-        32,
         3,
-        7
+        6
       ]
     }
   ],
   "report_date": "2026-12-17",
   "target_date": "2026-12-17",
-  "provisional": true,
+  "provisional": false,
   "remaining_groups": [
     {
       "source_date": "2026-12-12",
@@ -474,7 +477,6 @@
       "numbers": [
         12,
         16,
-        30,
         32,
         33
       ],
@@ -527,137 +529,136 @@
     18,
     22,
     29,
-    30,
     32,
     33
   ],
   "stars": [
     {
-      "number": 4,
-      "star": 3
-    },
-    {
-      "number": 7,
-      "star": 4
-    },
-    {
-      "number": 9,
-      "star": 6
-    },
-    {
-      "number": 10,
-      "star": 1
-    },
-    {
-      "number": 20,
+      "number": 2,
       "star": 2
     },
     {
-      "number": 22,
-      "star": 10
-    },
-    {
-      "number": 23,
+      "number": 3,
       "star": 7
     },
     {
-      "number": 28,
-      "star": 5
-    },
-    {
-      "number": 30,
+      "number": 5,
       "star": 8
     },
     {
-      "number": 33,
+      "number": 7,
       "star": 9
+    },
+    {
+      "number": 10,
+      "star": 5
+    },
+    {
+      "number": 13,
+      "star": 6
+    },
+    {
+      "number": 24,
+      "star": 10
+    },
+    {
+      "number": 26,
+      "star": 3
+    },
+    {
+      "number": 28,
+      "star": 1
+    },
+    {
+      "number": 35,
+      "star": 4
     }
   ],
-  "generated_at": "2026-12-17T07:00:39.832406+08:00",
+  "generated_at": "2026-12-17T09:00:27.469975+08:00",
   "figure_nine": {
     "columns": [
       {
-        "score": 3,
+        "score": 4,
         "numbers": [
-          2,
-          17,
-          5,
-          10
+          14
         ]
       },
       {
         "score": 3,
         "numbers": [
-          20,
+          32
+        ]
+      },
+      {
+        "score": 2,
+        "numbers": [
+          22,
+          28,
+          2,
           21
         ]
       },
       {
         "score": 2,
         "numbers": [
-          4,
-          15
-        ]
-      },
-      {
-        "score": 2,
-        "numbers": [
-          7
+          26,
+          29,
+          31
         ]
       }
     ],
     "shape": [
+      1,
+      1,
       4,
-      2,
-      2,
-      1
+      3
     ],
     "numbers": [
+      14,
+      32,
+      22,
+      28,
       2,
-      17,
-      5,
-      10,
-      20,
       21,
-      4,
-      15,
-      7
+      26,
+      29,
+      31
     ],
     "sorted_numbers": [
       2,
-      4,
-      5,
-      7,
-      10,
-      15,
-      17,
-      20,
-      21
+      14,
+      21,
+      22,
+      26,
+      28,
+      29,
+      31,
+      32
     ]
   },
   "whole_report_number_counts": [
     {
-      "number": 6,
-      "count": 14
-    },
-    {
-      "number": 5,
-      "count": 13
-    },
-    {
       "number": 7,
+      "count": 15
+    },
+    {
+      "number": 14,
       "count": 12
     },
     {
-      "number": 12,
+      "number": 6,
       "count": 11
     },
     {
-      "number": 15,
+      "number": 22,
       "count": 11
     },
     {
-      "number": 17,
+      "number": 24,
+      "count": 11
+    },
+    {
+      "number": 32,
       "count": 11
     },
     {
@@ -665,55 +666,59 @@
       "count": 10
     },
     {
-      "number": 10,
+      "number": 15,
       "count": 10
     },
     {
-      "number": 24,
+      "number": 2,
       "count": 9
     },
     {
-      "number": 32,
-      "count": 9
+      "number": 17,
+      "count": 8
     },
     {
-      "number": 39,
-      "count": 9
+      "number": 28,
+      "count": 8
+    },
+    {
+      "number": 12,
+      "count": 7
     },
     {
       "number": 13,
-      "count": 8
+      "count": 7
     },
     {
-      "number": 20,
-      "count": 8
+      "number": 23,
+      "count": 7
     },
     {
-      "number": 34,
-      "count": 8
+      "number": 29,
+      "count": 7
+    },
+    {
+      "number": 30,
+      "count": 7
+    },
+    {
+      "number": 35,
+      "count": 7
+    },
+    {
+      "number": 39,
+      "count": 7
+    },
+    {
+      "number": 5,
+      "count": 6
+    },
+    {
+      "number": 10,
+      "count": 6
     },
     {
       "number": 16,
-      "count": 7
-    },
-    {
-      "number": 21,
-      "count": 7
-    },
-    {
-      "number": 25,
-      "count": 7
-    },
-    {
-      "number": 2,
-      "count": 6
-    },
-    {
-      "number": 4,
-      "count": 6
-    },
-    {
-      "number": 14,
       "count": 6
     },
     {
@@ -721,15 +726,15 @@
       "count": 6
     },
     {
-      "number": 27,
+      "number": 20,
       "count": 6
     },
     {
-      "number": 28,
+      "number": 26,
       "count": 6
     },
     {
-      "number": 29,
+      "number": 33,
       "count": 6
     },
     {
@@ -737,31 +742,27 @@
       "count": 6
     },
     {
-      "number": 37,
+      "number": 38,
       "count": 6
+    },
+    {
+      "number": 1,
+      "count": 5
     },
     {
       "number": 8,
       "count": 5
     },
     {
-      "number": 9,
+      "number": 21,
       "count": 5
     },
     {
-      "number": 22,
+      "number": 25,
       "count": 5
     },
     {
-      "number": 23,
-      "count": 5
-    },
-    {
-      "number": 26,
-      "count": 5
-    },
-    {
-      "number": 30,
+      "number": 27,
       "count": 5
     },
     {
@@ -769,7 +770,11 @@
       "count": 5
     },
     {
-      "number": 1,
+      "number": 4,
+      "count": 4
+    },
+    {
+      "number": 9,
       "count": 4
     },
     {
@@ -781,30 +786,26 @@
       "count": 4
     },
     {
-      "number": 33,
+      "number": 34,
       "count": 4
     },
     {
-      "number": 35,
+      "number": 37,
       "count": 4
-    },
-    {
-      "number": 38,
-      "count": 3
     }
   ],
   "top_summary_numbers": {
     "sim": [
-      5,
-      6,
-      10,
-      12,
-      13,
+      2,
+      7,
+      14,
       15,
-      16,
       17,
-      19,
-      25
+      22,
+      23,
+      24,
+      27,
+      32
     ],
     "real": [
       3,
@@ -814,9 +815,8 @@
       14,
       15,
       24,
-      29,
-      32,
-      34,
+      30,
+      38,
       39
     ]
   },
@@ -826,27 +826,9 @@
       "short": 36,
       "groups": [
         {
-          "count": 2,
+          "count": 0,
           "numbers": [
-            39
-          ]
-        }
-      ]
-    },
-    {
-      "long": 36,
-      "short": 30,
-      "groups": [
-        {
-          "count": 3,
-          "numbers": [
-            17
-          ]
-        },
-        {
-          "count": 1,
-          "numbers": [
-            31
+            23
           ]
         }
       ]
@@ -858,25 +840,7 @@
         {
           "count": 1,
           "numbers": [
-            3
-          ]
-        }
-      ]
-    },
-    {
-      "long": 24,
-      "short": 18,
-      "groups": [
-        {
-          "count": 3,
-          "numbers": [
-            20
-          ]
-        },
-        {
-          "count": 1,
-          "numbers": [
-            23
+            8
           ]
         }
       ]
@@ -888,21 +852,13 @@
         {
           "count": 2,
           "numbers": [
-            6,
-            34
-          ]
-        },
-        {
-          "count": 1,
-          "numbers": [
-            12,
-            36
+            22
           ]
         },
         {
           "count": 0,
           "numbers": [
-            26
+            5
           ]
         }
       ]
@@ -914,27 +870,34 @@
         {
           "count": 3,
           "numbers": [
-            5,
-            21
+            32
           ]
         },
         {
           "count": 2,
           "numbers": [
-            24
+            28,
+            33,
+            35,
+            36
           ]
         },
         {
           "count": 1,
           "numbers": [
-            37
+            10,
+            13,
+            19
           ]
         },
         {
           "count": 0,
           "numbers": [
-            27,
-            32
+            6,
+            7,
+            16,
+            20,
+            25
           ]
         }
       ]
@@ -946,39 +909,43 @@
         {
           "count": 3,
           "numbers": [
-            5,
-            21
+            32
           ]
         },
         {
           "count": 2,
           "numbers": [
-            6,
-            24,
-            34
+            22,
+            28,
+            33,
+            35,
+            36
           ]
         },
         {
           "count": 1,
           "numbers": [
-            12,
-            36,
-            37
+            10,
+            13,
+            19
           ]
         },
         {
           "count": 0,
           "numbers": [
-            26,
-            27,
-            32
+            5,
+            6,
+            7,
+            16,
+            20,
+            25
           ]
         }
       ]
     }
   ],
   "ai_brief_comparison": {
-    "source_draw_date": "2026-12-15",
+    "source_draw_date": "2026-12-16",
     "groups": [
       {
         "count": 4,
@@ -986,131 +953,124 @@
       },
       {
         "count": 3,
-        "numbers": [
-          5,
-          17
-        ]
+        "numbers": []
       },
       {
         "count": 2,
         "numbers": [
-          6,
-          7,
-          13,
-          15,
-          39
+          29,
+          36
         ]
       },
       {
         "count": 1,
         "numbers": [
-          3,
-          9,
-          11,
-          12,
-          14,
-          28,
-          30
+          17,
+          34,
+          37,
+          38
         ]
       },
       {
         "count": 0,
         "numbers": [
-          16,
-          29,
-          32
+          3,
+          6,
+          7,
+          30,
+          39
         ]
       }
     ]
   },
   "omission_analysis": {
-    "cutoff_date": "2026-12-15",
+    "cutoff_date": "2026-12-16",
     "reference_url": "https://lotto.arclink.com.tw/Lotto39yltj.do",
     "definition": "連續未開出期數；當期開出為0期，依總表官方開獎資料計算",
     "groups": [
       {
         "gap": 3,
         "numbers": [
-          28,
-          31,
-          36,
-          37
+          12,
+          16,
+          32,
+          33
         ]
       },
       {
         "gap": 1,
         "numbers": [
-          2,
-          5,
-          10,
-          25,
-          39
+          4,
+          9,
+          11,
+          14,
+          29
         ]
       },
       {
         "gap": 8,
+        "numbers": [
+          19
+        ]
+      },
+      {
+        "gap": 9,
         "numbers": [
           1,
           17,
           18,
           22
         ]
-      },
-      {
-        "gap": 9,
-        "numbers": [
-          8
-        ]
       }
     ]
   },
   "longest_omission": {
-    "cutoff_date": "2026-12-15",
+    "cutoff_date": "2026-12-16",
     "reference_url": "https://lotto.arclink.com.tw/Lotto39yltj.do",
     "definition": "依最近未出現期數由多至少取最後11名；同漏期依球號升序",
     "items": [
       {
         "number": 3,
-        "gap": 21
+        "gap": 22
       },
       {
         "number": 7,
-        "gap": 19
+        "gap": 20
       },
       {
         "number": 24,
-        "gap": 18
+        "gap": 19
       },
       {
         "number": 6,
-        "gap": 17
-      },
-      {
-        "number": 34,
-        "gap": 14
+        "gap": 18
       },
       {
         "number": 15,
-        "gap": 13
+        "gap": 14
       },
       {
         "number": 13,
-        "gap": 12
+        "gap": 13
       },
       {
         "number": 35,
-        "gap": 12
+        "gap": 13
       },
       {
         "number": 20,
-        "gap": 10
-      },
-      {
-        "number": 27,
-        "gap": 10
+        "gap": 11
       },
       {
         "number": 8,
+        "gap": 10
+      },
+      {
+        "number": 1,
+        "gap": 9
+      },
+      {
+        "number": 17,
         "gap": 9
       }
     ]
@@ -1119,7 +1079,7 @@
     "report_date": "2026-12-17",
     "status": "pending",
     "draw": null,
-    "checked_at": "2026-12-17T07:00:34.732203+08:00",
+    "checked_at": "2026-12-17T09:00:20.120820+08:00",
     "errors": []
   },
   "score_colors": [

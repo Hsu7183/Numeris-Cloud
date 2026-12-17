@@ -1,25 +1,19 @@
 {
   "source_url": "https://www.pilio.idv.tw/lto539/sqlaibrief.asp",
-  "source_draw_date": "2026-12-15",
+  "source_draw_date": "2026-12-16",
   "mentioned_numbers": [
     3,
-    5,
     6,
     7,
-    9,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
     17,
-    28,
     29,
     30,
-    32,
+    34,
+    36,
+    37,
+    38,
     39
   ],
-  "article_sha256": "da60f7137e6d44988a02d397917337aa441d8af0c14a2045318dbd6354f79a83",
-  "checked_at": "2026-12-17T07:00:32+08:00"
+  "article_sha256": "ef13c3f3a8b50103d25498aea16a842d494e69def9d1f6173c6e53a40a6ad38b",
+  "checked_at": "2026-12-17T09:00:19+08:00"
 }
