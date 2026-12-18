@@ -11,11 +11,8 @@
     ]
   },
   "W": 18,
-  "seed": 1120721,
-  "simN": 15,
-  "seedEpoch": "2026-12-12",
-  "seedBase": 1120715,
-  "seedDate": "2026-12-18",
+  "seed": 20261025,
+  "simN": 600,
   "realCount": 420,
   "windowStart": {
     "issue": "115000287",
@@ -387,41 +384,41 @@
     {
       "strategy": "hot",
       "numbers": [
-        19,
-        27,
-        5,
-        29,
-        4
+        16,
+        13,
+        25,
+        15,
+        12
       ]
     },
     {
       "strategy": "cold",
       "numbers": [
-        2,
-        8,
-        11,
+        5,
+        6,
+        10,
         17,
-        21
+        19
       ]
     },
     {
       "strategy": "overdue",
       "numbers": [
-        2,
-        8,
-        11,
+        5,
+        6,
+        10,
         17,
-        21
+        19
       ]
     },
     {
       "strategy": "hybrid",
       "numbers": [
-        19,
-        27,
+        16,
+        13,
+        25,
         5,
-        2,
-        8
+        6
       ]
     }
   ],
@@ -568,7 +565,7 @@
       "star": 1
     }
   ],
-  "generated_at": "2026-12-18T09:02:04.151569+08:00",
+  "generated_at": "2026-12-18T16:44:00.502509+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -632,8 +629,8 @@
   },
   "whole_report_number_counts": [
     {
-      "number": 2,
-      "count": 13
+      "number": 5,
+      "count": 12
     },
     {
       "number": 19,
@@ -644,11 +641,11 @@
       "count": 12
     },
     {
-      "number": 5,
+      "number": 7,
       "count": 11
     },
     {
-      "number": 7,
+      "number": 15,
       "count": 11
     },
     {
@@ -668,15 +665,19 @@
       "count": 10
     },
     {
-      "number": 15,
+      "number": 2,
       "count": 9
     },
     {
-      "number": 27,
+      "number": 13,
       "count": 9
     },
     {
-      "number": 8,
+      "number": 12,
+      "count": 8
+    },
+    {
+      "number": 16,
       "count": 8
     },
     {
@@ -684,15 +685,23 @@
       "count": 8
     },
     {
-      "number": 29,
+      "number": 25,
       "count": 8
+    },
+    {
+      "number": 28,
+      "count": 8
+    },
+    {
+      "number": 6,
+      "count": 7
     },
     {
       "number": 9,
       "count": 7
     },
     {
-      "number": 11,
+      "number": 10,
       "count": 7
     },
     {
@@ -700,11 +709,7 @@
       "count": 7
     },
     {
-      "number": 21,
-      "count": 7
-    },
-    {
-      "number": 28,
+      "number": 22,
       "count": 7
     },
     {
@@ -716,19 +721,15 @@
       "count": 6
     },
     {
-      "number": 12,
-      "count": 6
-    },
-    {
-      "number": 13,
-      "count": 6
-    },
-    {
       "number": 14,
       "count": 6
     },
     {
-      "number": 22,
+      "number": 27,
+      "count": 6
+    },
+    {
+      "number": 29,
       "count": 6
     },
     {
@@ -740,19 +741,19 @@
       "count": 6
     },
     {
-      "number": 4,
+      "number": 8,
       "count": 5
     },
     {
-      "number": 16,
+      "number": 21,
       "count": 5
     },
     {
-      "number": 25,
+      "number": 36,
       "count": 5
     },
     {
-      "number": 10,
+      "number": 11,
       "count": 4
     },
     {
@@ -772,11 +773,7 @@
       "count": 4
     },
     {
-      "number": 36,
-      "count": 4
-    },
-    {
-      "number": 6,
+      "number": 4,
       "count": 3
     },
     {
@@ -790,16 +787,16 @@
   ],
   "top_summary_numbers": {
     "sim": [
-      2,
-      4,
       5,
-      8,
-      11,
+      6,
+      10,
+      12,
+      13,
+      15,
+      16,
       17,
       19,
-      21,
-      27,
-      29
+      25
     ],
     "real": [
       3,
@@ -1083,9 +1080,20 @@
   },
   "california_daily": {
     "report_date": "2026-12-18",
-    "status": "pending",
-    "draw": null,
-    "checked_at": "2026-12-18T09:01:54.154197+08:00",
+    "status": "current",
+    "draw": {
+      "draw_date": "2026-12-18",
+      "draw_no": "12094",
+      "numbers": [
+        8,
+        21,
+        22,
+        28,
+        36
+      ],
+      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
+    },
+    "checked_at": "2026-12-18T16:43:54.962163+08:00",
     "errors": []
   },
   "score_colors": [
