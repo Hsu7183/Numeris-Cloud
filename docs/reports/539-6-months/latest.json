@@ -1,24 +1,13 @@
 {
   "months": 6,
-  "start_date": "2026-07-02",
+  "start_date": "2026-07-03",
   "end_date": "2026-12-31",
-  "cutoff": "2026-12-17",
+  "cutoff": "2026-12-18",
   "draw_count": 145,
   "blank_draw_rows": 20,
   "writing_cells_at_end": 100,
   "number_font_pt": 9.45,
   "draws": [
-    {
-      "draw_no": "115000160",
-      "draw_date": "2026-07-02",
-      "numbers": [
-        1,
-        6,
-        8,
-        13,
-        30
-      ]
-    },
     {
       "draw_no": "115000161",
       "draw_date": "2026-07-03",
@@ -1601,6 +1590,17 @@
         17,
         29,
         33
+      ]
+    },
+    {
+      "draw_no": "115000305",
+      "draw_date": "2026-12-18",
+      "numbers": [
+        3,
+        6,
+        9,
+        16,
+        21
       ]
     }
   ]
