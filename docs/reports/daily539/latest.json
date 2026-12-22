@@ -11,11 +11,8 @@
     ]
   },
   "W": 18,
-  "seed": 1120725,
-  "simN": 15,
-  "seedEpoch": "2026-12-12",
-  "seedBase": 1120715,
-  "seedDate": "2026-12-22",
+  "seed": 20261025,
+  "simN": 600,
   "realCount": 420,
   "windowStart": {
     "issue": "115000291",
@@ -387,41 +384,41 @@
     {
       "strategy": "hot",
       "numbers": [
+        16,
         13,
-        39,
-        22,
-        12,
-        14
+        25,
+        15,
+        12
       ]
     },
     {
       "strategy": "cold",
       "numbers": [
         5,
-        15,
-        37,
-        38,
-        2
+        6,
+        10,
+        17,
+        19
       ]
     },
     {
       "strategy": "overdue",
       "numbers": [
         5,
-        15,
-        37,
-        38,
-        2
+        6,
+        10,
+        17,
+        19
       ]
     },
     {
       "strategy": "hybrid",
       "numbers": [
+        16,
         13,
-        39,
-        22,
+        25,
         5,
-        15
+        6
       ]
     }
   ],
@@ -467,7 +464,7 @@
       ]
     }
   ],
-  "report_date": "2026-12-22",
+  "report_date": "2026-12-23",
   "target_date": "2026-12-23",
   "provisional": false,
   "remaining_groups": [
@@ -570,7 +567,7 @@
       "star": 9
     }
   ],
-  "generated_at": "2026-12-22T23:20:09.643483+08:00",
+  "generated_at": "2026-12-23T05:25:02.898396+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -629,26 +626,22 @@
   "whole_report_number_counts": [
     {
       "number": 13,
-      "count": 17
-    },
-    {
-      "number": 15,
-      "count": 15
+      "count": 16
     },
     {
       "number": 5,
       "count": 13
     },
     {
-      "number": 37,
-      "count": 13
-    },
-    {
-      "number": 39,
+      "number": 15,
       "count": 12
     },
     {
-      "number": 2,
+      "number": 19,
+      "count": 11
+    },
+    {
+      "number": 25,
       "count": 11
     },
     {
@@ -656,35 +649,23 @@
       "count": 11
     },
     {
-      "number": 38,
-      "count": 11
-    },
-    {
       "number": 18,
       "count": 10
     },
     {
+      "number": 37,
+      "count": 10
+    },
+    {
       "number": 1,
-      "count": 9
+      "count": 8
     },
     {
       "number": 9,
-      "count": 9
-    },
-    {
-      "number": 30,
-      "count": 9
-    },
-    {
-      "number": 19,
       "count": 8
     },
     {
-      "number": 20,
-      "count": 8
-    },
-    {
-      "number": 25,
+      "number": 10,
       "count": 8
     },
     {
@@ -692,11 +673,19 @@
       "count": 8
     },
     {
-      "number": 33,
+      "number": 30,
       "count": 8
     },
     {
+      "number": 2,
+      "count": 7
+    },
+    {
       "number": 4,
+      "count": 7
+    },
+    {
+      "number": 6,
       "count": 7
     },
     {
@@ -704,7 +693,15 @@
       "count": 7
     },
     {
-      "number": 14,
+      "number": 16,
+      "count": 7
+    },
+    {
+      "number": 17,
+      "count": 7
+    },
+    {
+      "number": 20,
       "count": 7
     },
     {
@@ -712,27 +709,27 @@
       "count": 7
     },
     {
-      "number": 22,
-      "count": 6
+      "number": 33,
+      "count": 7
     },
     {
-      "number": 24,
-      "count": 6
+      "number": 38,
+      "count": 7
     },
     {
-      "number": 28,
-      "count": 6
-    },
-    {
-      "number": 10,
-      "count": 5
+      "number": 39,
+      "count": 7
     },
     {
       "number": 11,
       "count": 5
     },
     {
-      "number": 17,
+      "number": 14,
+      "count": 5
+    },
+    {
+      "number": 24,
       "count": 5
     },
     {
@@ -752,19 +749,11 @@
       "count": 4
     },
     {
-      "number": 8,
-      "count": 4
-    },
-    {
-      "number": 16,
-      "count": 4
-    },
-    {
       "number": 23,
       "count": 4
     },
     {
-      "number": 29,
+      "number": 28,
       "count": 4
     },
     {
@@ -772,11 +761,19 @@
       "count": 4
     },
     {
-      "number": 6,
+      "number": 8,
+      "count": 3
+    },
+    {
+      "number": 22,
       "count": 3
     },
     {
       "number": 27,
+      "count": 3
+    },
+    {
+      "number": 29,
       "count": 3
     },
     {
@@ -786,16 +783,16 @@
   ],
   "top_summary_numbers": {
     "sim": [
-      2,
       5,
+      6,
+      10,
       12,
       13,
-      14,
       15,
-      22,
-      37,
-      38,
-      39
+      16,
+      17,
+      19,
+      25
     ],
     "real": [
       1,
@@ -1069,95 +1066,11 @@
       }
     ]
   },
-  "cooccurrence_extremes": {
-    "draw_count": 420,
-    "scope": "全部官網真實資料期數",
-    "probability": 0.01349527665317139,
-    "expected": 5.668016194331984,
-    "high": [
-      {
-        "numbers": [
-          20,
-          28
-        ],
-        "count": 13,
-        "z": 3.100675883124005
-      },
-      {
-        "numbers": [
-          30,
-          38
-        ],
-        "count": 13,
-        "z": 3.100675883124005
-      },
-      {
-        "numbers": [
-          8,
-          13
-        ],
-        "count": 12,
-        "z": 2.6777786202131106
-      }
-    ],
-    "low": [
-      {
-        "numbers": [
-          9,
-          15
-        ],
-        "count": 0,
-        "z": -2.3969885347176185
-      },
-      {
-        "numbers": [
-          29,
-          39
-        ],
-        "count": 1,
-        "z": -1.9740912718067245
-      },
-      {
-        "numbers": [
-          24,
-          33
-        ],
-        "count": 1,
-        "z": -1.9740912718067245
-      }
-    ],
-    "merged_numbers": [
-      8,
-      9,
-      13,
-      15,
-      20,
-      24,
-      28,
-      29,
-      30,
-      33,
-      38,
-      39
-    ],
-    "definition": "兩碼同期共現次數相對理論期望的 z 值排序，取最高三組與最低三組；隨每日資料更新重算"
-  },
   "california_daily": {
-    "report_date": "2026-12-22",
-    "status": "current",
-    "draw": {
-      "draw_date": "2026-12-22",
-      "draw_no": "12098",
-      "numbers": [
-        1,
-        2,
-        17,
-        28,
-        39
-      ],
-      "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
-    },
-    "checked_at": "2026-12-22T23:20:03.086160+08:00",
+    "report_date": "2026-12-23",
+    "status": "pending",
+    "draw": null,
+    "checked_at": "2026-12-23T05:24:56.829316+08:00",
     "errors": []
   },
   "score_colors": [
