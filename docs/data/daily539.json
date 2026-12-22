@@ -2,9 +2,21 @@
   "game_name": "今彩539",
   "requested_limit": 200,
   "draw_count": 200,
-  "latest_draw_no": "115000307",
-  "latest_draw_date": "2026-12-21",
+  "latest_draw_no": "115000308",
+  "latest_draw_date": "2026-12-22",
   "draws": [
+    {
+      "draw_no": "115000308",
+      "draw_date": "2026-12-22",
+      "numbers": [
+        6,
+        7,
+        22,
+        36,
+        38
+      ],
+      "source_status": "official"
+    },
     {
       "draw_no": "115000307",
       "draw_date": "2026-12-21",
@@ -2390,18 +2402,6 @@
         26,
         36,
         39
-      ],
-      "source_status": "official"
-    },
-    {
-      "draw_no": "115000108",
-      "draw_date": "2026-05-02",
-      "numbers": [
-        8,
-        9,
-        17,
-        25,
-        38
       ],
       "source_status": "official"
     }
@@ -6642,6 +6642,6 @@
       ]
     }
   ],
-  "generated_at": "2026-12-22T06:08:18.349899+08:00",
+  "generated_at": "2026-12-22T23:20:01.913926+08:00",
   "source": "台灣彩券官方資料"
 }
