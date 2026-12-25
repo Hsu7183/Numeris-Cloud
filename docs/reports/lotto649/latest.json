@@ -568,8 +568,8 @@
       ]
     }
   ],
-  "report_date": "2026-12-25",
-  "target_date": "2026-12-25",
+  "report_date": "2026-12-26",
+  "target_date": "2026-12-29",
   "provisional": false,
   "remaining_groups": [],
   "remaining_numbers": [],
@@ -615,7 +615,7 @@
       "star": 6
     }
   ],
-  "generated_at": "2026-12-25T16:53:16.610508+08:00",
+  "generated_at": "2026-12-26T03:04:12.077212+08:00",
   "figure_nine": {
     "columns": [
       {
