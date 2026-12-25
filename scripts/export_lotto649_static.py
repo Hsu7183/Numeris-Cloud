@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import httpx
 from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
@@ -139,8 +140,15 @@ def write_history(path: Path, draws: list[dict]) -> None:
 
 
 def main() -> None:
-    payload = export_payload()
     path = PROJECT_ROOT / "docs" / "data" / "lotto649.json"
+    try:
+        payload = export_payload()
+    except httpx.HTTPError:
+        # This export also runs in the 539 workflow. Recover as in the local task
+        # so a Lotto outage cannot discard a successfully fetched 539 issue.
+        from scripts.update_649_local_report import validated_cached_payload
+        payload = validated_cached_payload(path)
+        print(f"::warning::Lotto API unavailable. Keeping official data through {payload['latest_draw_date']}.")
     history_path = path.with_name("649-history.json")
     history = export_history(payload["draws"], history_path)
     write_history(history_path, history)

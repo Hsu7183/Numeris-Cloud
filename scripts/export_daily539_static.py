@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import json
 import httpx
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app.api.draws import recent_daily539_draws
 from app.core.database import Base, SessionLocal, engine
+from app.core.exceptions import NumerisError
 from app.core.paths import PROJECT_ROOT, ensure_directories
 from app.services.bootstrap import initialize_catalog
 from app.services.data_sources.official import _get, _update_taiwan
@@ -32,17 +33,54 @@ def update_taiwan_draws() -> None:
         _update_taiwan(db, first_year_override=datetime.now().year)
 
 
+def validate_draws(draws, today):
+    if len(draws) != 200:
+        raise ValueError("Expected 200 official 539 draws")
+    previous = None
+    for row in draws:
+        day = date.fromisoformat(row["draw_date"])
+        issue = str(row["draw_no"])
+        values = row["numbers"]
+        if (row.get("source_status") != "official" or day > today
+                or len(issue) != 9 or not issue.isdecimal() or int(issue[:-6]) != day.year - 1911
+                or len(values) != 5 or len(set(values)) != 5
+                or any(type(n) is not int or not 1 <= n <= 39 for n in values)):
+            raise ValueError(f"Invalid official 539 draw {issue}")
+        if previous:
+            newer_day, newer_issue = previous
+            expected = int(issue[-6:]) + 1 if day.year == newer_day.year else 1
+            if day >= newer_day or int(newer_issue[-6:]) != expected:
+                raise ValueError(f"Missing or out-of-order 539 draw after {issue}")
+        previous = day, issue
+
+
 def export_payload() -> dict[str, object]:
-    with SessionLocal() as db:
-        payload = recent_daily539_draws(limit=200, db=db)
-    sources = load_json_yaml(CONFIG_DIR / "sources.yaml")["taiwan"]
-    month = datetime.now(TAIPEI).strftime("%Y-%m")
-    response = _get(
-        f"{str(sources['current_results_api']).rstrip('/')}/Daily539Result"
-        f"?month={month}&endMonth={month}&pageNum=1&pageSize=500"
-    )
-    official_rows = (response.json().get("content") or {}).get("daily539Res") or []
     cached = json.loads(OUTPUT_PATH.read_text(encoding="utf-8-sig")) if OUTPUT_PATH.exists() else {}
+    today = datetime.now(TAIPEI).date()
+    try:
+        with SessionLocal() as db:
+            payload = recent_daily539_draws(limit=200, db=db)
+    except NumerisError as exc:
+        if exc.error_code != "NO_DATA" or not cached:
+            raise
+        # A fresh Actions runner can have no database rows after an annual CDN outage.
+        validate_draws(cached["draws"], today)
+        payload = cached.copy()
+    sources = load_json_yaml(CONFIG_DIR / "sources.yaml")["taiwan"]
+    start = today.replace(day=1) - timedelta(days=1)
+    try:
+        response = _get(
+            f"{str(sources['current_results_api']).rstrip('/')}/Daily539Result"
+            f"?month={start:%Y-%m}&endMonth={today:%Y-%m}&pageNum=1&pageSize=500"
+        )
+    except httpx.HTTPError as exc:
+        print(f"::warning::539 API unavailable ({type(exc).__name__}). Checking saved official draws.")
+        official_rows = []
+    else:
+        body = response.json()
+        official_rows = (body.get("content") or {}).get("daily539Res")
+        if body.get("rtCode") != 0 or not isinstance(official_rows, list):
+            raise ValueError("Unexpected official 539 response")
     merged = {str(item["draw_no"]): item for item in cached.get("draws", [])}
     merged.update({str(item["draw_no"]): item for item in payload["draws"]})
     for row in official_rows:
@@ -58,6 +96,13 @@ def export_payload() -> dict[str, object]:
         key=lambda item: (str(item["draw_date"]), str(item["draw_no"])),
         reverse=True,
     )[:200]
+    validate_draws(draws, today)
+    if not official_rows and draws == cached.get("draws"):
+        if (cached.get("latest_draw_date") != draws[0]["draw_date"]
+                or cached.get("latest_draw_no") != draws[0]["draw_no"]):
+            raise ValueError("Cached 539 cutoff disagrees with its most recent draw")
+        print(f"::warning::Keeping validated 539 data through {draws[0]['draw_date']}, no new results.")
+        return cached
     payload["draws"] = draws
     payload["frequencies"] = draw_frequencies(draws)
     payload["draw_count"] = len(draws)
@@ -75,19 +120,7 @@ def main() -> int:
     try:
         update_taiwan_draws()
     except httpx.HTTPError:
-        # The annual CDN may be unavailable; retain the validated official snapshot
-        # and still fetch the current month from the independent official API.
-        cached = json.loads(OUTPUT_PATH.read_text(encoding="utf-8-sig"))
-        draws = cached.get("draws", [])
-        if len(draws) < 200 or any(
-            len(row.get("numbers", [])) != 5
-            or len(set(row["numbers"])) != 5
-            or not all(isinstance(n, int) and 1 <= n <= 39 for n in row["numbers"])
-            or row["draw_date"] > datetime.now(TAIPEI).date().isoformat()
-            for row in draws
-        ):
-            raise ValueError("年度來源暫不可用且沒有有效的200期官方快照")
-        print("[Numeris] Annual source unavailable; using validated official snapshot plus monthly API.")
+        print("[Numeris] Annual source unavailable; checking local data plus monthly API.")
     payload = export_payload()
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(
