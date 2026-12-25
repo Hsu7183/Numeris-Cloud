@@ -218,12 +218,14 @@ def collect_sources(root, draws, metadata, directory):
     return sources
 
 
-def paint_table(path, title, table, report_date, color):
+WATERMARK_ROWS = (10, 15, 20)  # One-based draw rows, excluding the heading.
+
+
+def paint_table(path, title, table, report_date):
     from reportlab.pdfgen import canvas
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.lib.colors import HexColor
     font = next((p for p in [os.environ.get('NUMERIS_REPORT_FONT', ''),
                             'C:/Windows/Fonts/msjh.ttc',
                             '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'] if p and Path(p).is_file()), None)
@@ -235,8 +237,8 @@ def paint_table(path, title, table, report_date, color):
     c = canvas.Canvas(str(path), pagesize=(width, height))
     c.setTitle('今彩539 ' + title + ' 近30期 ' + report_date)
 
-    def text(x, y, value, size=8, ink='#111111', center=False):
-        c.setFillColor(HexColor(ink)); c.setFont('TrendCJK', size)
+    def text(x, y, value, size=8, center=False):
+        c.setFillGray(0); c.setFont('TrendCJK', size)
         (c.drawCentredString if center else c.drawString)(x, height - y, str(value))
 
     rows = table['rows']; left=18; date_width=72; top=83; row_height=13.5
@@ -254,20 +256,41 @@ def paint_table(path, title, table, report_date, color):
     text(left+date_width/2,top+9,'開獎日期',8,center=True)
     for col in range(39):
         text(left+date_width+(col+.5)*cell_width,top+9,f'{col+1:02}',8.5,center=True)
-    for index,row in enumerate(rows):
-        y=top+(index+1)*row_height+9
+    for index,row in enumerate(rows, start=1):
+        row_top = top + index * row_height
+        y = row_top + 9
+        guide = index in WATERMARK_ROWS
+        if guide:
+            # Decorative column guides are separate from the 5 actual hits.
+            c.saveState()
+            c.addLiteral('/Artifact BMC')
+            c.setFillGray(.74)
+            c.setFont('Helvetica', 6.5)
+            for col in range(39):
+                x = left + date_width + col * cell_width
+                c.drawString(x + 1, height - row_top - 6, f'{col+1:02}')
+            c.addLiteral('EMC')
+            c.restoreState()
         marker='*' if row['date'] in table['reconstructed_rows'] else ''
         text(left+date_width/2,y,row['date'][5:].replace('-','/')+marker,8,center=True)
         for col,value in enumerate(row['cells']):
-            if value:text(left+date_width+(col+.5)*cell_width,y,value,9,color,True)
-    c.setStrokeColor(HexColor(color));c.setLineWidth(1)
+            if not value:
+                continue
+            x = left + date_width + col * cell_width
+            if guide:
+                # Keep even two-digit totals clear of the upper-left guide.
+                size = min(9, 9 / pdfmetrics.stringWidth(str(value), 'TrendCJK', 1))
+                text(x + cell_width - 5.2, row_top + 11, value, size, center=True)
+            else:
+                text(x + cell_width / 2, y, value, 9, center=True)
+    c.setStrokeGray(0);c.setLineWidth(1)
     c.rect(left,height-bottom,width-left*2,row_height,fill=0,stroke=1)
     text(left,bottom+17,'近30期累計',8)
     for col,value in enumerate(table['totals']):
         text(left+date_width+(col+.5)*cell_width,bottom+17,value,7.5,center=True)
     rebuilt = len(table['reconstructed_rows'])
     text(left,bottom+33,f"共 {len(rows)} 期，每期 5 格，合計 {sum(table['totals'])} 格。原表直接讀取 {len(rows)-rebuilt} 期，回推 {rebuilt} 期。",8)
-    text(left,bottom+46,'空白表示當期未命中。格內 1、2、3… 表示這個位置在近 30 期內第幾次命中。',7.5)
+    text(left,bottom+46,'黑字為近 30 期內該排名位置的累計命中次數。第 10、15、20 列的淺灰色 01～39 為排名位置，不計入命中。',7.5)
     if title == '頻漏':
         exceptions = [row['date'][5:].replace('-', '/') for row in rows if '先比漏期' in row['note']]
         note = '依前 18 期計算，先比頻率、再比漏期。'
@@ -296,8 +319,8 @@ def build_trend_reports(root, metadata):
             raise ValueError(f'Incomplete 30-draw {kind} trend. Retaining last complete output.')
     with tempfile.TemporaryDirectory(dir=root/'outputs') as tmp:
         stage=Path(tmp)
-        for kind,title,color in [('frequency','頻漏','#a22c43'),('counts','次數','#126d80')]:
-            pdf=stage/(kind+'.pdf');paint_table(pdf,title,data[kind],metadata['report_date'],color)
+        for kind,title in [('frequency','頻漏'),('counts','次數')]:
+            pdf=stage/(kind+'.pdf');paint_table(pdf,title,data[kind],metadata['report_date'])
             assert len(PdfReader(pdf).pages)==1
             doc=pdfium.PdfDocument(str(pdf));doc[0].render(scale=2).to_pil().save(stage/(kind+'.png'));doc.close()
         writer=PdfWriter()
