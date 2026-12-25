@@ -32,7 +32,7 @@ def page(name: str, title: str, body: str, script: str = ""):
     destination = TARGET / name
     temporary = destination.with_suffix(destination.suffix + ".tmp")
     temporary.write_text(
-        f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大樂透｜{title}</title><link rel="stylesheet" href="649-hit-ranking.css"><link rel="stylesheet" href="649-aibrief.css"><style>{STYLE}</style></head><body><main><nav aria-label="大樂透模式"><a href="index.html">← 大樂透首頁</a><a href="649-dashboard.html">完整總覽</a><a href="649-adjacent-reference.html">相鄰次數</a><a href="649-combined-reference.html">相鄰分數＋AI快報</a><a href="649-adjacent-backtest.html">分數歷史試算</a><a href="649-adjacent-counts-backtest.html">次數歷史試算</a><a href="handwritten-649-overlay.html">期數疊加</a></nav><h1>大樂透 · {title}</h1>{body}</main>{script}</body></html>',
+        f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大樂透｜{title}</title><link rel="stylesheet" href="649-hit-ranking.css"><link rel="stylesheet" href="649-aibrief.css"><style>{STYLE}</style></head><body><main><nav aria-label="大樂透模式"><a href="index.html">← 大樂透首頁</a><a href="649-dashboard.html">完整總覽</a><a href="649-adjacent-reference.html">相鄰次數</a><a href="649-combined-reference.html">相鄰分數＋AI快報</a><a href="649-adjacent-backtest.html">分數歷史試算</a><a href="649-adjacent-counts-backtest.html">次數歷史試算</a><a href="handwritten-649-overlay.html">期數疊加</a></nav><h1>大樂透 · {title}</h1>{body}</main>{script}<script src="649-ranking-layout.js?v=6" defer></script></body></html>',
         encoding="utf-8",
     )
     temporary.replace(destination)
@@ -215,11 +215,11 @@ def render_report(p):
     body += f'<h2>命中統計</h2><div class="scroll"><table>{header}{rows}</table></div>'
     positions = "".join(
         f"<td data-rank=\"{x['rank']}\" data-hits=\"{x['hits']}\"><small>第{x['rank']}名</small>"
-        f"<small>本期球號 {p['latest_ranking'][x['rank'] - 1]['number']:02}</small>"
-        f"<b>{x['hits']}</b></td>"
+        f"<b class=\"position-ball\">{p['latest_ranking'][x['rank'] - 1]['number']:02}</b>"
+        f"<span class=\"position-hit-count\">{x['hits']}次</span></td>"
         for x in sorted(p["position_hits"], key=lambda x: (-x["hits"], x["rank"]))
     )
-    body += f'<h2>第1～49名各自累計命中次數 · 由多到少</h2><p>依累計命中次數由多到少排列，同次數依原名次排序。每格保留原名次，並列出截至第{p["latest_draw_no"]}期該名次的球號。累計次數統計的是歷期排名位置，並非本期球號的歷史命中次數。</p><p>左右滑動表格，可查看完整49格名次、球號與累計次數。</p><div id="position-hits" class="scroll ranking-strip" tabindex="0" role="region" aria-label="49名累計命中次數，由高到低，可左右滑動"><table><tr>{positions}</tr></table></div>'
+    body += f'<h2>第1～49名各自累計命中次數 · 由多到少</h2><p>依累計命中次數由多到少排列，同次數依原名次排序。每格保留原名次，並列出截至第{p["latest_draw_no"]}期該名次的球號。累計次數統計的是歷期排名位置，並非本期球號的歷史命中次數。</p><p>49格名次、球號與累計次數在同一頁寬內完整顯示。</p><div id="position-hits" class="scroll ranking-strip" tabindex="0" role="region" aria-label="49名累計命中次數，由高到低，同頁完整顯示"><table><tr>{positions}</tr></table></div>'
     body += (
         '<section id="ball-frequency-ranking"><h2>49球號開出次數</h2>'
         + ball_strip(p["ball_frequency"])

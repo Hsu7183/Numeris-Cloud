@@ -12,6 +12,7 @@ from app.services.bootstrap import initialize_catalog
 from app.services.data_sources.official import _get, _update_taiwan
 from app.services.bootstrap import load_json_yaml
 from app.core.paths import CONFIG_DIR
+from scripts.daily539_report_data import draw_frequencies
 
 
 OUTPUT_PATH = PROJECT_ROOT / "docs" / "data" / "daily539.json"
@@ -58,6 +59,7 @@ def export_payload() -> dict[str, object]:
         reverse=True,
     )[:200]
     payload["draws"] = draws
+    payload["frequencies"] = draw_frequencies(draws)
     payload["draw_count"] = len(draws)
     payload["latest_draw_no"] = draws[0]["draw_no"]
     payload["latest_draw_date"] = draws[0]["draw_date"]

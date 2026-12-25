@@ -30,7 +30,13 @@ for (let i = 0; i < 200; i++) {
   }
 }
 const e = engine(draws.slice().reverse().map(r => [r.draw_no, r.draw_date, r.numbers.join(' ')]));
-const W = 18, seed = 20261025, simN = 600;
+// 模擬資料採「當日基線」：種子自 1120715 起，以 115/12/12（2026-12-12）為基準日隨報表日期逐日 +1。
+const W = 18, simN = 15, SEED_BASE = 1120715, SEED_EPOCH = '2026-12-12';
+const dateArg = (process.argv.find(a => a.startsWith('--date=')) || '').slice('--date='.length);
+const seedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateArg) ? dateArg
+  : new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Taipei'}).format(new Date());
+const seed = SEED_BASE + Math.max(0, Math.round(
+  (Date.parse(seedDate + 'T00:00:00Z') - Date.parse(SEED_EPOCH + 'T00:00:00Z')) / 86400000));
 const real = e.realDataset(), simulated = e.simDataset(simN, seed);
 const groups = data => ['hot', 'cold', 'overdue', 'hybrid'].map(strategy => ({
   strategy, numbers: e.pickNums(strategy, e.windowStats(data, data.length, W)),
@@ -41,5 +47,5 @@ const lastWindowSnapshot = Array.from({length:39}, (_,i) => i+1)
   .sort((a,b) => snapshotStats.freq[b]-snapshotStats.freq[a] || snapshotStats.gap[b]-snapshotStats.gap[a] || a-b)
   .map(number => ({number, frequency:snapshotStats.freq[number], gap:snapshotStats.gap[number]}));
 if (ranking.length !== 39 || new Set(ranking.map(r => r.number)).size !== 39) throw Error('Invalid ranking');
-process.stdout.write(JSON.stringify({cutoff: draws[0], W, seed, simN, realCount: real.length,
+process.stdout.write(JSON.stringify({cutoff: draws[0], W, seed, simN, seedEpoch: SEED_EPOCH, seedBase: SEED_BASE, seedDate, realCount: real.length,
   windowStart: real[real.length - W], lastWindowSnapshot, ranking, sim: groups(simulated), real: groups(real), draws}));

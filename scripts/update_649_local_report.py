@@ -25,6 +25,7 @@ def main():
     brief = subprocess.run([sys.executable, '-m', 'scripts.update_lotto649_aibrief'], cwd=ROOT)
     if brief.returncode:
         logging.warning('Lotto AI brief unavailable; retained the last valid dated source')
+    subprocess.run([sys.executable, '-m', 'scripts.build_lotto649_pages'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'scripts.build_649_daily_report'], cwd=ROOT, check=True)
     print('Local Lotto 6/49 daily A4 report refreshed successfully')
 

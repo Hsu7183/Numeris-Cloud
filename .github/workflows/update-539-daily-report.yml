@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build_539_daily_report.py"
+      - "scripts/daily539_trends.py"
       - "scripts/calculate_539_daily_report.cjs"
       - "scripts/daily539_report_data.py"
       - "scripts/california_daily.py"

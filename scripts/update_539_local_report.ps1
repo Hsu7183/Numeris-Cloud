@@ -1,0 +1,35 @@
+﻿$ErrorActionPreference = 'Stop'
+$projectRoot = 'D:\Users\User\Documents\Project Numeris'
+Set-Location -LiteralPath $projectRoot
+$env:PYTHONPATH = (Join-Path $projectRoot 'work/report-python-deps') + ';' + (Join-Path $projectRoot 'work/report-python-libs') + ';' + $projectRoot
+$env:PYTHONIOENCODING = 'utf-8'
+# Resolve the bundled Node executable directly; Appx enumeration can stall in Task Scheduler.
+$nodeCandidates = @(Get-ChildItem -Path 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime*/dependencies/node/bin/node.exe' -ErrorAction SilentlyContinue | Sort-Object FullName -Descending)
+if ($nodeCandidates.Count -gt 0) {
+    $env:PATH = $nodeCandidates[0].DirectoryName + ';' + $env:PATH
+} elseif ($null -eq (Get-Command node.exe -ErrorAction SilentlyContinue)) {
+    throw 'Node.js executable not found.'
+}
+$python = Join-Path $projectRoot '.venv/Scripts/python.exe'
+$logDirectory = Join-Path $projectRoot 'logs'
+New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
+$logPath = Join-Path $logDirectory '539-local-report.log'
+# The old California task and manual runs share a lock to prevent overlapping writes.
+$lock = $null
+try {
+    try {
+        $lock = [IO.File]::Open((Join-Path $logDirectory '539-local-report.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    } catch [IO.IOException] {
+        exit 0
+    }
+    Add-Content -LiteralPath $logPath -Encoding UTF8 -Value "$(Get-Date -Format s) Starting local report refresh"
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & $python -u -m scripts.update_539_local_report 2>&1 | Out-File -LiteralPath $logPath -Encoding utf8 -Append
+    $result = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
+    if ($result -ne 0) { throw "Local report refresh failed (exit $result). See $logPath" }
+    Add-Content -LiteralPath $logPath -Encoding UTF8 -Value "$(Get-Date -Format s) Local report refresh completed"
+} finally {
+    if ($null -ne $lock) { $lock.Dispose() }
+}

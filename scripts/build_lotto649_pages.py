@@ -25,8 +25,7 @@ def build() -> None:
         "539-aibrief.css",
         "539-hit-ranking.css",
         "539-overdue.js",
-        "539-ranking-layout.js",
-        "539-ranking-layout.css",
+        # 649 ranking layout assets are maintained directly for its 49-column layout.
     ]
     names += [p.name for p in ROOT.glob("daily539_*")]
     names += [p.name for p in ROOT.glob("excel-539-*") if p.suffix in {".js", ".css"}]
@@ -194,6 +193,8 @@ def build() -> None:
             text = text.replace(
                 "</style>", ".overlay-panel table,.adjacent-overlay table{min-width:1500px}</style>"
             )
+        if name == "daily539_output.css":
+            text += '\n/* Align all 49 upper-ranking cells within the page, without horizontal scrolling. */\n.score-section{min-width:0;max-width:100%;container-type:inline-size}\n.score-scroll{width:100%;max-width:100%;overflow:visible}\n.score-scroll .score-line{width:100%;min-width:0;max-width:100%;grid-template-columns:repeat(49,minmax(0,1fr))}\n.score-line-item{min-width:0;height:76px}\n.score-line-item>span{left:50%;top:4px;transform:translateX(-50%);font-size:clamp(1px,.55cqw,8px);line-height:10px;white-space:nowrap}\n.score-line-item .rank-pair b{left:50%;top:50%;width:clamp(5px,1.6cqw,26px);height:clamp(5px,1.6cqw,26px);font-size:clamp(3px,1cqw,16px);transform:translate(-50%,-50%)}\n.score-line-item .rank-pair strong{left:50%;right:auto;top:auto;bottom:5px;transform:translateX(-50%);font-size:clamp(1px,.65cqw,10px);line-height:12px}\n'
         (target / name.replace("daily539", "lotto649").replace("539", "649")).write_text(
             text, encoding="utf-8"
         )

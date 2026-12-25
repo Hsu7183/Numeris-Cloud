@@ -13,6 +13,7 @@ on:
       - "docs/index.html"
       - "docs/home.css"
       - "scripts/build_539_daily_report.py"
+      - "scripts/daily539_trends.py"
       - "scripts/export_daily539_static.py"
       - "scripts/export_539_workbench.py"
       - ".github/workflows/update-daily539-pages.yml"
@@ -66,18 +67,8 @@ jobs:
           node scripts/verify_539_adjacent.cjs
           node scripts/verify_539_adjacent_counts.cjs
           python -m scripts.export_539_workbench
-      - name: 重建同截止日的539合併排名（含最久未開因素）
-        run: |
-          python - <<'PY'
-          import json
-          from scripts.build_539_combined import ROOT, main
-          data = json.loads((ROOT / 'docs/data/daily539.json').read_text(encoding='utf-8'))
-          brief = json.loads((ROOT / 'docs/data/539-pilio-reference.json').read_text(encoding='utf-8'))
-          if data['latest_draw_date'] == brief['source_date']:
-              main()
-          else:
-              print('快報與開獎截止日不同，保留已標示截止日的合併排名。')
-          PY
+      - name: 重建最新539合併排名（快報分類須同日核對）
+        run: python -m scripts.build_539_combined
       - name: 重建每日A4總表、預覽及下載存檔
         run: python -m scripts.build_539_daily_report
       - name: 更新6個月開獎號碼表

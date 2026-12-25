@@ -4,7 +4,15 @@ import subprocess
 import pytest
 
 from scripts.backtest_539_adjacent import ROOT
-from scripts.build_539_combined import overdue_factors
+from scripts.build_539_combined import overdue_factors, brief_matches
+
+
+def test_stale_or_changed_classifications_are_never_applied():
+    reference = {'source_date': '2026-12-24', 'article_sha256': 'verified'}
+    brief = {'source_draw_date': '2026-12-24', 'article_sha256': 'verified'}
+    assert brief_matches(reference, brief, '2026-12-24')
+    assert not brief_matches(reference, brief, '2026-12-25')
+    assert not brief_matches(reference, dict(brief, article_sha256='changed'), '2026-12-24')
 
 
 def test_overdue_matches_browser_and_counts_all_windows():

@@ -15,7 +15,7 @@ pending=True
 import argparse,subprocess,tempfile,shutil,os
 from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
-from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission
+from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission,cooccurrence_extremes
 from scripts.daily539_blank_report import calculate_blank_summaries
 from scripts.california_daily import refresh as refresh_california
 ROOT=Path(__file__).resolve().parents[1]
@@ -25,12 +25,12 @@ parser.add_argument('--target-date')
 args=parser.parse_args()
 report_date=date.fromisoformat(args.date)
 california=refresh_california(ROOT,report_date.isoformat())
-data=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/calculate_539_daily_report.cjs')],cwd=ROOT,text=True,encoding='utf-8'))
+data=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/calculate_539_daily_report.cjs'),f'--date={report_date.isoformat()}'],cwd=ROOT,text=True,encoding='utf-8'))
 if data['cutoff']['draw_date']>report_date.isoformat():raise ValueError('Future dated source')
 previous_file=ROOT/'docs/reports/daily539/latest.json'
 previous_target=json.loads(previous_file.read_text(encoding='utf-8')).get('target_date') if previous_file.exists() else None
 target_date=date.fromisoformat(args.target_date) if args.target_date else choose_target_date(report_date.isoformat(),data['cutoff']['draw_date'],previous_target)
-groups=remaining_groups(data['draws'],target_date.isoformat(),data['cutoff']['draw_date'])
+groups=remaining_groups(data['draws'],target_date.isoformat(),data['cutoff']['draw_date'],offsets=(4,2,9,10),sunday_forward=True)
 union=sorted({n for g in groups for n in g['numbers']})
 figure=figure_nine(data['ranking'])
 report_tables=calculate_blank_summaries(ROOT, include_ai=True)
@@ -38,7 +38,8 @@ blank_summaries=report_tables['blank_summaries']
 ai_brief=report_tables['ai_brief']
 omissions=omission_groups(data['draws'],data['cutoff']['draw_date'])
 longest=longest_omission(data['draws'],data['cutoff']['draw_date'])
-report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,longest)
+co=cooccurrence_extremes(data['draws'])
+report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,longest,[*co['high'],*co['low']])
 provisional=data['cutoff']['draw_date']<(target_date-timedelta(days=1)).isoformat()
 fonts=[os.environ.get('NUMERIS_REPORT_FONT',''),'C:/Windows/Fonts/msjh.ttc','/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc']
 font=next((f for f in fonts if f and Path(f).is_file()),None)
@@ -128,7 +129,7 @@ if combined:
   rect(px,py,panelw,18,'#f4f0e4' if source=='sim' else '#edf4ee','#a5b5a6')
   txt(px+7,py+9,'隨機模擬資料' if source=='sim' else '官網真實資料',9,color,'left')
   txt(px+panelw-6,py+9,'四組合併・不重複',6.3,muted,'right')
-  meta='內建模擬 600 期｜種子 20261025｜W＝18 期' if source=='sim' else f"截至 {data['cutoff']['draw_date']}｜{data['cutoff']['draw_no']} 期｜W＝18"
+  meta=f"當日基線｜內建模擬 {data['simN']} 期｜種子 {data['seed']}｜W＝18 期" if source=='sim' else f"截至 {data['cutoff']['draw_date']}｜{data['cutoff']['draw_no']} 期｜W＝18"
   txt(px+7,py+25,meta,6.4,muted,'left')
   for i,group in enumerate(data[source]):
    yy=py+36+i*11
@@ -136,17 +137,40 @@ if combined:
    for j,n in enumerate(group['numbers']):
     txt(px+85+j*40,yy,f'{n:02}',9,score_style(n)[0])
    c.setStrokeColor(HexColor('#000000'));c.setLineWidth(.25);c.setDash([2,2])
-   c.line(px,PH-(yy+5.5),px+panelw,PH-(yy+5.5));c.setDash([])
+   divider=px+254 if source=='real' else px+panelw
+   c.line(px,PH-(yy+5.5),divider,PH-(yy+5.5));c.setDash([])
 
   numbers=sorted({n for g in data[source] for n in g['numbers']})
   txt(px+7,py+79,f'四組合併去重｜共 {len(numbers)} 碼｜由小到大',7.6,ink,'left')
-  cols=10; cellw=panelw/cols; cellh=14
+  cols=10; gw=247 if source=='real' else panelw; cellw=gw/cols; cellh=14
   number_top=py+85
   for q,n in enumerate(numbers):
    row,col=divmod(q,cols)
    bx=px+col*cellw; by=number_top+row*cellh
    rect(bx,by,cellw,cellh,'#ffffff','#000000')
    txt(bx+cellw/2,by+cellh/2,f'{n:02}',9.5,score_style(n)[0])
+ if source=='real':
+  # Co-occurrence extremes fill the empty right band of the real-data panel.
+  rx=px+258; rw=panelw-264
+  txt(rx,py+29,'共現極值｜全 '+str(co['draw_count'])+' 期',5.6,ink,'left')
+  line(rx,py+35,px+panelw-6,py+35)
+  for i,(tag,pair) in enumerate([('偏高',p) for p in co['high']]+[('偏低',p) for p in co['low']]):
+   yy=py+39+i*7.4
+   txt(rx,yy,tag,5.4,'#c42938' if tag=='偏高' else '#145ab4','left')
+   a,b=pair['numbers']
+   txt(rx+17,yy,f'{a:02d}＋{b:02d}',6.4,ink,'left')
+   txt(px+panelw-6,yy,f"{pair['count']}次 z{pair['z']:+.2f}",5.4,ink,'right')
+  c.setStrokeColor(HexColor('#000000'));c.setLineWidth(.25);c.setDash([2,2])
+  c.line(rx,PH-(py+57.5),px+panelw-6,PH-(py+57.5));c.setDash([])
+  merged=sorted({n for pair in co['high']+co['low'] for n in pair['numbers']})
+  line(rx,py+81,px+panelw-6,py+81)
+  txt(rx,py+88,f"六組合併・不重複｜共 {len(merged)} 碼",5.6,ink,'left')
+  mc=4; mw=(px+panelw-6-rx)/mc; mh=10.5; mt=py+94
+  for q,n in enumerate(merged):
+   mrow,mcol=divmod(q,mc)
+   bx2=rx+mcol*mw; by2=mt+mrow*mh
+   rect(bx2,by2,mw,mh-1,'#ffffff','#000000')
+   txt(bx2+mw/2,by2+(mh-1)/2,f'{n:02d}',8,ink)
  pairs=star_pairs(data['ranking'])
  sy=TOP+hh+rh*10+5; sx=X+6; sw=R-X-12; sh=rh*4-11
  rect(sx,sy,sw,sh,'#fffefb','#a5b5a6');rect(sx,sy,sw,15,'#edf1eb','#a5b5a6')
@@ -174,14 +198,14 @@ if combined:
   # Last-omission tail: 11 longest-missing numbers, right of the omission box.
   lx=X+30*cw+2; lw=R-lx-4; lh=(TOP+hh+16*rh+43)-oy-3
   rect(lx,oy,lw,lh,'#ffffff','#000000')
-  txt(lx+lw/2,oy+6,'最後遺漏 11 名｜下為漏期',6.4,ink)
+  txt(lx+lw/2,oy+6,'最後遺漏 11 名｜漏期標右下',6.4,ink)
   per=6; ch=(lh-10)/2; cellw=lw/per
   for i,item in enumerate(longest):
    r,cc=divmod(i,per)
    bx2=lx+cc*cellw; by2=oy+10+r*ch
-   rect(bx2,by2,cellw,ch,'#ffffff','#9aa39a')
-   txt(bx2+cellw/2,by2+5.2,f"{item['number']:02}",11,score_style(item['number'])[0])
-   txt(bx2+cellw/2,by2+11.4,f"漏{item['gap']}",4.6,ink)
+   rect(bx2,by2,cellw,ch-1,'#ffffff','#9aa39a')
+   txt(bx2+cellw/2,by2+5,f"{item['number']:02}",8,score_style(item['number'])[0])
+   txt(bx2+cellw-3,by2+ch-4,f"漏{item['gap']}",4.2,ink,'right')
  if pending:
   fx=X+6; fy=TOP+hh+21*rh+3; fw=19*cw-12; fh=55
   rect(fx,fy,fw,fh,'#fffefb','#a5b5a6')
@@ -261,8 +285,8 @@ txt(L,BOT+9,'相鄰排名／星號分色：',6.5,align='left')
 for i,(_,label,foreground,background) in enumerate(score_bands):
  lx=L+83+i*70
  txt(lx,BOT+7,label,6.8,foreground,'left')
-txt(L,BOT+20,'號碼每日依相鄰分數自動分色。日期選號：目標日前5、2、11、12日；無開獎日往前取最近一期。',6.5,align='left')
-txt(L,BOT+30,'相鄰排名與八組號碼沿用網站算法；模擬600期、種子20261025、窗口18期。統計供參考，非開獎預測。',6.5,muted,align='left')
+txt(L,BOT+20,'號碼每日依相鄰分數自動分色。日期選號：目標日前4、2、9、10日；週日順延至週一，其餘無開獎日取最近已公布期。',6.5,align='left')
+txt(L,BOT+30,f"相鄰排名與八組號碼沿用網站算法；模擬{data['simN']}期、種子{data['seed']}、窗口18期。模擬區為當日基線（種子自{data['seedBase']}起隨日期逐日+1），供與真實資料對照。統計供參考，非開獎預測。",6.5,muted,align='left')
 c.restoreState()
 sx=20; sy=16; sw=PW-40; cellw=sw/39
 rect(sx,sy,sw,55,'#ffffff','#000000')
@@ -303,6 +327,7 @@ metadata['blank_summaries']=blank_summaries
 metadata['ai_brief_comparison']=ai_brief
 metadata['omission_analysis']={'cutoff_date':data['cutoff']['draw_date'],'reference_url':'https://lotto.arclink.com.tw/Lotto39yltj.do','definition':'連續未開出期數；當期開出為0期，依總表官方開獎資料計算','groups':omissions}
 metadata['longest_omission']={'cutoff_date':data['cutoff']['draw_date'],'reference_url':'https://lotto.arclink.com.tw/Lotto39yltj.do','definition':'依最近未出現期數由多至少取最後11名；同漏期依球號升序','items':longest}
+metadata['cooccurrence_extremes']={'draw_count':co['draw_count'],'scope':'全部官網真實資料期數','probability':co['probability'],'expected':co['expected'],'high':co['high'],'low':co['low'],'merged_numbers':sorted({n for p in co['high']+co['low'] for n in p['numbers']}),'definition':'兩碼同期共現次數相對理論期望的 z 值排序，取最高三組與最低三組；隨每日資料更新重算'}
 metadata['california_daily']={key:value for key,value in california.items() if key!='draws'}
 metadata['score_colors']=[{'minimum':minimum,'label':label,'foreground':foreground,'background':background} for minimum,label,foreground,background in score_bands]
 (stage/'latest.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
@@ -313,3 +338,5 @@ shutil.copyfile(p,archive/(report_date.isoformat()+'.pdf'))
 (out/'archive.json').write_text(json.dumps(sorted([f.stem for f in archive.glob('*.pdf')],reverse=True))+'\n',encoding='utf-8')
 print(f"Report {report_date} target {target_date}: cutoff {data['cutoff']['draw_date']}, {len(union)} remaining numbers, provisional={provisional}")
 tmp.cleanup()
+from scripts.daily539_trends import build_trend_reports
+build_trend_reports(ROOT, metadata)

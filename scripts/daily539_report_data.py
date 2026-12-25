@@ -1,6 +1,19 @@
 """Calendar-based selection rules for the daily report."""
 from datetime import date, timedelta
 from collections import Counter
+from math import comb, sqrt
+
+
+def draw_frequencies(draws, ball_count=39):
+    """Build frequency counts and appearance positions from the exported draws."""
+    frequencies = {n: {'number': n, 'count': 0, 'appearances': []}
+                   for n in range(1, ball_count + 1)}
+    for index, draw in enumerate(draws, 1):
+        for number in draw['numbers']:
+            item = frequencies[number]
+            item['count'] += 1
+            item['appearances'].append({'draw_index': index, 'draw_no': draw['draw_no']})
+    return sorted(frequencies.values(), key=lambda item: (-item['count'], item['number']))
 
 
 def number_gaps(draws, cutoff_date, ball_count=39):
@@ -33,8 +46,42 @@ def longest_omission(draws, cutoff_date, count=11, ball_count=39):
     return [{'number': number, 'gap': gap} for number, gap in ranked]
 
 
+def cooccurrence_extremes(draws, ball_count=39, top=3):
+    """Pair co-occurrence extremes over the full history.
+
+    Mirrors the sliding-window workbench matrix: expected rate is the
+    hypergeometric chance that two specific balls share one draw, and pairs
+    are ranked by the z-score of the observed count.  Ties keep ascending
+    ball order, matching the browser's stable sort.
+    """
+    history = [sorted(row['numbers']) for row in draws if row.get('numbers')]
+    if len(history) < 5:
+        raise ValueError('At least five draws are required for co-occurrence')
+    size = len(history[0])
+    probability = comb(ball_count - 2, size - 2) / comb(ball_count, size)
+    counts = Counter()
+    for numbers in history:
+        for i in range(len(numbers)):
+            for j in range(i + 1, len(numbers)):
+                counts[(numbers[i], numbers[j])] += 1
+    expected = len(history) * probability
+    deviation = sqrt(expected * (1 - probability))
+    ranked = sorted(
+        (((counts.get((a, b), 0) - expected) / deviation, a, b, counts.get((a, b), 0))
+         for a in range(1, ball_count + 1) for b in range(a + 1, ball_count + 1)),
+        key=lambda item: (-item[0], item[1], item[2]))
+    high = [item for item in ranked[:top] if item[0] > 0]
+    low = [item for item in ranked[-top:] if item[0] < 0][::-1]
+
+    def shape(items):
+        return [{'numbers': [a, b], 'count': count, 'z': z} for z, a, b, count in items]
+
+    return {'draw_count': len(history), 'probability': probability, 'expected': expected,
+            'high': shape(high), 'low': shape(low)}
+
+
 def whole_report_counts(data, groups, figure, summaries, brief, california, omissions=(),
-                        longest_omission=(), ball_count=39):
+                        longest_omission=(), co_pairs=(), ball_count=39):
     """Count displayed ball entries, excluding grid labels and this ranking itself."""
     counts = Counter({n: 0 for n in range(1, ball_count + 1)})
     counts.update(ball['number'] for ball in data['lastWindowSnapshot'])
@@ -53,6 +100,9 @@ def whole_report_counts(data, groups, figure, summaries, brief, california, omis
     counts.update(n for group in brief['groups'] for n in group['numbers'])
     counts.update(n for group in omissions for n in group['numbers'])
     counts.update(item['number'] for item in longest_omission)
+    co_pairs = list(co_pairs)
+    counts.update(n for pair in co_pairs for n in pair['numbers'])
+    counts.update({n for pair in co_pairs for n in pair['numbers']})
     if california['draw']:
         counts.update(california['draw']['numbers'])
     return [{'number': n, 'count': count}
@@ -69,8 +119,8 @@ def choose_target_date(report_date, cutoff_date, previous_target=None):
     return target + timedelta(days=1) if target.weekday() == 6 else target
 
 
-def remaining_groups(draws, target_date, cutoff_date):
-    """Use corrected calendar offsets; move Sunday sources back to Saturday."""
+def remaining_groups(draws, target_date, cutoff_date, *, offsets=(5, 2, 11, 12), sunday_forward=False):
+    """Select source dates; defaults retain the archived report convention."""
     target = date.fromisoformat(target_date)
     cutoff = date.fromisoformat(cutoff_date)
     if cutoff >= target:
@@ -78,13 +128,13 @@ def remaining_groups(draws, target_date, cutoff_date):
     available = [r for r in draws if date.fromisoformat(r['draw_date']) <= cutoff]
     by_date = {r['draw_date']: r for r in available}
     groups = []
-    for offset in (5, 2, 11, 12):
+    for offset in offsets:
         source = target - timedelta(days=offset)
         # User-selected source for the 2026-11-26 report's third group.
         if target_date == '2026-11-26' and offset == 11:
             source = date(2026, 11, 16)
         if source.weekday() == 6:
-            source -= timedelta(days=1)
+            source += timedelta(days=1 if sunday_forward else -1)
         source_date = source.isoformat()
         # Only fall back within published history; pending dates remain pending.
         if source <= cutoff and source_date not in by_date:

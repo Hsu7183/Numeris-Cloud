@@ -1,0 +1,939 @@
+{
+  "record_date": "2026-10-17",
+  "timezone": "Asia/Taipei",
+  "method": {
+    "ranges": [
+      20,
+      50,
+      100,
+      200
+    ],
+    "first_appearance_points": 1,
+    "additional_appearance_points": 0.1,
+    "neighbors": "依各期數範圍的出現次數分組，從當期5顆球取左右上下相鄰球",
+    "tie_break": "球號由小到大",
+    "selection": "每期取前5名，對照下一期獎號",
+    "implementation": "整數十分位累加，避免浮點誤差"
+  },
+  "history": {
+    "source_start": "2007-01-01",
+    "source_end": "2026-10-16",
+    "source_draws": 5995,
+    "warmup_draws": 200,
+    "trials": 5795,
+    "trial_start": "2007-10-08",
+    "trial_end": "2026-10-16",
+    "audit": {
+      "database_official_draws": 5980,
+      "recent_snapshot_draws": 200,
+      "resolved_conflict_records": 50,
+      "changed_numbers": [],
+      "yearly_counts": {
+        "2007": 261,
+        "2008": 262,
+        "2009": 261,
+        "2010": 261,
+        "2011": 313,
+        "2012": 313,
+        "2013": 313,
+        "2014": 313,
+        "2015": 313,
+        "2016": 314,
+        "2017": 312,
+        "2018": 313,
+        "2019": 313,
+        "2020": 314,
+        "2021": 313,
+        "2022": 313,
+        "2023": 312,
+        "2024": 314,
+        "2025": 316,
+        "2026": 251
+      }
+    },
+    "summary": [
+      {
+        "top": 5,
+        "average_hits": 0.6433132010353754,
+        "random_average": 0.6410256410256411,
+        "hit_distribution": {
+          "0": 2780,
+          "1": 2355,
+          "2": 608,
+          "3": 51,
+          "4": 1,
+          "5": 0
+        },
+        "at_least_one": 0.5202761000862812
+      },
+      {
+        "top": 10,
+        "average_hits": 1.2916307161345988,
+        "random_average": 1.2820512820512822,
+        "hit_distribution": {
+          "0": 1186,
+          "1": 2376,
+          "2": 1662,
+          "3": 501,
+          "4": 68,
+          "5": 2
+        },
+        "at_least_one": 0.7953408110440034
+      },
+      {
+        "top": 15,
+        "average_hits": 1.9280414150129421,
+        "random_average": 1.9230769230769231,
+        "hit_distribution": {
+          "0": 433,
+          "1": 1612,
+          "2": 2101,
+          "3": 1267,
+          "4": 352,
+          "5": 30
+        },
+        "at_least_one": 0.9252804141501294
+      },
+      {
+        "top": 20,
+        "average_hits": 2.5637618636755826,
+        "random_average": 2.5641025641025643,
+        "hit_distribution": {
+          "0": 112,
+          "1": 793,
+          "2": 1840,
+          "3": 1974,
+          "4": 918,
+          "5": 158
+        },
+        "at_least_one": 0.9806729939603106
+      }
+    ],
+    "rank_hits": [
+      {
+        "rank": 1,
+        "hits": 736
+      },
+      {
+        "rank": 2,
+        "hits": 739
+      },
+      {
+        "rank": 3,
+        "hits": 762
+      },
+      {
+        "rank": 4,
+        "hits": 724
+      },
+      {
+        "rank": 5,
+        "hits": 767
+      },
+      {
+        "rank": 6,
+        "hits": 796
+      },
+      {
+        "rank": 7,
+        "hits": 778
+      },
+      {
+        "rank": 8,
+        "hits": 690
+      },
+      {
+        "rank": 9,
+        "hits": 721
+      },
+      {
+        "rank": 10,
+        "hits": 772
+      },
+      {
+        "rank": 11,
+        "hits": 722
+      },
+      {
+        "rank": 12,
+        "hits": 704
+      },
+      {
+        "rank": 13,
+        "hits": 752
+      },
+      {
+        "rank": 14,
+        "hits": 774
+      },
+      {
+        "rank": 15,
+        "hits": 736
+      },
+      {
+        "rank": 16,
+        "hits": 769
+      },
+      {
+        "rank": 17,
+        "hits": 664
+      },
+      {
+        "rank": 18,
+        "hits": 785
+      },
+      {
+        "rank": 19,
+        "hits": 760
+      },
+      {
+        "rank": 20,
+        "hits": 706
+      },
+      {
+        "rank": 21,
+        "hits": 710
+      },
+      {
+        "rank": 22,
+        "hits": 718
+      },
+      {
+        "rank": 23,
+        "hits": 713
+      },
+      {
+        "rank": 24,
+        "hits": 737
+      },
+      {
+        "rank": 25,
+        "hits": 771
+      },
+      {
+        "rank": 26,
+        "hits": 723
+      },
+      {
+        "rank": 27,
+        "hits": 711
+      },
+      {
+        "rank": 28,
+        "hits": 736
+      },
+      {
+        "rank": 29,
+        "hits": 757
+      },
+      {
+        "rank": 30,
+        "hits": 775
+      },
+      {
+        "rank": 31,
+        "hits": 801
+      },
+      {
+        "rank": 32,
+        "hits": 753
+      },
+      {
+        "rank": 33,
+        "hits": 741
+      },
+      {
+        "rank": 34,
+        "hits": 724
+      },
+      {
+        "rank": 35,
+        "hits": 760
+      },
+      {
+        "rank": 36,
+        "hits": 739
+      },
+      {
+        "rank": 37,
+        "hits": 770
+      },
+      {
+        "rank": 38,
+        "hits": 756
+      },
+      {
+        "rank": 39,
+        "hits": 723
+      }
+    ]
+  },
+  "top5_ball_hit_statistics": [
+    {
+      "number": 5,
+      "hits": 158,
+      "selected_trials": 1244,
+      "hit_rate_when_selected": 0.1270096463022508
+    },
+    {
+      "number": 4,
+      "hits": 156,
+      "selected_trials": 1251,
+      "hit_rate_when_selected": 0.12470023980815348
+    },
+    {
+      "number": 2,
+      "hits": 151,
+      "selected_trials": 1150,
+      "hit_rate_when_selected": 0.13130434782608696
+    },
+    {
+      "number": 8,
+      "hits": 148,
+      "selected_trials": 980,
+      "hit_rate_when_selected": 0.1510204081632653
+    },
+    {
+      "number": 1,
+      "hits": 146,
+      "selected_trials": 1146,
+      "hit_rate_when_selected": 0.1273996509598604
+    },
+    {
+      "number": 6,
+      "hits": 142,
+      "selected_trials": 1089,
+      "hit_rate_when_selected": 0.13039485766758493
+    },
+    {
+      "number": 12,
+      "hits": 140,
+      "selected_trials": 938,
+      "hit_rate_when_selected": 0.14925373134328357
+    },
+    {
+      "number": 3,
+      "hits": 135,
+      "selected_trials": 1071,
+      "hit_rate_when_selected": 0.12605042016806722
+    },
+    {
+      "number": 11,
+      "hits": 134,
+      "selected_trials": 965,
+      "hit_rate_when_selected": 0.138860103626943
+    },
+    {
+      "number": 9,
+      "hits": 132,
+      "selected_trials": 1070,
+      "hit_rate_when_selected": 0.1233644859813084
+    },
+    {
+      "number": 15,
+      "hits": 132,
+      "selected_trials": 916,
+      "hit_rate_when_selected": 0.14410480349344978
+    },
+    {
+      "number": 7,
+      "hits": 128,
+      "selected_trials": 1039,
+      "hit_rate_when_selected": 0.12319538017324351
+    },
+    {
+      "number": 10,
+      "hits": 128,
+      "selected_trials": 963,
+      "hit_rate_when_selected": 0.13291796469366562
+    },
+    {
+      "number": 17,
+      "hits": 121,
+      "selected_trials": 822,
+      "hit_rate_when_selected": 0.14720194647201945
+    },
+    {
+      "number": 25,
+      "hits": 107,
+      "selected_trials": 702,
+      "hit_rate_when_selected": 0.15242165242165243
+    },
+    {
+      "number": 18,
+      "hits": 105,
+      "selected_trials": 854,
+      "hit_rate_when_selected": 0.12295081967213115
+    },
+    {
+      "number": 14,
+      "hits": 103,
+      "selected_trials": 857,
+      "hit_rate_when_selected": 0.12018669778296383
+    },
+    {
+      "number": 13,
+      "hits": 99,
+      "selected_trials": 908,
+      "hit_rate_when_selected": 0.10903083700440529
+    },
+    {
+      "number": 23,
+      "hits": 95,
+      "selected_trials": 697,
+      "hit_rate_when_selected": 0.13629842180774748
+    },
+    {
+      "number": 21,
+      "hits": 94,
+      "selected_trials": 732,
+      "hit_rate_when_selected": 0.1284153005464481
+    },
+    {
+      "number": 16,
+      "hits": 92,
+      "selected_trials": 796,
+      "hit_rate_when_selected": 0.11557788944723618
+    },
+    {
+      "number": 19,
+      "hits": 91,
+      "selected_trials": 783,
+      "hit_rate_when_selected": 0.11621966794380588
+    },
+    {
+      "number": 22,
+      "hits": 90,
+      "selected_trials": 683,
+      "hit_rate_when_selected": 0.13177159590043924
+    },
+    {
+      "number": 20,
+      "hits": 89,
+      "selected_trials": 724,
+      "hit_rate_when_selected": 0.12292817679558012
+    },
+    {
+      "number": 24,
+      "hits": 80,
+      "selected_trials": 681,
+      "hit_rate_when_selected": 0.11747430249632893
+    },
+    {
+      "number": 27,
+      "hits": 78,
+      "selected_trials": 553,
+      "hit_rate_when_selected": 0.1410488245931284
+    },
+    {
+      "number": 29,
+      "hits": 75,
+      "selected_trials": 587,
+      "hit_rate_when_selected": 0.12776831345826234
+    },
+    {
+      "number": 26,
+      "hits": 70,
+      "selected_trials": 570,
+      "hit_rate_when_selected": 0.12280701754385964
+    },
+    {
+      "number": 28,
+      "hits": 62,
+      "selected_trials": 520,
+      "hit_rate_when_selected": 0.11923076923076924
+    },
+    {
+      "number": 34,
+      "hits": 59,
+      "selected_trials": 456,
+      "hit_rate_when_selected": 0.12938596491228072
+    },
+    {
+      "number": 30,
+      "hits": 57,
+      "selected_trials": 495,
+      "hit_rate_when_selected": 0.11515151515151516
+    },
+    {
+      "number": 32,
+      "hits": 57,
+      "selected_trials": 401,
+      "hit_rate_when_selected": 0.14214463840399003
+    },
+    {
+      "number": 33,
+      "hits": 46,
+      "selected_trials": 380,
+      "hit_rate_when_selected": 0.12105263157894737
+    },
+    {
+      "number": 31,
+      "hits": 45,
+      "selected_trials": 476,
+      "hit_rate_when_selected": 0.09453781512605042
+    },
+    {
+      "number": 36,
+      "hits": 42,
+      "selected_trials": 334,
+      "hit_rate_when_selected": 0.12574850299401197
+    },
+    {
+      "number": 35,
+      "hits": 40,
+      "selected_trials": 373,
+      "hit_rate_when_selected": 0.10723860589812333
+    },
+    {
+      "number": 37,
+      "hits": 39,
+      "selected_trials": 306,
+      "hit_rate_when_selected": 0.12745098039215685
+    },
+    {
+      "number": 38,
+      "hits": 32,
+      "selected_trials": 278,
+      "hit_rate_when_selected": 0.11510791366906475
+    },
+    {
+      "number": 39,
+      "hits": 30,
+      "selected_trials": 185,
+      "hit_rate_when_selected": 0.16216216216216217
+    }
+  ],
+  "actual_draw_frequencies_in_backtest": [
+    {
+      "number": 1,
+      "appearances": 766
+    },
+    {
+      "number": 2,
+      "appearances": 748
+    },
+    {
+      "number": 3,
+      "appearances": 717
+    },
+    {
+      "number": 4,
+      "appearances": 776
+    },
+    {
+      "number": 5,
+      "appearances": 796
+    },
+    {
+      "number": 6,
+      "appearances": 738
+    },
+    {
+      "number": 7,
+      "appearances": 733
+    },
+    {
+      "number": 8,
+      "appearances": 742
+    },
+    {
+      "number": 9,
+      "appearances": 739
+    },
+    {
+      "number": 10,
+      "appearances": 732
+    },
+    {
+      "number": 11,
+      "appearances": 743
+    },
+    {
+      "number": 12,
+      "appearances": 752
+    },
+    {
+      "number": 13,
+      "appearances": 720
+    },
+    {
+      "number": 14,
+      "appearances": 758
+    },
+    {
+      "number": 15,
+      "appearances": 723
+    },
+    {
+      "number": 16,
+      "appearances": 735
+    },
+    {
+      "number": 17,
+      "appearances": 783
+    },
+    {
+      "number": 18,
+      "appearances": 733
+    },
+    {
+      "number": 19,
+      "appearances": 724
+    },
+    {
+      "number": 20,
+      "appearances": 745
+    },
+    {
+      "number": 21,
+      "appearances": 727
+    },
+    {
+      "number": 22,
+      "appearances": 733
+    },
+    {
+      "number": 23,
+      "appearances": 764
+    },
+    {
+      "number": 24,
+      "appearances": 716
+    },
+    {
+      "number": 25,
+      "appearances": 761
+    },
+    {
+      "number": 26,
+      "appearances": 733
+    },
+    {
+      "number": 27,
+      "appearances": 770
+    },
+    {
+      "number": 28,
+      "appearances": 726
+    },
+    {
+      "number": 29,
+      "appearances": 717
+    },
+    {
+      "number": 30,
+      "appearances": 706
+    },
+    {
+      "number": 31,
+      "appearances": 734
+    },
+    {
+      "number": 32,
+      "appearances": 721
+    },
+    {
+      "number": 33,
+      "appearances": 689
+    },
+    {
+      "number": 34,
+      "appearances": 775
+    },
+    {
+      "number": 35,
+      "appearances": 752
+    },
+    {
+      "number": 36,
+      "appearances": 767
+    },
+    {
+      "number": 37,
+      "appearances": 792
+    },
+    {
+      "number": 38,
+      "appearances": 771
+    },
+    {
+      "number": 39,
+      "appearances": 718
+    }
+  ],
+  "selected_numbers": {
+    "numbers": [
+      17,
+      22,
+      31,
+      35,
+      36
+    ],
+    "latest_draw": {
+      "draw_no": "115000251",
+      "draw_date": "2026-10-16",
+      "numbers": [
+        9,
+        23,
+        24,
+        25,
+        32
+      ],
+      "source_status": "official"
+    },
+    "latest_draw_matches": [],
+    "latest_adjacent_scores": [
+      {
+        "number": 17,
+        "score": 2.0
+      },
+      {
+        "number": 35,
+        "score": 2.0
+      },
+      {
+        "number": 31,
+        "score": 1.0
+      },
+      {
+        "number": 22,
+        "score": 0.0
+      },
+      {
+        "number": 36,
+        "score": 0.0
+      }
+    ],
+    "method_hits_by_ball": {
+      "17": 121,
+      "22": 90,
+      "31": 45,
+      "35": 40,
+      "36": 42
+    },
+    "method_exact_hit_combinations": [
+      {
+        "numbers": [
+          17,
+          35
+        ],
+        "trials": 2
+      },
+      {
+        "numbers": [
+          22,
+          36
+        ],
+        "trials": 2
+      },
+      {
+        "numbers": [
+          17,
+          31
+        ],
+        "trials": 1
+      },
+      {
+        "numbers": [
+          22,
+          35
+        ],
+        "trials": 1
+      },
+      {
+        "numbers": [
+          17
+        ],
+        "trials": 118
+      },
+      {
+        "numbers": [
+          22
+        ],
+        "trials": 87
+      },
+      {
+        "numbers": [
+          31
+        ],
+        "trials": 44
+      },
+      {
+        "numbers": [
+          36
+        ],
+        "trials": 40
+      },
+      {
+        "numbers": [
+          35
+        ],
+        "trials": 37
+      },
+      {
+        "numbers": [],
+        "trials": 5463
+      }
+    ],
+    "method_distribution": {
+      "0": 5463,
+      "1": 326,
+      "2": 6,
+      "3": 0,
+      "4": 0,
+      "5": 0
+    },
+    "fixed_five_distribution_all_history": {
+      "0": 2877,
+      "1": 2416,
+      "2": 637,
+      "3": 61,
+      "4": 4,
+      "5": 0
+    }
+  },
+  "page_comparison": {
+    "local_url": "http://127.0.0.1:8765/handwritten-539-overlay.html",
+    "external_url": "https://www.pilio.idv.tw/lto539/sqlaibrief.asp",
+    "external_checked_date": "2026-10-17",
+    "external_article_draw_update": "2026-10-16",
+    "local_data_cutoff": "2026-10-16",
+    "ai_article_mentioned_balls": [
+      4,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      23,
+      24,
+      25,
+      26,
+      30,
+      32,
+      33
+    ],
+    "local_adjacent_groups": {
+      "4": [
+        13
+      ],
+      "3": [
+        15,
+        16,
+        20,
+        26
+      ],
+      "2": [
+        3,
+        4,
+        12,
+        14,
+        17,
+        19,
+        23,
+        25,
+        29,
+        33,
+        35
+      ],
+      "1": [
+        5,
+        6,
+        7,
+        8,
+        11,
+        18,
+        21,
+        24,
+        28,
+        31,
+        32
+      ],
+      "0": [
+        1,
+        2,
+        9,
+        10,
+        22,
+        27,
+        30,
+        34,
+        36,
+        37,
+        38,
+        39
+      ]
+    },
+    "ai_balls_by_adjacent_count": {
+      "4": [
+        13
+      ],
+      "3": [
+        16,
+        26
+      ],
+      "2": [
+        4,
+        12,
+        14,
+        17,
+        23,
+        25,
+        33
+      ],
+      "1": [
+        6,
+        8,
+        24,
+        32
+      ],
+      "0": [
+        9,
+        10,
+        30
+      ]
+    },
+    "common_positive_adjacent_balls": [
+      4,
+      6,
+      8,
+      12,
+      13,
+      14,
+      16,
+      17,
+      23,
+      24,
+      25,
+      26,
+      32,
+      33
+    ],
+    "selected_five_common_positive_balls": [
+      17
+    ],
+    "interpretation": "外站提及球號包含冷門號碼、歷史開出號碼與趨勢號碼，不等於全部為推薦選號；共同出現不等於命中。"
+  },
+  "saved_pages": {
+    "statistics": "docs/539-top5-hit-ranking.html",
+    "full_backtest": "docs/539-adjacent-backtest.html",
+    "navigation": "docs/handwritten-539-overlay.html"
+  },
+  "display_preferences": [
+    "一列39格",
+    "按命中次數由高至低，同次數按球號由小至大",
+    "每5格分色並畫分隔線",
+    "縮短間距",
+    "球號放大",
+    "上排球號與下排次數底色深淺不同",
+    "下排次數淡色浮水印",
+    "另存獨立頁面",
+    "期數導覽下方以單一綠色連結格開啟統計"
+  ],
+  "verification": "完整5795期排名已與output.html JavaScript逐期核對一致；本次紀錄未重跑回測或重新核對官方歷史資料。"
+}
