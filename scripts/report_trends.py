@@ -163,17 +163,21 @@ def paint_table(path, title, table, report_date, game=DAILY539):
         (c.drawCentredString if center else c.drawString)(x, height - y, str(value))
 
     rows = table['rows']; left=18; date_width=72; top=83; row_height=13.5
-    cell_width=(width - left*2 - date_width)/game.balls; bottom=top+(len(rows)+1)*row_height
+    cell_width=(width - left*2 - date_width)/game.balls
+    # Leave the real draw rows and their running counts untouched.
+    blank_rows = 3
+    last_draw_bottom = top + (len(rows) + 1) * row_height
+    bottom = last_draw_bottom + blank_rows * row_height
     text(left, 28, game.name + ' 趨勢圖｜' + title, 17)
     text(left, 45, f"最近 {len(rows)} 期｜{rows[0]['date']} ～ {rows[-1]['date']}｜輸出 {report_date}", 9)
     rule = '當期5個獎號' if game == DAILY539 else '當期6個主號（不含特別號）'
     text(left, 61, f'欄位01～{game.balls}＝前一期原表的排名位置；{rule}對應的位置，每中一次累加1。', 8.5)
-    text(left, 75, '日期由舊到新，最新一期在最下方；每次只取近30期，累計也從這30期第一列開始。', 8.5)
+    text(left, 75, f'日期由舊到新，近 30 期從第一列開始累計。最新一期下方留 {blank_rows} 列供手寫，空白列不計入統計。', 8.5)
     for col in range(game.balls + 1):
         x=left+date_width+col*cell_width
         c.setLineWidth(.7 if col%5==0 else .25);c.line(x,height-top,x,height-bottom)
     c.setLineWidth(.7);c.line(left,height-top,left,height-bottom)
-    for row in range(len(rows)+2):
+    for row in range(len(rows)+blank_rows+2):
         y=height-top-row*row_height;c.setLineWidth(.3);c.line(left,y,width-left,y)
     text(left+date_width/2,top+9,'開獎日期',8,center=True)
     for col in range(game.balls):
@@ -207,13 +211,15 @@ def paint_table(path, title, table, report_date, game=DAILY539):
             else:
                 text(x + cell_width / 2, y, value, 9, center=True)
     c.setStrokeGray(0);c.setLineWidth(1)
-    c.rect(left,height-bottom,width-left*2,row_height,fill=0,stroke=1)
-    text(left,bottom+17,'近30期累計',8)
+    c.rect(left,height-last_draw_bottom,width-left*2,row_height,fill=0,stroke=1)
+    # Fit the notes on two lines below the writing space on landscape A4.
+    totals_y, summary_y, note_y = 12, 24, 36
+    text(left,bottom+totals_y,'近30期累計',8)
     for col,value in enumerate(table['totals']):
-        text(left+date_width+(col+.5)*cell_width,bottom+17,value,7.5,center=True)
+        text(left+date_width+(col+.5)*cell_width,bottom+totals_y,value,7.5,center=True)
     rebuilt = len(table['reconstructed_rows'])
-    text(left,bottom+33,f"共 {len(rows)} 期，每期 {game.picks} 格，合計 {sum(table['totals'])} 格。原表直接讀取 {len(rows)-rebuilt} 期，回推 {rebuilt} 期。",8)
-    text(left,bottom+46,f'黑字為近 30 期內該排名位置的累計命中次數。第 10、15、20 列的淺灰色 01～{game.balls} 為排名位置，不計入命中。',7.5)
+    text(left,bottom+summary_y,f"共 {len(rows)} 期，每期 {game.picks} 格，合計 {sum(table['totals'])} 格。原表直接讀取 {len(rows)-rebuilt} 期，回推 {rebuilt} 期。",8)
+    text(left+280,bottom+summary_y,f'黑字為近 30 期內該排名位置的累計命中次數。第 10、15、20 列的淺灰色 01～{game.balls} 為排名位置，不計入命中。',7.5)
     if title == '頻漏':
         exceptions = [row['date'][5:].replace('-', '/') for row in rows if '先比漏期' in row['note']]
         note = '依前 18 期計算，先比頻率、再比漏期。'
@@ -223,7 +229,7 @@ def paint_table(path, title, table, report_date, game=DAILY539):
         note = '按全表球號出現次數由多到少，同次數按球號升序。回推只用開獎前資料，缺少同期 AI 快報時略過該項，詳見逐期核對。'
     else:
         note = '按原表球號出現次數由多到少，同次數按球號升序。回推使用舊表逐格計數或依當期資料重建，詳見網頁逐期核對。'
-    text(left,bottom+59,('* 代表回推。' if rebuilt else '') + note,7.5)
+    text(left,bottom+note_y,('* 代表回推。' if rebuilt else '') + note,7.5)
     c.showPage();c.save()
 
 

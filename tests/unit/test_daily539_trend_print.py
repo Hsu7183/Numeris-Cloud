@@ -14,6 +14,10 @@ def check_table(page, rows, balls=39, picks=5):
     gray = 0
     guide = False
     marks, hits = {}, {}
+    # The three handwriting rows follow the last draw, above the totals.
+    last_draw_bottom = 83 + (30 + 1) * 13.5
+    grid_bottom = last_draw_bottom + 3 * 13.5
+    writing_lines, dividers = set(), set()
     for args, op in page.get_contents().operations:
         if op == b"BMC":
             guide = args[0] == "/Artifact"
@@ -23,9 +27,20 @@ def check_table(page, rows, balls=39, picks=5):
             gray = float(args[0])
         elif op in (b"rg", b"k"):
             raise AssertionError("Trend text must use grayscale")
+        elif op == b"m":
+            x1, y1 = float(args[0]), round(height - float(args[1]), 2)
+        elif op == b"l":
+            x2, y2 = float(args[0]), round(height - float(args[1]), 2)
+            if x1 == x2 and y1 <= last_draw_bottom and y2 == grid_bottom:
+                dividers.add(x1)
+            if y1 == y2 and y1 >= last_draw_bottom and x2 - x1 > 800:
+                writing_lines.add(y1)
+        elif op == b"re":
+            assert round(height - float(args[1]), 2) == last_draw_bottom
         elif op == b"Tm":
             x, y = float(args[4]), height - float(args[5])
         elif op == b"Tj":
+            assert not last_draw_bottom < y < grid_bottom
             if guide:
                 assert .65 <= gray <= .85
             else:
@@ -36,6 +51,8 @@ def check_table(page, rows, balls=39, picks=5):
             target = marks if guide else hits
             assert key not in target
             target[key] = str(args[0])
+    assert writing_lines == {last_draw_bottom + i * 13.5 for i in range(4)}
+    assert len(dividers) == balls + 2  # Date column, ranked columns and outside edges.
     assert marks == {(r, col): f"{col:02}" for r in (10, 15, 20) for col in range(1, balls+1)}
     assert len(hits) == picks * 30
     assert hits == {(i, j): str(value) for i, row in enumerate(rows, 1)
