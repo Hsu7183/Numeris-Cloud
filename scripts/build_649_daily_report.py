@@ -30,7 +30,8 @@ data=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/calculate_649_
 if data['cutoff']['draw_date']>report_date.isoformat():raise ValueError('Future dated source')
 previous_file=ROOT/'docs/reports/lotto649/latest.json'
 previous_target=json.loads(previous_file.read_text(encoding='utf-8')).get('target_date') if previous_file.exists() else None
-target_date=date.fromisoformat(args.target_date) if args.target_date else choose_target_date(report_date.isoformat(),data['cutoff']['draw_date'],previous_target)
+target_date=date.fromisoformat(args.target_date) if args.target_date else choose_target_date(
+    report_date.isoformat(), data['cutoff']['draw_date'], previous_target, game_code='TW_LOTTO649')
 groups=[]
 union=[]
 figure=figure_nine(data['ranking'])
@@ -49,7 +50,7 @@ out=ROOT/'docs/reports/lotto649';out.mkdir(parents=True,exist_ok=True)
 tmp=tempfile.TemporaryDirectory(dir=ROOT/'outputs');stage=Path(tmp.name)
 p=stage/'latest.pdf'
 c=canvas.Canvas(str(p),pagesize=landscape(A4));PW,PH=landscape(A4)
-c.setTitle('大樂透 開獎日 A4 總表 '+report_date.isoformat())
+c.setTitle('大樂透 A4 總表｜最新開獎日 '+data['cutoff']['draw_date'])
 # Reserve a top strip for the 49-ball snapshot while keeping one landscape A4.
 c.saveState()
 c.translate(0, PH*(1-.81)-111)
@@ -246,7 +247,7 @@ if combined:
  txt(mx+6,my+64,'特別號：'+'、'.join(f'{n:02}' for n in latest['special_numbers']),10,ink,'left')
  txt(mx+6,my+mh-6,'來源：台灣彩券官方資料｜所有遺漏與排名只計6個主號',6,ink,'left')
  txt(L,10,'大樂透｜開獎日 A4 總表｜01–49 主號統計・特別號另列',7,align='left')
- txt(L+TOTAL,10,f"{report_date.isoformat()}　資料截至 {data['cutoff']['draw_date']}",6.5,muted,'right')
+ txt(L+TOTAL,10,f"製表日 {report_date.isoformat()}　最新開獎日 {data['cutoff']['draw_date']}（第{data['cutoff']['draw_no']}期）",8,ink,'right')
 else:
  txt(L,10,'大樂透｜依照片重繪・保留可辨識筆記',7,align='left')
 txt(L,BOT+9,'相鄰排名／星號分色：',6.5,align='left')

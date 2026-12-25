@@ -109,14 +109,22 @@ def whole_report_counts(data, groups, figure, summaries, brief, california, omis
             for n, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))]
 
 
-def choose_target_date(report_date, cutoff_date, previous_target=None):
-    """Keep the requested preview target until it is reached; never use a drawn target."""
+# Regular previews only. Historical reports use actual draws, including extra draws.
+# https://www.taiwanlottery.com/customer_service/faq/
+DRAW_WEEKDAYS = {'TW_DAILY539': range(6), 'TW_LOTTO649': (1, 4)}
+
+
+def choose_target_date(report_date, cutoff_date, previous_target=None, *, game_code='TW_DAILY539'):
+    """Keep a pending preview and advance to this game's next regular draw day."""
+    weekdays = DRAW_WEEKDAYS[game_code]
     candidates = [date.fromisoformat(report_date),
                   date.fromisoformat(cutoff_date) + timedelta(days=1)]
     if previous_target:
         candidates.append(date.fromisoformat(previous_target))
     target = max(candidates)
-    return target + timedelta(days=1) if target.weekday() == 6 else target
+    while target.weekday() not in weekdays:
+        target += timedelta(days=1)
+    return target
 
 
 def remaining_groups(draws, target_date, cutoff_date, *, offsets=(5, 2, 11, 12), sunday_forward=False):

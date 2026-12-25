@@ -1,5 +1,6 @@
 """Check the print outputs against the hit data, including the bundled copies."""
 import json
+import re
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -69,10 +70,23 @@ def test_lotto_black_hits_and_watermarks_in_individual_and_combined_pdfs():
 
 def check_prints(directory, balls, picks):
     data = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
+    game = directory.parent.name
+    raw = directory.parents[2] / "data" / (game + ".json")
+    draws = json.loads(raw.read_text(encoding="utf-8"))["draws"][:30][::-1]
+    assert data["cutoff"] == draws[-1]["draw_date"]
     bundle = PdfReader(directory / "latest-with-trends.pdf")
     assert len(bundle.pages) == 3
+    header = bundle.pages[0].extract_text()
+    assert "最新開獎日 " + data["cutoff"] in header
+    assert "製表日 " + data["report_date"] in header
     for i, name in enumerate(("frequency", "counts"), 1):
+        rows = data[name]["rows"]
+        assert [(row["date"], row["draw_no"]) for row in rows] == [
+            (draw["draw_date"], draw["draw_no"]) for draw in draws
+        ]
         single = PdfReader(directory / (name + ".pdf"))
         assert len(single.pages) == 1
         for page in (single.pages[0], bundle.pages[i]):
-            check_table(page, data[name]["rows"], balls, picks)
+            dates = re.findall(r"(?m)^ *(\d{2}/\d{2})\*? *$", page.extract_text())
+            assert dates == [draw["draw_date"][5:].replace("-", "/") for draw in draws]
+            check_table(page, rows, balls, picks)

@@ -39,6 +39,18 @@ class DailyReportTests(unittest.TestCase):
         self.assertEqual(str(choose_target_date('2026-11-20', '2026-11-19', '2026-11-21')), '2026-11-21')
         self.assertEqual(str(choose_target_date('2026-11-21', '2026-11-21', '2026-11-21')), '2026-11-23')
 
+    def test_regular_targets_follow_separate_draw_calendars(self):
+        for report, cutoff, daily, lotto in [
+            ('2026-12-23', '2026-12-22', '2026-12-23', '2026-12-25'),
+            ('2026-12-25', '2026-12-24', '2026-12-25', '2026-12-25'),
+            ('2026-12-25', '2026-12-25', '2026-12-26', '2026-12-29'),
+            ('2026-12-27', '2026-12-25', '2026-12-28', '2026-12-29'),
+            ('2026-12-29', '2026-12-29', '2026-12-30', '2027-01-01'),
+        ]:
+            for game, expected in [('TW_DAILY539', daily), ('TW_LOTTO649', lotto)]:
+                with self.subTest(report=report, cutoff=cutoff, game=game):
+                    self.assertEqual(str(choose_target_date(report, cutoff, game_code=game)), expected)
+
     def setUp(self):
         self.rows = [
             {'draw_date': day, 'numbers': nums} for day, nums in [

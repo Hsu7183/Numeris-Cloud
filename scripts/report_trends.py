@@ -42,7 +42,8 @@ def original_rankings(path, game=DAILY539):
                 strips[kind].append((position[4], int(text)))
 
     text = page.extract_text(visitor_text=visitor)
-    dates = re.findall(r'(\d{4}-\d{2}-\d{2})\s*資料截至\s*(\d{4}-\d{2}-\d{2})', text)
+    # Older pre-draw sheets used 資料截至 between the issue date and last draw.
+    dates = re.findall(r'(\d{4}-\d{2}-\d{2})\s*(?:資料截至|最新開獎日)\s*(\d{4}-\d{2}-\d{2})', text)
     if not dates:
         return None
     report_date, cutoff = dates[-1]
@@ -156,7 +157,7 @@ def paint_table(path, title, table, report_date, game=DAILY539):
     width, height = landscape(A4)
     c = canvas.Canvas(str(path), pagesize=(width, height))
     label = '今彩539' if game == DAILY539 else game.name
-    c.setTitle(label + ' ' + title + ' 近30期 ' + report_date)
+    c.setTitle(label + ' ' + title + ' 近30期｜最新開獎日 ' + table['rows'][-1]['date'])
 
     def text(x, y, value, size=8, center=False):
         c.setFillGray(0); c.setFont('TrendCJK', size)
@@ -169,7 +170,7 @@ def paint_table(path, title, table, report_date, game=DAILY539):
     last_draw_bottom = top + (len(rows) + 1) * row_height
     bottom = last_draw_bottom + blank_rows * row_height
     text(left, 28, game.name + ' 趨勢圖｜' + title, 17)
-    text(left, 45, f"最近 {len(rows)} 期｜{rows[0]['date']} ～ {rows[-1]['date']}｜輸出 {report_date}", 9)
+    text(left, 45, f"近 {len(rows)} 期開獎日 {rows[0]['date']} ～ {rows[-1]['date']}｜製表日 {report_date}", 9)
     rule = '當期5個獎號' if game == DAILY539 else '當期6個主號（不含特別號）'
     text(left, 61, f'欄位01～{game.balls}＝前一期原表的排名位置；{rule}對應的位置，每中一次累加1。', 8.5)
     text(left, 75, f'日期由舊到新，近 30 期從第一列開始累計。最新一期下方留 {blank_rows} 列供手寫，空白列不計入統計。', 8.5)
@@ -261,6 +262,8 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
         writer=PdfWriter()
         for pdf in [original_pdf,stage/'frequency.pdf',stage/'counts.pdf']:
             writer.append(str(pdf))
+        label = '今彩539' if game == DAILY539 else game.name
+        writer.add_metadata({'/Title': f"{label} 總表、頻漏、次數｜最新開獎日 {data['cutoff']}"})
         with (stage/'latest-with-trends.pdf').open('wb') as f:writer.write(f)
         assert len(PdfReader(stage/'latest-with-trends.pdf').pages)==3
         (stage/'latest.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
