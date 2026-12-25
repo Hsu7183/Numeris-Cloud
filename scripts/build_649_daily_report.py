@@ -17,6 +17,7 @@ from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups
 from scripts.daily539_blank_report import calculate_blank_summaries
+from scripts.daily649_trends import build_trend_reports
 
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
@@ -36,7 +37,7 @@ figure=figure_nine(data['ranking'])
 report_tables=calculate_blank_summaries(ROOT, include_ai=True,game="649")
 blank_summaries=report_tables['blank_summaries']
 ai_brief=report_tables['ai_brief']
-omissions=omission_groups(data['draws'],data['cutoff']['draw_date'])
+omissions=omission_groups(data['draws'],data['cutoff']['draw_date'],ball_count=49)
 report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,ball_count=49)
 provisional=False
 fonts=[os.environ.get('NUMERIS_REPORT_FONT',''),'C:/Windows/Fonts/msjh.ttc','/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc']
@@ -44,11 +45,12 @@ font=next((f for f in fonts if f and Path(f).is_file()),None)
 if not font:raise RuntimeError('Install fonts-wqy-zenhei or set NUMERIS_REPORT_FONT')
 pdfmetrics.registerFont(TTFont('CJK',font,subfontIndex=0))
 out=ROOT/'docs/reports/lotto649';out.mkdir(parents=True,exist_ok=True)
-tmp=tempfile.TemporaryDirectory();stage=Path(tmp.name)
+(ROOT/'outputs').mkdir(exist_ok=True)
+tmp=tempfile.TemporaryDirectory(dir=ROOT/'outputs');stage=Path(tmp.name)
 p=stage/'latest.pdf'
 c=canvas.Canvas(str(p),pagesize=landscape(A4));PW,PH=landscape(A4)
 c.setTitle('大樂透 開獎日 A4 總表 '+report_date.isoformat())
-# Reserve a top strip for the 39-ball snapshot while keeping one landscape A4.
+# Reserve a top strip for the 49-ball snapshot while keeping one landscape A4.
 c.saveState()
 c.translate(0, PH*(1-.81)-111)
 c.scale(1,.81)
@@ -298,7 +300,8 @@ metadata['main_number_count']=6
 metadata['special_number_included_in_statistics']=False
 metadata['score_colors']=[{'minimum':minimum,'label':label,'foreground':foreground,'background':background} for minimum,label,foreground,background in score_bands]
 (stage/'latest.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-# Promote only after the complete one-page PDF and preview render successfully.
+# Validate the current PDF and both complete trends before replacing the daily archive.
+build_trend_reports(ROOT,metadata,p)
 for name in ['latest.pdf','latest.png','latest.json']:shutil.copyfile(stage/name,out/name)
 archive=out/'archive';archive.mkdir(exist_ok=True)
 shutil.copyfile(p,archive/(report_date.isoformat()+'.pdf'))

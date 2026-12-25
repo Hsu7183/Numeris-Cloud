@@ -8,9 +8,9 @@ from pypdf import PdfReader
 TRENDS = Path(__file__).resolve().parents[2] / "docs/reports/daily539/trends"
 
 
-def check_table(page, rows):
+def check_table(page, rows, balls=39, picks=5):
     height = float(page.mediabox.height)
-    width = (float(page.mediabox.width) - 108) / 39
+    width = (float(page.mediabox.width) - 108) / balls
     gray = 0
     guide = False
     marks, hits = {}, {}
@@ -36,18 +36,26 @@ def check_table(page, rows):
             target = marks if guide else hits
             assert key not in target
             target[key] = str(args[0])
-    assert marks == {(r, col): f"{col:02}" for r in (10, 15, 20) for col in range(1, 40)}
-    assert len(hits) == 150
+    assert marks == {(r, col): f"{col:02}" for r in (10, 15, 20) for col in range(1, balls+1)}
+    assert len(hits) == picks * 30
     assert hits == {(i, j): str(value) for i, row in enumerate(rows, 1)
                     for j, value in enumerate(row["cells"], 1) if value}
 
 
 def test_black_hits_and_watermarks_in_individual_and_combined_pdfs():
-    data = json.loads((TRENDS / "latest.json").read_text(encoding="utf-8"))
-    bundle = PdfReader(TRENDS / "latest-with-trends.pdf")
+    check_prints(TRENDS, 39, 5)
+
+
+def test_lotto_black_hits_and_watermarks_in_individual_and_combined_pdfs():
+    check_prints(TRENDS.parents[1] / "lotto649/trends", 49, 6)
+
+
+def check_prints(directory, balls, picks):
+    data = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
+    bundle = PdfReader(directory / "latest-with-trends.pdf")
     assert len(bundle.pages) == 3
     for i, name in enumerate(("frequency", "counts"), 1):
-        single = PdfReader(TRENDS / (name + ".pdf"))
+        single = PdfReader(directory / (name + ".pdf"))
         assert len(single.pages) == 1
         for page in (single.pages[0], bundle.pages[i]):
-            check_table(page, data[name]["rows"])
+            check_table(page, data[name]["rows"], balls, picks)

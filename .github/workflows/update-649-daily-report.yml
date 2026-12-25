@@ -14,6 +14,9 @@ on:
     branches: [main]
     paths:
       - "scripts/build_649_daily_report.py"
+      - "scripts/daily649_trends.py"
+      - "scripts/report_trends.py"
+      - "docs/reports/lotto649/trends/replay-briefs.json"
       - "scripts/calculate_649_daily_report.cjs"
       - "scripts/daily539_report_data.py"
       - "scripts/update_649_local_report.py"
