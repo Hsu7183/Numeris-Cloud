@@ -1,3 +1,26 @@
+function trendDates(data) {
+  const rows = data.frequency.rows;
+  return '近 ' + rows.length + ' 期開獎日 ' + rows[0].date + ' ～ ' +
+    rows.at(-1).date + '｜製表日 ' + data.report_date + '｜最新一期下方留 3 列供手寫';
+}
+
+function setTrendDownloads(report, data, version) {
+  const lotto = report === 'lotto649';
+  const game = lotto ? '大樂透' : '今彩539';
+  const names = {
+    'latest-with-trends.pdf': (lotto ? '開獎總表' : '每日總表') + '_頻漏_次數',
+    'frequency.pdf': '頻漏_近30期',
+    'counts.pdf': '次數_近30期',
+  };
+  for (const [file, name] of Object.entries(names)) {
+    const path = 'reports/' + report + '/trends/' + file;
+    for (const link of document.querySelectorAll(`a[download][href="${path}"]`)) {
+      link.href = path + version;
+      link.download = `${game}_${name}_開獎至${data.cutoff}.pdf`;
+    }
+  }
+}
+
 (async () => {
   const el = id => document.getElementById(id);
   const report = document.querySelector('.report-page').dataset.report;
@@ -8,11 +31,9 @@
     const data = await result.json();
     const rows = data.frequency.rows;
     const version = '?v=' + encodeURIComponent(data.generated_at);
-    el('trend-status').textContent = data.report_date + ' 輸出｜' + rows[0].date + ' ～ ' +
-      rows.at(-1).date + '｜最新一期下方留 3 列供手寫';
-    el('trend-bundle').href = base + 'latest-with-trends.pdf' + version;
+    el('trend-status').textContent = trendDates(data);
+    setTrendDownloads(report, data, version);
     for (const img of document.querySelectorAll('.trend-preview')) img.src = base + img.dataset.kind + '.png' + version;
-    for (const link of document.querySelectorAll('.trend-download')) link.href = base + link.dataset.kind + '.pdf' + version;
     el('trend-coverage').textContent = ['frequency','counts'].map(kind => {
       const table = data[kind];
       const total = table.totals.reduce((a,b) => a+b,0);
@@ -70,11 +91,10 @@
     const result = await fetch('reports/lotto649/trends/latest.json', {cache:'no-store'});
     if (!result.ok) throw Error();
     const data = await result.json();
-    const rows = data.frequency.rows;
-    dates.textContent = rows[0].date + ' ～ ' + rows.at(-1).date + '｜最新一期下方留 3 列供手寫';
+    dates.textContent = trendDates(data);
     const version = '?v=' + encodeURIComponent(data.generated_at);
     for (const img of section.querySelectorAll('img')) img.src += version;
-    for (const link of section.querySelectorAll('a[download]')) link.href += version;
+    setTrendDownloads('lotto649', data, version);
   } catch {
     dates.textContent = '大樂透日期暫時無法核對，請以表內日期為準。';
   }

@@ -21,16 +21,17 @@
     for (const link of document.querySelectorAll(`a[href="${bundle}"]`)) {
       link.href = bundle + '?v=' + version;
       if (link.hasAttribute('download')) {
-        link.download = `今彩539_每日總表_頻漏_次數_${data.report_date}.pdf`;
+        link.download = `今彩539_每日總表_頻漏_次數_開獎至${data.cutoff.draw_date}.pdf`;
       }
     }
     for (const card of cards) {
-      card.querySelector('[data-report-status]').textContent = `${data.report_date} 總表｜資料截至 ${data.cutoff.draw_date}（${data.cutoff.draw_no} 期）`;
+      card.querySelector('[data-report-status]').textContent = `最新開獎日 ${data.cutoff.draw_date}（第 ${data.cutoff.draw_no} 期）｜製表日 ${data.report_date}`;
       card.querySelector('[data-report-note]').textContent =
+        '例行開獎日為週一至週六。' +
         (data.report_date < today ? '目前顯示最近成功產生的存檔；今日報表尚待更新。' : '') +
         '左下第一格：遺漏3、1、8、9期號碼；依總表截止日重算。';
       for (const a of card.querySelectorAll('[data-report-pdf],[data-report-open],[data-report-preview-link]')) a.href = `reports/daily539/latest.pdf?v=${version}`;
-      card.querySelector('[data-report-pdf]').download = `今彩539_A4總表_${data.report_date}.pdf`;
+      card.querySelector('[data-report-pdf]').download = `今彩539_A4總表_開獎至${data.cutoff.draw_date}.pdf`;
       card.querySelector('[data-report-preview]').src = `reports/daily539/latest.png?v=${version}`;
     }
   } catch (error) {
@@ -44,7 +45,7 @@
       const dates = await r.json();
       for (const date of dates) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-        const a = document.createElement('a');a.textContent = date+' PDF';a.href = `reports/daily539/archive/${date}.pdf`;a.download = `今彩539_A4總表_${date}.pdf`;archive.append(a);
+        const a = document.createElement('a');a.textContent = '製表日 '+date+' PDF';a.href = `reports/daily539/archive/${date}.pdf`;a.download = `今彩539_A4總表_製表日${date}.pdf`;archive.append(a);
       }
     } catch (_) {archive.textContent = '存檔清單暫時無法載入。';}
   }
