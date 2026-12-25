@@ -2,10 +2,33 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今彩539｜頻漏與次數近30期趨勢表</title><link rel="stylesheet" href="daily539-report.css?v=2"><style>body{font-size:16px}.trend-status{line-height:1.7}.report-card h2{font-size:22px}.trend-preview{display:block;width:100%;height:auto;border:1px solid #89958c}.trend-links{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.trend-note{font-size:15px;line-height:1.7}</style></head>
 <body><main class="report-page" data-report="daily539"><a href="index.html">返回首頁</a> · <a href="daily539-report.html">每日總表</a><h1>今彩539｜頻漏／次數趨勢表</h1><p class="trend-status" id="trend-status">正在核對最新30期…</p><p class="trend-note">日期由上到下遞增，最新一期固定在最下面，只保留近30個實際開獎期。01～39代表前一期原表的排名位置；當期獎號落在哪個位置，就在該欄填入本視窗內第幾次命中。</p><div class="trend-links"><a href="reports/daily539/trends/latest-with-trends.pdf" id="trend-bundle" download>下載總表＋兩張趨勢表（3頁PDF）</a><a href="reports/daily539/trends/latest.json">查看逐期資料</a></div>
 <p class="trend-note">從第一個開獎日期起算，第 10、15、20 列每格左上角的淺灰色 01～39 標示排名位置，右下角黑字表示累計命中次數。</p>
+<nav class="trend-links" aria-label="跳至趨勢表區段">
+  <a href="#lotto649-trends">大樂透近 30 期 ↓</a>
+  <a href="#audit" id="audit-link" hidden>今彩539 逐期核對 ↓</a>
+</nav>
 <section class="report-card"><h2>頻漏｜近30期</h2><p>取原表第一列「最後一窗快照」的排名，對照下一期5個獎號。</p><a class="trend-download" data-kind="frequency" href="reports/daily539/trends/frequency.pdf" download>下載頻漏表 PDF</a><img class="trend-preview" data-kind="frequency" src="reports/daily539/trends/frequency.png" alt="頻漏排名位置近30期累計命中趨勢表"></section>
 <section class="report-card"><h2>次數｜近30期</h2><p>取原表第二列「全表球號出現次數」的排名，對照下一期5個獎號。</p><a class="trend-download" data-kind="counts" href="reports/daily539/trends/counts.pdf" download>下載次數表 PDF</a><img class="trend-preview" data-kind="counts" src="reports/daily539/trends/counts.png" alt="全表出現次數排名位置近30期累計命中趨勢表"></section>
+<section class="report-card" id="lotto649-trends" aria-labelledby="lotto649-title">
+  <h2 id="lotto649-title">大樂透｜頻漏／次數｜近30期趨勢表</h2>
+  <p class="trend-note" data-lotto-dates></p>
+  <p class="trend-note">每期 6 個主號對照前一期原表的 01～49 名，特別號不計入。日期旁的 * 代表回推。</p>
+  <div class="trend-links">
+    <a href="649-trends.html">查看大樂透趨勢與逐期核對 ↗</a>
+    <a href="reports/lotto649/trends/latest-with-trends.pdf" download>下載大樂透總表＋兩張趨勢表（3頁PDF）</a>
+  </div>
+  <div class="lotto-heading">
+    <h3>大樂透頻漏｜近30期</h3>
+    <a href="reports/lotto649/trends/frequency.pdf" download>下載頻漏表 PDF</a>
+  </div>
+  <img src="reports/lotto649/trends/frequency.png" loading="lazy" alt="大樂透近30期頻漏排名位置累計命中趨勢表">
+  <div class="lotto-heading">
+    <h3>大樂透次數｜近30期</h3>
+    <a href="reports/lotto649/trends/counts.pdf" download>下載次數表 PDF</a>
+  </div>
+  <img src="reports/lotto649/trends/counts.png" loading="lazy" alt="大樂透近30期全表次數排名位置累計命中趨勢表">
+</section>
 <section class="report-card" id="audit" hidden>
-  <h2>逐期核對</h2>
+  <h2>今彩539｜逐期核對</h2>
   <p id="trend-coverage"></p>
   <div class="trend-links">
     <label>開獎日期 <select id="draw-date"></select></label>
@@ -21,6 +44,12 @@
 </main>
 <style>
   .report-page,.report-page>p,.report-page a,.report-page footer,.report-card,#audit select{color:#000}
+  .report-card img{aspect-ratio:297/210;box-sizing:border-box}
+  #lotto649-trends,#audit{scroll-margin-top:16px}
+  #lotto649-title{font-size:clamp(16px,5vw,22px)}
+  .lotto-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:20px 0 10px;border-top:1px solid #c5d3c7;padding-top:16px}
+  .lotto-heading h3{margin:0;font-size:19px}
+  @media print{nav.trend-links{display:none}.lotto-heading{break-after:avoid}}
   #audit table{border-collapse:collapse;width:100%;text-align:center;font-variant-numeric:tabular-nums}
   #audit td,#audit th{padding:10px 4px;border:1px solid #d4dcd1}
   #audit th{background:#eff4eb}
@@ -28,4 +57,4 @@
   #audit .trend-links{align-items:center}
   @media(max-width:550px){#audit table{font-size:13px}#audit td,#audit th{padding:8px 1px}}
 </style>
-<script src="ranking-trends.js?v=1"></script></body></html>
+<script src="ranking-trends.js?v=2"></script></body></html>

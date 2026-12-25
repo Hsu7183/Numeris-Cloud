@@ -55,7 +55,27 @@
     select.addEventListener('change', show);
     show();
     el('audit').hidden = false;
+    if (el('audit-link')) el('audit-link').hidden = false;
   } catch {
     el('trend-status').textContent = '最新資料尚待更新，可先開啟最近保存的 PDF。';
+  }
+})();
+
+// The Lotto preview has its own draw calendar and must still work if 539 fails.
+(async () => {
+  const section = document.getElementById('lotto649-trends');
+  if (!section) return;
+  const dates = section.querySelector('[data-lotto-dates]');
+  try {
+    const result = await fetch('reports/lotto649/trends/latest.json', {cache:'no-store'});
+    if (!result.ok) throw Error();
+    const data = await result.json();
+    const rows = data.frequency.rows;
+    dates.textContent = rows[0].date + ' ～ ' + rows.at(-1).date + '｜最新一期在最下方';
+    const version = '?v=' + encodeURIComponent(data.generated_at);
+    for (const img of section.querySelectorAll('img')) img.src += version;
+    for (const link of section.querySelectorAll('a[download]')) link.href += version;
+  } catch {
+    dates.textContent = '大樂透日期暫時無法核對，請以表內日期為準。';
   }
 })();
