@@ -9,7 +9,7 @@
     const rows = data.frequency.rows;
     const version = '?v=' + encodeURIComponent(data.generated_at);
     el('trend-status').textContent = data.report_date + ' 輸出｜' + rows[0].date + ' ～ ' +
-      rows.at(-1).date + '｜最新一期在最下方';
+      rows.at(-1).date + '｜最新一期下方留 3 列供手寫';
     el('trend-bundle').href = base + 'latest-with-trends.pdf' + version;
     for (const img of document.querySelectorAll('.trend-preview')) img.src = base + img.dataset.kind + '.png' + version;
     for (const link of document.querySelectorAll('.trend-download')) link.href = base + link.dataset.kind + '.pdf' + version;
@@ -71,7 +71,7 @@
     if (!result.ok) throw Error();
     const data = await result.json();
     const rows = data.frequency.rows;
-    dates.textContent = rows[0].date + ' ～ ' + rows.at(-1).date + '｜最新一期在最下方';
+    dates.textContent = rows[0].date + ' ～ ' + rows.at(-1).date + '｜最新一期下方留 3 列供手寫';
     const version = '?v=' + encodeURIComponent(data.generated_at);
     for (const img of section.querySelectorAll('img')) img.src += version;
     for (const link of section.querySelectorAll('a[download]')) link.href += version;
