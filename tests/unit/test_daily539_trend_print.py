@@ -1,9 +1,12 @@
 """Check the print outputs against the hit data, including the bundled copies."""
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 from pypdf import PdfReader
+
+from scripts.report_trends import DAILY539, LOTTO649, write_in_dates
 
 
 TRENDS = Path(__file__).resolve().parents[2] / "docs/reports/daily539/trends"
@@ -18,7 +21,7 @@ def check_table(page, rows, balls=39, picks=5):
     # The three handwriting rows follow the last draw, above the totals.
     last_draw_bottom = 83 + (30 + 1) * 13.5
     grid_bottom = last_draw_bottom + 3 * 13.5
-    writing_lines, dividers = set(), set()
+    writing_lines, dividers, dated_rows = set(), set(), set()
     for args, op in page.get_contents().operations:
         if op == b"BMC":
             guide = args[0] == "/Artifact"
@@ -41,7 +44,9 @@ def check_table(page, rows, balls=39, picks=5):
         elif op == b"Tm":
             x, y = float(args[4]), height - float(args[5])
         elif op == b"Tj":
-            assert not last_draw_bottom < y < grid_bottom
+            if last_draw_bottom < y < grid_bottom:
+                assert 18 < x < 90 and not guide  # Only the date column is printed.
+                dated_rows.add(round(y - last_draw_bottom, 2))
             if guide:
                 assert .65 <= gray <= .85
             else:
@@ -53,11 +58,22 @@ def check_table(page, rows, balls=39, picks=5):
             assert key not in target
             target[key] = str(args[0])
     assert writing_lines == {last_draw_bottom + i * 13.5 for i in range(4)}
+    assert dated_rows == {9 + i * 13.5 for i in range(3)}
     assert len(dividers) == balls + 2  # Date column, ranked columns and outside edges.
     assert marks == {(r, col): f"{col:02}" for r in (10, 15, 20) for col in range(1, balls+1)}
     assert len(hits) == picks * 30
     assert hits == {(i, j): str(value) for i, row in enumerate(rows, 1)
                     for j, value in enumerate(row["cells"], 1) if value}
+
+
+def test_three_write_in_dates_follow_the_game_across_weekends_and_new_year():
+    assert write_in_dates('2026-12-24', DAILY539) == ['2026-12-25', '2026-12-26', '2026-12-28']
+    assert write_in_dates('2026-12-22', LOTTO649) == ['2026-12-25', '2026-12-29', '2027-01-01']
+    assert write_in_dates('2026-12-25', LOTTO649) == ['2026-12-29', '2027-01-01', '2027-01-05']
+    # A later preview target must not skip the upcoming draw.
+    assert write_in_dates('2026-12-26', DAILY539, '2026-12-30')[0] == '2026-12-28'
+    assert write_in_dates('2026-12-25', LOTTO649, '2026-12-27') == [
+        '2026-12-27', '2026-12-29', '2027-01-01']
 
 
 def test_black_hits_and_watermarks_in_individual_and_combined_pdfs():
@@ -74,6 +90,9 @@ def check_prints(directory, balls, picks):
     raw = directory.parents[2] / "data" / (game + ".json")
     draws = json.loads(raw.read_text(encoding="utf-8"))["draws"][:30][::-1]
     assert data["cutoff"] == draws[-1]["draw_date"]
+    scheduled = data["write_in_dates"]
+    assert len(scheduled) == 3 and data["cutoff"] < scheduled[0] < scheduled[1] < scheduled[2]
+    labels = [f"{day:%m/%d}（週{'一二三四五六日'[day.weekday()]}）" for day in map(date.fromisoformat, scheduled)]
     bundle = PdfReader(directory / "latest-with-trends.pdf")
     assert len(bundle.pages) == 3
     header = bundle.pages[0].extract_text()
@@ -87,6 +106,8 @@ def check_prints(directory, balls, picks):
         single = PdfReader(directory / (name + ".pdf"))
         assert len(single.pages) == 1
         for page in (single.pages[0], bundle.pages[i]):
-            dates = re.findall(r"(?m)^ *(\d{2}/\d{2})\*? *$", page.extract_text())
+            text = page.extract_text()
+            dates = re.findall(r"(?m)^ *(\d{2}/\d{2})\*? *$", text)
             assert dates == [draw["draw_date"][5:].replace("-", "/") for draw in draws]
+            assert re.findall(r"\d{2}/\d{2}（週[一二三四五六日]）", text) == labels
             check_table(page, rows, balls, picks)

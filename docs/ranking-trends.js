@@ -1,7 +1,10 @@
 function trendDates(data) {
   const rows = data.frequency.rows;
+  const writing = data.write_in_dates?.length === 3
+    ? '手寫列預計開獎日 ' + data.write_in_dates.join('、')
+    : '最新一期下方留 3 列供手寫';
   return '近 ' + rows.length + ' 期開獎日 ' + rows[0].date + ' ～ ' +
-    rows.at(-1).date + '｜製表日 ' + data.report_date + '｜最新一期下方留 3 列供手寫';
+    rows.at(-1).date + '｜製表日 ' + data.report_date + '｜' + writing;
 }
 
 function setTrendDownloads(report, data, version) {

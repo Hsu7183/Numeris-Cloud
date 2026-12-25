@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 import json
 import os
@@ -13,15 +13,18 @@ import tempfile
 from pypdf import PdfReader, PdfWriter
 from typing import NamedTuple
 
+from scripts.daily539_report_data import choose_target_date
+
 
 class TrendGame(NamedTuple):
     name: str
     balls: int
     picks: int
+    code: str
 
 
-DAILY539 = TrendGame('539', 39, 5)
-LOTTO649 = TrendGame('大樂透', 49, 6)
+DAILY539 = TrendGame('539', 39, 5, 'TW_DAILY539')
+LOTTO649 = TrendGame('大樂透', 49, 6, 'TW_LOTTO649')
 
 
 def original_rankings(path, game=DAILY539):
@@ -142,7 +145,21 @@ def validate_history(history, cutoff, required=48):
 WATERMARK_ROWS = (10, 15, 20)  # One-based draw rows, excluding the heading.
 
 
-def paint_table(path, title, table, report_date, game=DAILY539):
+def write_in_dates(cutoff, game, target_date=None):
+    """Start immediately after the last actual draw, even on a later printing day."""
+    days = []
+    previous = cutoff
+    for _ in range(3):
+        upcoming = choose_target_date(previous, previous, game_code=game.code).isoformat()
+        # Include an explicitly scheduled extra draw without skipping regular draws.
+        if target_date and previous < target_date < upcoming:
+            upcoming = target_date
+        days.append(upcoming)
+        previous = upcoming
+    return days
+
+
+def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days):
     from reportlab.pdfgen import canvas
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.pdfbase import pdfmetrics
@@ -166,19 +183,19 @@ def paint_table(path, title, table, report_date, game=DAILY539):
     rows = table['rows']; left=18; date_width=72; top=83; row_height=13.5
     cell_width=(width - left*2 - date_width)/game.balls
     # Leave the real draw rows and their running counts untouched.
-    blank_rows = 3
+    writing_rows = len(writing_days)
     last_draw_bottom = top + (len(rows) + 1) * row_height
-    bottom = last_draw_bottom + blank_rows * row_height
+    bottom = last_draw_bottom + writing_rows * row_height
     text(left, 28, game.name + ' 趨勢圖｜' + title, 17)
     text(left, 45, f"近 {len(rows)} 期開獎日 {rows[0]['date']} ～ {rows[-1]['date']}｜製表日 {report_date}", 9)
     rule = '當期5個獎號' if game == DAILY539 else '當期6個主號（不含特別號）'
     text(left, 61, f'欄位01～{game.balls}＝前一期原表的排名位置；{rule}對應的位置，每中一次累加1。', 8.5)
-    text(left, 75, f'日期由舊到新，近 30 期從第一列開始累計。最新一期下方留 {blank_rows} 列供手寫，空白列不計入統計。', 8.5)
+    text(left, 75, f'日期由舊到新，近 30 期從第一列開始累計。粗框下方為預計開獎日，供手寫記錄下 {writing_rows} 期，不計入統計。', 8.5)
     for col in range(game.balls + 1):
         x=left+date_width+col*cell_width
         c.setLineWidth(.7 if col%5==0 else .25);c.line(x,height-top,x,height-bottom)
     c.setLineWidth(.7);c.line(left,height-top,left,height-bottom)
-    for row in range(len(rows)+blank_rows+2):
+    for row in range(len(rows)+writing_rows+2):
         y=height-top-row*row_height;c.setLineWidth(.3);c.line(left,y,width-left,y)
     text(left+date_width/2,top+9,'開獎日期',8,center=True)
     for col in range(game.balls):
@@ -213,6 +230,11 @@ def paint_table(path, title, table, report_date, game=DAILY539):
                 text(x + cell_width / 2, y, value, 9, center=True)
     c.setStrokeGray(0);c.setLineWidth(1)
     c.rect(left,height-last_draw_bottom,width-left*2,row_height,fill=0,stroke=1)
+    for index, value in enumerate(writing_days):
+        day = date.fromisoformat(value)
+        weekday = '一二三四五六日'[day.weekday()]
+        text(left+date_width/2, last_draw_bottom+index*row_height+9,
+             f'{day:%m/%d}（週{weekday}）', 8, center=True)
     # Fit the notes on two lines below the writing space on landscape A4.
     totals_y, summary_y, note_y = 12, 24, 36
     text(left,bottom+totals_y,'近30期累計',8)
@@ -241,8 +263,9 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
           'generated_at':datetime.now(timezone.utc).isoformat(),
           'window':30,'columns':'ranking_position','count_scope':'displayed_30_draws',
           'frequency':hit_rows(draws,sources,'frequency',game=game),'counts':hit_rows(draws,sources,'counts',game=game)}
+    data['write_in_dates'] = write_in_dates(data['cutoff'], game, metadata.get('target_date'))
     if game == LOTTO649:
-        data.update(game_code='TW_LOTTO649', ball_count=49, main_number_count=6,
+        data.update(game_code=game.code, ball_count=49, main_number_count=6,
                     special_number_included_in_statistics=False)
         data['counts']['replayed_without_brief'] = [
             row['date'] for row in data['counts']['rows']
@@ -256,7 +279,9 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
     with tempfile.TemporaryDirectory(dir=root/'outputs') as tmp:
         stage=Path(tmp)
         for kind,title in [('frequency','頻漏'),('counts','次數')]:
-            pdf=stage/(kind+'.pdf');paint_table(pdf,title,data[kind],metadata['report_date'],game)
+            pdf=stage/(kind+'.pdf')
+            paint_table(pdf, title, data[kind], metadata['report_date'], game,
+                        writing_days=data['write_in_dates'])
             assert len(PdfReader(pdf).pages)==1
             doc=pdfium.PdfDocument(str(pdf));doc[0].render(scale=2).to_pil().save(stage/(kind+'.png'));doc.close()
         writer=PdfWriter()
