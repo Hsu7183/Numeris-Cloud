@@ -16,6 +16,11 @@
     const response = await fetch('reports/daily539/latest.json', {cache:'no-store'});
     if (!response.ok) throw Error('報表資料暫時無法讀取');
     const data = await response.json();
+    const drawDay = new Date(data.cutoff.draw_date + 'T00:00:00+08:00')
+      .toLocaleDateString('zh-TW', {timeZone:'Asia/Taipei', weekday:'short'});
+    const latest = `最新開獎日 ${data.cutoff.draw_date}（${drawDay}）｜第 ${data.cutoff.draw_no} 期`;
+    const preview = document.querySelector('[data-daily-cutoff]');
+    if (preview) preview.textContent = latest;
     const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const version = encodeURIComponent(data.generated_at);
     for (const link of document.querySelectorAll(`a[href="${bundle}"]`)) {
@@ -25,7 +30,7 @@
       }
     }
     for (const card of cards) {
-      card.querySelector('[data-report-status]').textContent = `最新開獎日 ${data.cutoff.draw_date}（第 ${data.cutoff.draw_no} 期）｜製表日 ${data.report_date}`;
+      card.querySelector('[data-report-status]').textContent = `${latest}｜製表日 ${data.report_date}`;
       card.querySelector('[data-report-note]').textContent =
         '例行開獎日為週一至週六。' +
         (data.report_date < today ? '目前顯示最近成功產生的存檔；今日報表尚待更新。' : '') +
