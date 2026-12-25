@@ -31,11 +31,13 @@ for (let i = 0; i < 200; i++) {
 }
 const e = engine(draws.slice().reverse().map(r => [r.draw_no, r.draw_date, r.numbers.join(' ')]));
 // 模擬資料採「當日基線」：種子自 1120715 起，以 115/12/12（2026-12-12）為基準日隨報表日期逐日 +1。
-const W = 18, simN = 15, SEED_BASE = 1120715, SEED_EPOCH = '2026-12-12';
+// Isolated historical replays may need the original fixed 600-draw baseline.
+const legacy = process.argv.includes('--legacy-600');
+const W = 18, simN = legacy ? 600 : 15, SEED_BASE = 1120715, SEED_EPOCH = '2026-12-12';
 const dateArg = (process.argv.find(a => a.startsWith('--date=')) || '').slice('--date='.length);
 const seedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateArg) ? dateArg
   : new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Taipei'}).format(new Date());
-const seed = SEED_BASE + Math.max(0, Math.round(
+const seed = legacy ? 20261025 : SEED_BASE + Math.max(0, Math.round(
   (Date.parse(seedDate + 'T00:00:00Z') - Date.parse(SEED_EPOCH + 'T00:00:00Z')) / 86400000));
 const real = e.realDataset(), simulated = e.simDataset(simN, seed);
 const groups = data => ['hot', 'cold', 'overdue', 'hybrid'].map(strategy => ({

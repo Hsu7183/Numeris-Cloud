@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from datetime import date, timedelta
+from datetime import datetime, timezone
 from pathlib import Path
 import json
 import os
@@ -11,10 +11,11 @@ import shutil
 import tempfile
 
 from pypdf import PdfReader, PdfWriter
+from scripts.daily539_trend_replay import legacy_counts, replay_counts, replay_inputs
 
 
 def original_rankings(path):
-    """Read only the two unscaled 39-number strips in the original PDF."""
+    """Read the two printed strips or recount sheets predating the strips."""
     page = PdfReader(path).pages[0]
     height = float(page.mediabox.height)
     strips = {'frequency': [], 'counts': []}
@@ -31,17 +32,35 @@ def original_rankings(path):
                 strips[kind].append((position[4], int(text)))
 
     text = page.extract_text(visitor_text=visitor)
-    dates = re.findall(r'資料截至\s*(\d{4}-\d{2}-\d{2})', text)
+    dates = re.findall(r'(\d{4}-\d{2}-\d{2})\s*資料截至\s*(\d{4}-\d{2}-\d{2})', text)
     if not dates:
         return None
-    result = {'cutoff': dates[-1], 'report_date': path.stem, 'source_pdf': path.name}
+    report_date, cutoff = dates[-1]
+    result = {'cutoff': cutoff, 'report_date': report_date, 'source_pdf': path.name}
     for kind, entries in strips.items():
         numbers = [number for _, number in sorted(entries)]
         result[kind] = numbers if len(numbers) == 39 and set(numbers) == set(range(1, 40)) else None
+    if '依漏多→頻多排序' in text:
+        result['frequency_order'] = 'gap_first'
+    if not result['counts'] and '全表球號出現次數' not in text and '未再開出號碼' in text:
+        put_counts(result, legacy_counts(text), 'recounted_pdf')
+    elif result['counts']:
+        printed = re.findall(r'(?m)^ *(\d{2})\s*\n *(\d+)次 *$', text.split('全表球號出現次數')[-1])
+        values = {int(n): int(value) for n, value in printed}
+        if len(printed) != 39 or sorted(values, key=lambda n: (-values[n], n)) != result['counts']:
+            raise ValueError(f'Inconsistent printed count ranking in {path}')
     return result
 
 
-def frequency_ranking(history):
+def put_counts(source, values, origin):
+    if set(values) != set(range(1, 40)) or any(type(v) is not int or v < 0 for v in values.values()):
+        raise ValueError('Expected one count for every ball')
+    source['counts'] = sorted(values, key=lambda n: (-values[n], n))
+    source['counts_by_ball'] = [values[n] for n in range(1, 40)]
+    source['counts_origin'] = origin
+
+
+def frequency_ranking(history, *, gap_first=False):
     """Same preceding-18-draw frequency/gap ordering as the original report."""
     recent = history[-18:]
     if len(recent) < 18:
@@ -49,6 +68,8 @@ def frequency_ranking(history):
     counts = Counter(n for draw in recent for n in draw['numbers'])
     gaps = {n: next((i for i, row in enumerate(reversed(recent)) if n in row['numbers']), 19)
             for n in range(1, 40)}
+    if gap_first:
+        return sorted(range(1, 40), key=lambda n: (-gaps[n], -counts[n], n))
     return sorted(range(1, 40), key=lambda n: (-counts[n], -gaps[n], n))
 
 
@@ -59,9 +80,12 @@ def hit_rows(draws, sources, kind, limit=30):
     rows = []
     for index in range(max(1, len(history) - limit), len(history)):
         draw, previous = history[index], history[index - 1]
+        if (len(draw['numbers']) != 5 or len(set(draw['numbers'])) != 5 or
+                any(type(n) is not int or not 1 <= n <= 39 for n in draw['numbers'])):
+            raise ValueError(f"Invalid 539 draw {draw['draw_no']}")
         source = sources.get(previous['draw_date'])
         ranking = source.get(kind) if source else None
-        origin = 'original_pdf' if ranking else 'missing_original'
+        origin = source.get(kind + '_origin', 'original_pdf') if ranking else 'missing_original'
         if not ranking and kind == 'frequency':
             ranking = frequency_ranking(history[:index])
             origin = 'recalculated_from_preceding_draws'
@@ -73,47 +97,124 @@ def hit_rows(draws, sources, kind, limit=30):
             totals[position - 1] += 1
             cells[position - 1] = totals[position - 1]
         rows.append({'date': draw['draw_date'], 'draw_no': draw['draw_no'],
+                     'positions_by_ball': [ranking.index(n)+1 for n in draw['numbers']] if ranking else [],
                      'actual_numbers': draw['numbers'], 'source_cutoff': previous['draw_date'],
                      'source_pdf': source.get('source_pdf') if source else None,
+                     'report_date': source.get('report_date') if source else None,
+                     'note': source.get(kind + '_note', '') if source else '',
                      'origin': origin, 'positions': positions, 'cells': cells})
     return {'rows': rows, 'totals': totals,
             'verified_rows': sum(row['origin'] != 'missing_original' for row in rows),
+            'reconstructed_rows': [row['date'] for row in rows
+                                   if row['origin'] in ('recounted_pdf', 'replayed_report',
+                                                        'recalculated_from_preceding_draws')],
             'missing_rows': [row['date'] for row in rows if row['origin'] == 'missing_original']}
+
+
+def validate_history(history, cutoff):
+    if len(history) < 48 or history[-1]['draw_date'] != cutoff:
+        raise ValueError('Need 30 draws plus 18 earlier draws through the report cutoff')
+    for previous, draw in zip(history[-48:-1], history[-47:]):
+        if previous['draw_date'] >= draw['draw_date']:
+            raise ValueError('Duplicate or out-of-order draw date')
+        if previous['draw_date'][:4] == draw['draw_date'][:4]:
+            consecutive = int(draw['draw_no']) == int(previous['draw_no']) + 1
+        else:
+            consecutive = int(str(draw['draw_no'])[-6:]) == 1
+        if not consecutive:
+            raise ValueError(f"Draw sequence gap before {draw['draw_no']}")
 
 
 def collect_sources(root, draws, metadata, directory):
     cache = directory / 'rank-snapshots.json'
     sources = json.loads(cache.read_text(encoding='utf-8')) if cache.exists() else {}
     history = sorted(draws, key=lambda row: row['draw_date'])
-    targets = {history[i - 1]['draw_date']: history[i]['draw_date']
-               for i in range(max(1, len(history) - 30), len(history))}
+    current = metadata['cutoff']['draw_date']
+    validate_history(history, current)
+    targets = {history[i-1]['draw_date']: history[i]['draw_date']
+               for i in range(len(history)-30, len(history))}
+    archive = root/'docs/reports/daily539/archive'
     candidates = {}
-    for path in sorted((root / 'docs/reports/daily539/archive').glob('*.pdf')):
-        if path.stem < min(targets):
-            continue
-        item = original_rankings(path)
-        if not item or item['cutoff'] not in targets or item['report_date'] > targets[item['cutoff']]:
-            continue
-        # Prefer the report dated on the target draw day, still using preceding results.
-        old = candidates.get(item['cutoff'])
-        if old is None or item['report_date'] > old['report_date']:
-            candidates[item['cutoff']] = item
-    for cutoff, candidate in candidates.items():
-        if cutoff not in sources:
-            sources[cutoff] = candidate
-        else:
-            for kind in ('frequency', 'counts'):
-                if not sources[cutoff].get(kind) and candidate.get(kind):
-                    sources[cutoff][kind] = candidate[kind]
-    cutoff = metadata['cutoff']['draw_date']
-    # Seal the current original ranking for the next draw; never regenerate a past
-    # count ranking using later AI briefs or a changed report layout.
-    sources.setdefault(cutoff, {
-        'cutoff': cutoff, 'report_date': metadata['report_date'],
-        'source_pdf': metadata['report_date'] + '.pdf',
+    unresolved = {d for d, target in targets.items()
+                  if not (sources.get(d, {}).get('counts') and sources[d].get('frequency')
+                          and sources[d].get('cutoff') == d and d <= sources[d]['report_date'] <= target)}
+    # Explicitly retained printouts take precedence over nightly regenerations.
+    # A Sunday printout can be the original used for Monday's draw.
+    for priority, folder in enumerate((archive, archive/'preceding', archive/'download-originals')):
+        for path in sorted(folder.glob('*.pdf')):
+            stamp = re.search(r'\d{4}-\d{2}-\d{2}', path.stem)
+            if not stamp or not min(targets) <= stamp[0] <= current:
+                continue
+            if priority < 2 and not any(day <= stamp[0] <= targets[day] for day in unresolved):
+                continue
+            item = original_rankings(path)
+            if not item or item['cutoff'] not in targets:
+                continue
+            day = item['cutoff']
+            if not day <= item['report_date'] <= targets[day]:
+                continue
+            if priority and not (item['frequency'] and item['counts']):
+                continue
+            item['source_pdf'] = path.relative_to(archive).as_posix()
+            key = (priority, item['report_date'])
+            if day not in candidates or key > candidates[day][0]:
+                candidates[day] = (key, item)
+
+    for index in range(len(history)-30, len(history)):
+        cutoff = history[index-1]['draw_date']
+        target = targets[cutoff]
+        item = sources.get(cutoff, {})
+        if item and (item.get('cutoff') != cutoff or not cutoff <= item['report_date'] <= target):
+            item = {}
+        candidate = candidates.get(cutoff)
+        if candidate and (candidate[0][0] == 2 or cutoff in unresolved):
+            item = candidate[1]
+        if not item.get('counts'):
+            inputs = replay_inputs(root, target, cutoff)
+            records = json.loads((root/'reports/539-adjacent-source.json').read_text(encoding='utf-8'))
+            prior = {r['draw_date']: r for r in records if r['draw_date'] <= cutoff}
+            prior.update({r['draw_date']: r for r in history[:index]})
+            values = replay_counts(root, target, cutoff, prior.values(), inputs)
+            item = {'cutoff': cutoff, 'report_date': target, 'source_pdf': None}
+            put_counts(item, values, 'replayed_report')
+            absent = [label for key, label in [('brief', 'AI快報'), ('california', '加州天天樂')]
+                      if not inputs.get(key)]
+            item['counts_note'] = '依前一期資料重建原表' + ('，未計入缺少的' + '、'.join(absent) if absent else '')
+        if item.get('counts_origin') == 'recounted_pdf':
+            item['counts_note'] = '舊版沒有次數列，依原表實際列出的球號重新計數'
+        if 'counts_by_ball' in item:
+            values = item['counts_by_ball']
+            if len(values) != 39 or sorted(range(1, 40), key=lambda n: (-values[n-1], n)) != item['counts']:
+                raise ValueError(f'Inconsistent reconstructed ranking for {target}')
+        gap_first = item.get('frequency_order') == 'gap_first'
+        expected = frequency_ranking(history[:index], gap_first=gap_first)
+        if not item.get('frequency'):
+            item['frequency'] = expected
+            item['frequency_origin'] = 'recalculated_from_preceding_draws'
+            item['frequency_note'] = '由前18期開獎資料重算'
+        elif expected != item['frequency']:
+            raise ValueError(f'Frequency ranking disagrees with prior 18 draws for {target}')
+        if gap_first:
+            item['frequency_note'] = '依當日原表，先比漏期、再比頻率'
+        sources[cutoff] = item
+
+    # Only the not-yet-scored snapshot can change. Replace a post-draw evening
+    # baseline with the following day's actual sheet as its inputs arrive.
+    pending = {
+        'cutoff': current, 'report_date': metadata['report_date'],
+        'source_pdf': 'preceding/' + current + '.pdf',
         'frequency': [x['number'] for x in metadata['lastWindowSnapshot']],
         'counts': [x['number'] for x in metadata['whole_report_number_counts']],
-    })
+    }
+    if pending['frequency'] != frequency_ranking(history):
+        raise ValueError('Current frequency ranking disagrees with official draws')
+    if (len(pending['counts']) != 39 or set(pending['counts']) != set(range(1, 40)) or
+            metadata['whole_report_number_counts'] != sorted(metadata['whole_report_number_counts'],
+                                                             key=lambda x: (-x['count'], x['number']))):
+        raise ValueError('Invalid current count ranking')
+    if pending['report_date'] < sources.get(current, {}).get('report_date', ''):
+        raise ValueError('Refusing to roll back the pending original report')
+    sources[current] = pending
     return sources
 
 
@@ -155,36 +256,44 @@ def paint_table(path, title, table, report_date, color):
         text(left+date_width+(col+.5)*cell_width,top+9,f'{col+1:02}',8.5,center=True)
     for index,row in enumerate(rows):
         y=top+(index+1)*row_height+9
-        marker='*' if row['origin']=='missing_original' else ''
+        marker='*' if row['date'] in table['reconstructed_rows'] else ''
         text(left+date_width/2,y,row['date'][5:].replace('-','/')+marker,8,center=True)
         for col,value in enumerate(row['cells']):
             if value:text(left+date_width+(col+.5)*cell_width,y,value,9,color,True)
-        if row['origin']=='missing_original':
-            text(left+date_width+8,y,'原表未留存該排名，保留空白',6.5,'#777777')
     c.setStrokeColor(HexColor(color));c.setLineWidth(1)
     c.rect(left,height-bottom,width-left*2,row_height,fill=0,stroke=1)
     text(left,bottom+17,'近30期累計',8)
     for col,value in enumerate(table['totals']):
         text(left+date_width+(col+.5)*cell_width,bottom+17,value,7.5,center=True)
-    text(left,bottom+33,f"有效 {table['verified_rows']}／{len(rows)} 期；實際命中共 {sum(table['totals'])} 格。",8)
-    if table['missing_rows']:
-        text(left,bottom+46,'* 缺少原始次數排名的日期不補猜，亦不加入累計。自本次起每日保存原表排名。',7.5)
+    rebuilt = len(table['reconstructed_rows'])
+    text(left,bottom+33,f"共 {len(rows)} 期，每期 5 格，合計 {sum(table['totals'])} 格。原表直接讀取 {len(rows)-rebuilt} 期，回推 {rebuilt} 期。",8)
+    text(left,bottom+46,'空白表示當期未命中。格內 1、2、3… 表示這個位置在近 30 期內第幾次命中。',7.5)
+    if title == '頻漏':
+        exceptions = [row['date'][5:].replace('-', '/') for row in rows if '先比漏期' in row['note']]
+        note = '依前 18 期計算，先比頻率、再比漏期。'
+        if exceptions:
+            note += '、'.join(exceptions) + ' 沿用當時原表，先比漏期、再比頻率。'
     else:
-        text(left,bottom+46,'空白＝該位置當期未命中；格內1、2、3…為此視窗內該位置累計命中次序。',7.5)
-    text(left,bottom+59,'頻漏缺少存檔時依前18期官方資料重算；次數排名僅採當時原表，不使用後來資料回填。',7)
+        note = '按原表球號出現次數由多到少，同次數按球號升序。回推使用舊表逐格計數或依當期資料重建，詳見網頁逐期核對。'
+    text(left,bottom+59,('* 代表回推。' if rebuilt else '') + note,7.5)
     c.showPage();c.save()
 
 
 def build_trend_reports(root, metadata):
     import pypdfium2 as pdfium
     directory=root/'docs/reports/daily539/trends';directory.mkdir(parents=True,exist_ok=True)
+    (root/'outputs').mkdir(exist_ok=True)
     draws=json.loads((root/'docs/data/539-workbench.json').read_text(encoding='utf-8'))['draws']
     sources=collect_sources(root,draws,metadata,directory)
     data={'report_date':metadata['report_date'],'cutoff':metadata['cutoff']['draw_date'],
-          'generated_at':metadata['generated_at'],
+          'generated_at':datetime.now(timezone.utc).isoformat(),
           'window':30,'columns':'ranking_position','count_scope':'displayed_30_draws',
           'frequency':hit_rows(draws,sources,'frequency'),'counts':hit_rows(draws,sources,'counts')}
-    (root/'outputs').mkdir(exist_ok=True)
+    for kind in ('frequency','counts'):
+        table = data[kind]
+        if (table['verified_rows'] != 30 or sum(table['totals']) != 150 or
+                any(len(set(row['positions'])) != 5 for row in table['rows'])):
+            raise ValueError(f'Incomplete 30-draw {kind} trend. Retaining last complete output.')
     with tempfile.TemporaryDirectory(dir=root/'outputs') as tmp:
         stage=Path(tmp)
         for kind,title,color in [('frequency','頻漏','#a22c43'),('counts','次數','#126d80')]:
@@ -198,8 +307,19 @@ def build_trend_reports(root, metadata):
         assert len(PdfReader(stage/'latest-with-trends.pdf').pages)==3
         (stage/'latest.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         (stage/'rank-snapshots.json').write_text(json.dumps(sources,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-        for file in stage.iterdir():shutil.copyfile(file,directory/file.name)
+        # A later build can overwrite a calendar day's archive after the draw.
+        # Retain the exact sheet that supplied the as-yet-unscored rankings.
+        current = metadata['cutoff']['draw_date']
+        original = directory.parent/'archive'/sources[current]['source_pdf']
+        original.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(directory.parent/'latest.pdf', stage/'pending.pdf')
+        check = original_rankings(stage/'pending.pdf')
+        if not check or any(check[k] != sources[current][k] for k in ('cutoff','report_date','frequency','counts')):
+            raise ValueError('PDF and data disagree on the next original rankings')
+        (stage/'pending.pdf').replace(original)
+        for file in stage.iterdir():
+            file.replace(directory/file.name)
         archive=directory/'archive';archive.mkdir(exist_ok=True)
-        shutil.copyfile(stage/'latest-with-trends.pdf',archive/(metadata['report_date']+'.pdf'))
+        shutil.copyfile(directory/'latest-with-trends.pdf',archive/(metadata['report_date']+'.pdf'))
     print('30-draw trends:',{k:data[k]['verified_rows'] for k in ('frequency','counts')})
     return data

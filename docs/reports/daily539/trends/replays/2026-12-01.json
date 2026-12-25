@@ -1,0 +1,39 @@
+{
+  "layout": "omissions-600",
+  "original_commit": "b197c8d1ed4fd73752f1b340087c84a7530ec9a6",
+  "brief": {
+    "source_url": "https://www.pilio.idv.tw/lto539/sqlaibrief.asp",
+    "source_draw_date": "2026-11-30",
+    "mentioned_numbers": [
+      1,
+      4,
+      7,
+      11,
+      12,
+      17,
+      21,
+      28,
+      29,
+      31,
+      32,
+      34,
+      36,
+      37,
+      38
+    ],
+    "article_sha256": "faf0e0e280a28d2c4a99c3a253e06fcf2516733606d83e082edbef5e6d62643d",
+    "checked_at": "2026-12-01T14:45:05+08:00"
+  },
+  "california": {
+    "draw_date": "2026-12-01",
+    "draw_no": "12077",
+    "numbers": [
+      7,
+      9,
+      20,
+      24,
+      29
+    ],
+    "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
+  }
+}

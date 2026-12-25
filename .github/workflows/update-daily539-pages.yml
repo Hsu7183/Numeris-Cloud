@@ -14,6 +14,7 @@ on:
       - "docs/home.css"
       - "scripts/build_539_daily_report.py"
       - "scripts/daily539_trends.py"
+      - "scripts/daily539_trend_replay.py"
       - "scripts/export_daily539_static.py"
       - "scripts/export_539_workbench.py"
       - ".github/workflows/update-daily539-pages.yml"

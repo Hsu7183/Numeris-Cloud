@@ -3,7 +3,81 @@
 <body><main class="report-page"><a href="index.html">返回首頁</a> · <a href="daily539-report.html">每日總表</a><h1>今彩539｜頻漏／次數趨勢表</h1><p class="trend-status" id="trend-status">正在核對最新30期…</p><p class="trend-note">日期由上到下遞增，最新一期固定在最下面，只保留近30個實際開獎期。01～39代表前一期原表的排名位置；當期獎號落在哪個位置，就在該欄填入本視窗內第幾次命中。</p><div class="trend-links"><a href="reports/daily539/trends/latest-with-trends.pdf" id="trend-bundle" download>下載總表＋兩張趨勢表（3頁PDF）</a><a href="reports/daily539/trends/latest.json">查看逐期資料</a></div>
 <section class="report-card"><h2>頻漏｜近30期</h2><p>取原表第一列「最後一窗快照」的排名，對照下一期5個獎號。</p><a class="trend-download" data-kind="frequency" href="reports/daily539/trends/frequency.pdf" download>下載頻漏表 PDF</a><img class="trend-preview" data-kind="frequency" src="reports/daily539/trends/frequency.png" alt="頻漏排名位置近30期累計命中趨勢表"></section>
 <section class="report-card"><h2>次數｜近30期</h2><p>取原表第二列「全表球號出現次數」的排名，對照下一期5個獎號。</p><a class="trend-download" data-kind="counts" href="reports/daily539/trends/counts.pdf" download>下載次數表 PDF</a><img class="trend-preview" data-kind="counts" src="reports/daily539/trends/counts.png" alt="全表出現次數排名位置近30期累計命中趨勢表"></section>
-<p class="trend-note" id="trend-coverage"></p><footer>累計每次均由顯示的30期第一列重新起算。原始次數排名未留存的歷史日期保留空白；自啟用日起每日保存原表排名。表內數字描述歷史排名位置，不代表未來中獎機率。</footer></main>
+<section class="report-card" id="audit" hidden>
+  <h2>逐期核對</h2>
+  <p id="trend-coverage"></p>
+  <div class="trend-links">
+    <label>開獎日期 <select id="draw-date"></select></label>
+    <a id="source" target="_blank" rel="noopener">查看原表</a>
+  </div>
+  <p id="source-note" class="trend-note"></p>
+  <table>
+    <thead><tr><th>當期獎號</th><th>頻漏排名</th><th>累計命中</th><th>次數排名</th><th>累計命中</th></tr></thead>
+    <tbody id="ball-rows"></tbody>
+  </table>
+</section>
+<footer>每期從畫面第一列重新累計。星號代表依當時資料回推。遇到同一截止日有多份原表，優先採用當時保留的列印版。排名只描述歷史結果。</footer>
+</main>
+<style>
+  #audit table{border-collapse:collapse;width:100%;text-align:center;font-variant-numeric:tabular-nums}
+  #audit td,#audit th{padding:10px 4px;border:1px solid #d4dcd1}
+  #audit th{background:#eff4eb}
+  #audit td:nth-child(2),#audit td:nth-child(3){color:#982a41}
+  #audit td:nth-child(4),#audit td:nth-child(5){color:#126d80}
+  #audit select{font:inherit;padding:5px;background:white;border:1px solid #89958c;border-radius:5px}
+  #audit .trend-links{align-items:center}
+  @media(max-width:550px){#audit table{font-size:13px}#audit td,#audit th{padding:8px 1px}}
+</style>
 <script>
-(async()=>{try{const r=await fetch('reports/daily539/trends/latest.json',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json(),rows=d.frequency.rows,v=encodeURIComponent(d.generated_at||d.report_date+'-'+d.cutoff);document.getElementById('trend-status').textContent=`${d.report_date} 輸出｜${rows[0].date} ～ ${rows[rows.length-1].date}｜最新一期在最下方`;document.getElementById('trend-bundle').href+='?v='+v;for(const img of document.querySelectorAll('.trend-preview'))img.src=`reports/daily539/trends/${img.dataset.kind}.png?v=${v}`;for(const a of document.querySelectorAll('.trend-download'))a.href=`reports/daily539/trends/${a.dataset.kind}.pdf?v=${v}`;document.getElementById('trend-coverage').textContent=`頻漏有效 ${d.frequency.verified_rows}/30 期；次數原表可核對 ${d.counts.verified_rows}/30 期。`+(d.counts.missing_rows.length?'缺原表日期：'+d.counts.missing_rows.join('、')+'，保留空白，不用後來資料回填。':'');}catch{document.getElementById('trend-status').textContent='最新資料尚待更新，可先開啟最近保存的PDF。';}})();
+(async () => {
+  const el = id => document.getElementById(id);
+  const base = 'reports/daily539/trends/';
+  try {
+    const result = await fetch(base + 'latest.json', {cache:'no-store'});
+    if (!result.ok) throw Error();
+    const data = await result.json();
+    const rows = data.frequency.rows;
+    const version = '?v=' + encodeURIComponent(data.generated_at);
+    el('trend-status').textContent = data.report_date + ' 輸出｜' + rows[0].date + ' ～ ' +
+      rows.at(-1).date + '｜最新一期在最下方';
+    el('trend-bundle').href = base + 'latest-with-trends.pdf' + version;
+    for (const img of document.querySelectorAll('.trend-preview')) img.src = base + img.dataset.kind + '.png' + version;
+    for (const link of document.querySelectorAll('.trend-download')) link.href = base + link.dataset.kind + '.pdf' + version;
+    el('trend-coverage').textContent = ['frequency','counts'].map(kind => {
+      const table = data[kind];
+      const total = table.totals.reduce((a,b) => a+b,0);
+      return (kind === 'frequency' ? '頻漏' : '次數') + ' ' + table.verified_rows + ' 期，共 ' +
+        total + ' 格，其中 ' + table.reconstructed_rows.length + ' 期回推';
+    }).join('。') + '。';
+    const select = el('draw-date');
+    rows.forEach((row,i) => select.add(new Option(row.date,i)));
+    select.selectedIndex = rows.length - 1;
+    function show() {
+      const f = rows[select.selectedIndex], c = data.counts.rows[select.selectedIndex];
+      const source = el('source');
+      source.hidden = !c.source_pdf;
+      if (c.source_pdf) {
+        source.href = 'reports/daily539/archive/' + c.source_pdf.split('/').map(encodeURIComponent).join('/');
+        source.textContent = '查看 ' + c.report_date + ' 原表 ↗';
+      }
+      el('source-note').textContent = ['第 ' + c.draw_no + ' 期，原表資料截至 ' + c.source_cutoff,
+        f.note && '頻漏' + f.note, c.note && '次數' + c.note].filter(Boolean).join('。') + '。';
+      const body = el('ball-rows');
+      body.replaceChildren();
+      const pad = n => String(n).padStart(2,'0');
+      c.actual_numbers.forEach((ball,j) => {
+        const fp = f.positions_by_ball[j], cp = c.positions_by_ball[j];
+        const row = body.insertRow();
+        for (const value of [pad(ball), pad(fp), f.cells[fp-1], pad(cp), c.cells[cp-1]]) {
+          row.insertCell().textContent = value;
+        }
+      });
+    }
+    select.addEventListener('change', show);
+    show();
+    el('audit').hidden = false;
+  } catch {
+    el('trend-status').textContent = '最新資料尚待更新，可先開啟最近保存的 PDF。';
+  }
+})();
 </script></body></html>
