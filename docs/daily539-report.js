@@ -1,11 +1,29 @@
 (async () => {
   const cards = [...document.querySelectorAll('[data-daily-report]')];
+  const bundle = 'reports/daily539/trends/latest-with-trends.pdf';
+  for (const card of cards) {
+    const single = card.querySelector('[data-report-pdf]');
+    single.textContent = '下載單頁總表 PDF';
+    const printAll = document.createElement('a');
+    printAll.className = 'report-download';
+    printAll.href = bundle;
+    printAll.target = '_blank';
+    printAll.rel = 'noopener';
+    printAll.textContent = '開啟三頁合併 PDF（總表、頻漏、次數）';
+    single.before(printAll);
+  }
   try {
     const response = await fetch('reports/daily539/latest.json', {cache:'no-store'});
     if (!response.ok) throw Error('報表資料暫時無法讀取');
     const data = await response.json();
     const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const version = encodeURIComponent(data.generated_at);
+    for (const link of document.querySelectorAll(`a[href="${bundle}"]`)) {
+      link.href = bundle + '?v=' + version;
+      if (link.hasAttribute('download')) {
+        link.download = `今彩539_每日總表_頻漏_次數_${data.report_date}.pdf`;
+      }
+    }
     for (const card of cards) {
       card.querySelector('[data-report-status]').textContent = `${data.report_date} 總表｜資料截至 ${data.cutoff.draw_date}（${data.cutoff.draw_no} 期）`;
       card.querySelector('[data-report-note]').textContent =
