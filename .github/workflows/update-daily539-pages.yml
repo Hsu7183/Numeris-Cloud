@@ -61,6 +61,8 @@ jobs:
         run: python -m scripts.update_lotto649_aibrief
       - name: 產生大樂透所有模式
         run: python -m scripts.build_lotto649_pages
+      - name: 以同一份大樂透資料更新總表、頻漏與次數趨勢
+        run: python -m scripts.build_649_daily_report
       - name: 更新相鄰分數與次數歷史試算
         run: |
           python -m scripts.backtest_539_adjacent
@@ -83,7 +85,7 @@ jobs:
           git add docs/539-adjacent-backtest.html docs/539-adjacent-backtest.json
           git add docs/539-adjacent-counts-backtest.html docs/539-adjacent-counts-backtest.json
           git add reports/539-adjacent-source.json
-          git add docs/lotto649 docs/data/lotto649.json
+          git add docs/lotto649 docs/data/lotto649.json docs/reports/lotto649
           git add docs/data/649-*.json reports/649-adjacent-source.json
           git add docs/reports/daily539 docs/data/california-daily.json docs/reports/539-6-months
           git diff --cached --quiet && exit 0
