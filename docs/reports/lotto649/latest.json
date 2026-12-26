@@ -615,7 +615,7 @@
       "star": 7
     }
   ],
-  "generated_at": "2026-12-26T14:46:17.725849+08:00",
+  "generated_at": "2026-12-26T15:27:02.715812+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -679,11 +679,15 @@
   },
   "whole_report_number_counts": [
     {
-      "number": 5,
-      "count": 12
+      "number": 40,
+      "count": 14
     },
     {
-      "number": 40,
+      "number": 44,
+      "count": 13
+    },
+    {
+      "number": 5,
       "count": 12
     },
     {
@@ -693,6 +697,18 @@
     {
       "number": 36,
       "count": 11
+    },
+    {
+      "number": 19,
+      "count": 10
+    },
+    {
+      "number": 28,
+      "count": 10
+    },
+    {
+      "number": 39,
+      "count": 10
     },
     {
       "number": 4,
@@ -707,10 +723,6 @@
       "count": 9
     },
     {
-      "number": 44,
-      "count": 9
-    },
-    {
       "number": 1,
       "count": 8
     },
@@ -719,11 +731,11 @@
       "count": 8
     },
     {
-      "number": 19,
+      "number": 14,
       "count": 8
     },
     {
-      "number": 28,
+      "number": 18,
       "count": 8
     },
     {
@@ -732,10 +744,6 @@
     },
     {
       "number": 37,
-      "count": 8
-    },
-    {
-      "number": 39,
       "count": 8
     },
     {
@@ -779,15 +787,11 @@
       "count": 6
     },
     {
-      "number": 14,
-      "count": 6
-    },
-    {
       "number": 16,
       "count": 6
     },
     {
-      "number": 18,
+      "number": 20,
       "count": 6
     },
     {
@@ -796,6 +800,10 @@
     },
     {
       "number": 24,
+      "count": 6
+    },
+    {
+      "number": 26,
       "count": 6
     },
     {
@@ -839,19 +847,15 @@
       "count": 5
     },
     {
+      "number": 43,
+      "count": 5
+    },
+    {
       "number": 11,
       "count": 4
     },
     {
-      "number": 20,
-      "count": 4
-    },
-    {
       "number": 23,
-      "count": 4
-    },
-    {
-      "number": 26,
       "count": 4
     },
     {
@@ -869,10 +873,6 @@
     {
       "number": 49,
       "count": 4
-    },
-    {
-      "number": 43,
-      "count": 3
     }
   ],
   "top_summary_numbers": {
@@ -1140,6 +1140,79 @@
         ]
       }
     ]
+  },
+  "cooccurrence_extremes": {
+    "draw_count": 528,
+    "probability": 0.012755102040816327,
+    "expected": 6.73469387755102,
+    "high": [
+      {
+        "numbers": [
+          26,
+          40
+        ],
+        "count": 16,
+        "z": 3.5932579399662545
+      },
+      {
+        "numbers": [
+          14,
+          20
+        ],
+        "count": 15,
+        "z": 3.205439351732011
+      },
+      {
+        "numbers": [
+          18,
+          39
+        ],
+        "count": 15,
+        "z": 3.205439351732011
+      }
+    ],
+    "low": [
+      {
+        "numbers": [
+          19,
+          44
+        ],
+        "count": 0,
+        "z": -2.6118394717816384
+      },
+      {
+        "numbers": [
+          43,
+          44
+        ],
+        "count": 1,
+        "z": -2.224020883547395
+      },
+      {
+        "numbers": [
+          28,
+          44
+        ],
+        "count": 1,
+        "z": -2.224020883547395
+      }
+    ],
+    "scope": "最近 528 期官方主號，不含特別號",
+    "start_date": "2022-06-10",
+    "end_date": "2026-12-25",
+    "merged_numbers": [
+      14,
+      18,
+      19,
+      20,
+      26,
+      28,
+      39,
+      40,
+      43,
+      44
+    ],
+    "definition": "按兩個主號同期開出的次數計算 z 值，分別列出偏高及偏低各三組。"
   },
   "game_code": "TW_LOTTO649",
   "ball_count": 49,
