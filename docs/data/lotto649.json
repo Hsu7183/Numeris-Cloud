@@ -5,11 +5,27 @@
   "main_number_count": 6,
   "draw_count": 200,
   "requested_limit": 200,
-  "latest_draw_no": "115000116",
-  "latest_draw_date": "2026-12-22",
-  "generated_at": "2026-12-25T14:10:28.620482+08:00",
+  "latest_draw_no": "115000117",
+  "latest_draw_date": "2026-12-25",
+  "generated_at": "2026-12-26T08:50:20.592452+08:00",
   "source": "台灣彩券官方資料",
   "draws": [
+    {
+      "draw_no": "115000117",
+      "draw_date": "2026-12-25",
+      "numbers": [
+        7,
+        9,
+        13,
+        20,
+        32,
+        43
+      ],
+      "special_numbers": [
+        37
+      ],
+      "source_status": "official"
+    },
     {
       "draw_no": "115000116",
       "draw_date": "2026-12-22",
@@ -3191,22 +3207,6 @@
       ],
       "special_numbers": [
         18
-      ],
-      "source_status": "official"
-    },
-    {
-      "draw_no": "114000035",
-      "draw_date": "2025-03-14",
-      "numbers": [
-        6,
-        7,
-        13,
-        17,
-        21,
-        23
-      ],
-      "special_numbers": [
-        48
       ],
       "source_status": "official"
     }
