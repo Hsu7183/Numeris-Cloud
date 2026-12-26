@@ -131,6 +131,31 @@ def test_lotto_black_hits_and_watermarks_in_individual_and_combined_pdfs():
     check_prints(TRENDS.parents[1] / "lotto649/trends", 49, 6)
 
 
+@pytest.mark.parametrize("folder,count", [("daily539", 11), ("lotto649", 14)])
+def test_omission_watermarks_on_each_first_page(folder, count):
+    directory = TRENDS.parents[1] / folder
+    items = json.loads((directory / "latest.json").read_text(encoding="utf-8"))["longest_omission"]["items"]
+    assert len(items) == count
+    for path in (directory / "latest.pdf", directory / "trends/latest-with-trends.pdf"):
+        page = PdfReader(path).pages[0]
+        text = "".join(page.extract_text().split())
+        assert "".join(f"{item['number']:02}漏{item['gap']}" for item in items) in text
+        marked, markers = False, []
+        for args, op in page.get_contents().operations:
+            if op == b"BMC":
+                marked = args[0] == "/Artifact"
+            elif op == b"EMC":
+                marked = False
+            elif marked and op == b"g":
+                assert .65 <= float(args[0]) <= .8
+            elif marked and op == b"Tf":
+                assert float(args[1]) == 5
+            elif marked and op == b"Tm":
+                markers.append((float(args[4]), float(args[5])))
+        assert len(markers) == count
+        assert len({y for x, y in markers}) == 2
+
+
 def check_prints(directory, balls, picks):
     data = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
     game = directory.parent.name

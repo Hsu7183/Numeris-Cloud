@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 from scripts.daily539_report_data import (
-    cooccurrence_extremes, figure_nine, omission_groups, whole_report_counts,
+    cooccurrence_extremes, figure_nine, longest_omission, omission_groups, whole_report_counts,
 )
 from scripts.report_trends import (
     LOTTO649, export_trends, frequency_ranking, original_rankings, put_counts, validate_history,
@@ -15,8 +15,12 @@ from scripts.report_trends import (
 
 
 PAIR_WINDOW = 528
-# Only sheets from this cutoff onward include the pair panel in the count strip.
-FIRST_PAIR_CUTOFF = '2026-12-25'
+# Older sheets did not count the pair panel or the 14 longest omissions.
+FIRST_EXPANDED_CUTOFF = '2026-12-25'
+
+
+def lotto_longest_omissions(draws, cutoff):
+    return longest_omission(draws, cutoff, count=14, ball_count=49)
 
 
 def validate_official_draws(rows):
@@ -53,10 +57,11 @@ def replay_counts(root, prior, target, brief):
     cutoff = draws[0]['draw_date']
     if brief and (brief['source_draw_date'] != cutoff or brief['checked_at'][:10] >= target):
         raise ValueError(f'Brief does not belong to the pre-draw sheet for {target}')
-    pairs = []
-    if cutoff >= FIRST_PAIR_CUTOFF:
+    pairs, longest = [], []
+    if cutoff >= FIRST_EXPANDED_CUTOFF:
         co = lotto_cooccurrence(prior[-PAIR_WINDOW:][::-1], cutoff)
         pairs = co['high'] + co['low']
+        longest = lotto_longest_omissions(prior, cutoff)
     payload = dict(draws=draws, latest_draw_date=cutoff, latest_draw_no=draws[0]['draw_no'],
                    draw_count=len(draws))
     with tempfile.TemporaryDirectory(dir=root/'outputs') as tmp:
@@ -83,7 +88,7 @@ def replay_counts(root, prior, target, brief):
         tables = calculate_blank_summaries(sandbox, include_ai=True, game='649')
     counts = whole_report_counts(data, [], figure_nine(data['ranking']), tables['blank_summaries'],
                                  tables['ai_brief'], {'draw': None}, omission_groups(draws, cutoff, 49),
-                                 co_pairs=pairs, ball_count=49)
+                                 longest_omission=longest, co_pairs=pairs, ball_count=49)
     return {item['number']: item['count'] for item in counts}
 
 
@@ -129,7 +134,7 @@ def collect_sources(root, history, metadata, directory):
         else:
             brief = briefs.get(cutoff)
             commit = brief['commit'] if brief else None
-            size = PAIR_WINDOW if cutoff >= FIRST_PAIR_CUTOFF else 200
+            size = PAIR_WINDOW if cutoff >= FIRST_EXPANDED_CUTOFF else 200
             inputs = json.dumps([history[i-size:i], brief], sort_keys=True).encode('utf-8')
             fingerprint = hashlib.sha256(inputs).hexdigest()
             prior = saved.get(cutoff, {})

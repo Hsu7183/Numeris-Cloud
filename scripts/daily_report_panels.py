@@ -1,4 +1,26 @@
-"""Shared third row of the landscape Daily 539 and Lotto 6/49 sheets."""
+"""Shared panels of the landscape Daily 539 and Lotto 6/49 sheets."""
+
+
+def draw_omission_panel(canvas, page_height, items, *, x, y, width, txt, rect, score_style):
+    """Two rows of ranked balls, with each omission shown as a light lower-right guide."""
+    cols = (len(items) + 1) // 2
+    cellw, cellh = width / cols, 14
+    rect(x, y, width, 10 + 2 * cellh, '#ffffff', '#000000')
+    txt(x + width / 2, y + 5, f'最後遺漏 {len(items)} 名｜漏期標右下', 6.4)
+    for i, item in enumerate(items):
+        row, col = divmod(i, cols)
+        left, top = x + col * cellw, y + 10 + row * cellh
+        rect(left, top, cellw, cellh, '#ffffff', '#000000')
+        number = item['number']
+        txt(left + cellw / 2, top + 4.8, f'{number:02}', 8, score_style(number)[0])
+        canvas.saveState()
+        canvas.addLiteral('/Artifact BMC')
+        canvas.setFillGray(.68)
+        canvas.setFont('CJK', 5)
+        canvas.drawRightString(left + cellw - 1.6, page_height - (top + cellh - 1.4),
+                               f"漏{item['gap']}")
+        canvas.addLiteral('EMC')
+        canvas.restoreState()
 
 
 def draw_report_panels(data, co, *, x, y, width, height, txt, rect, line, dash,

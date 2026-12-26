@@ -17,8 +17,8 @@ from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups
 from scripts.daily539_blank_report import calculate_blank_summaries
-from scripts.daily_report_panels import draw_report_panels
-from scripts.daily649_trends import build_trend_reports, lotto_cooccurrence
+from scripts.daily_report_panels import draw_omission_panel, draw_report_panels
+from scripts.daily649_trends import build_trend_reports, lotto_cooccurrence, lotto_longest_omissions
 
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
@@ -40,8 +40,10 @@ report_tables=calculate_blank_summaries(ROOT, include_ai=True,game="649")
 blank_summaries=report_tables['blank_summaries']
 ai_brief=report_tables['ai_brief']
 omissions=omission_groups(data['draws'],data['cutoff']['draw_date'],ball_count=49)
+longest=lotto_longest_omissions(data['draws'],data['cutoff']['draw_date'])
 co=lotto_cooccurrence(data['draws'],data['cutoff']['draw_date'])
 report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,
+                                  longest_omission=longest,
                                   co_pairs=co['high']+co['low'],ball_count=49)
 provisional=False
 fonts=[os.environ.get('NUMERIS_REPORT_FONT',''),'C:/Windows/Fonts/msjh.ttc','/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc']
@@ -155,6 +157,9 @@ if combined:
    txt(ox+31,yy,label,size,ink,'left')
   txt(ox+5,oy+ph-12,'定義參考：樂透研究院',5.8,ink,'left')
   txt(ox+5,oy+ph-4,'截至 '+data['cutoff']['draw_date']+'｜當期開出＝漏0',5.5,ink,'left')
+  # Start after the widest row of the ranking matrix, above the window summaries.
+  lx=X+(25+max(map(len,matrix)))*cw+2
+  draw_omission_panel(c,PH,longest,x=lx,y=oy,width=R-lx-4,txt=txt,rect=rect,score_style=score_style)
  if pending:
   fx=X+6; fy=TOP+hh+21*rh+3; fw=24*cw-12; fh=55
   rect(fx,fy,fw,fh,'#fffefb','#a5b5a6')
@@ -280,6 +285,9 @@ metadata['top_summary_numbers']={source:sorted({n for g in data[source] for n in
 metadata['blank_summaries']=blank_summaries
 metadata['ai_brief_comparison']=ai_brief
 metadata['omission_analysis']={'cutoff_date':data['cutoff']['draw_date'],'reference_url':'https://lotto.arclink.com.tw/LottoYL.do?type=1','definition':'連續未開出期數；當期開出為0期，依總表官方開獎資料計算','groups':omissions}
+metadata['longest_omission']={'cutoff_date':data['cutoff']['draw_date'],
+                              'definition':'只計主號，依連續未開出期數由多到少取前14名，同漏期依球號升序。',
+                              'items':longest}
 metadata['cooccurrence_extremes']=co
 metadata['game_code']='TW_LOTTO649'
 metadata['ball_count']=49

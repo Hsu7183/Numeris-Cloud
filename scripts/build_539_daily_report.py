@@ -17,7 +17,7 @@ from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission,cooccurrence_extremes
 from scripts.daily539_blank_report import calculate_blank_summaries
-from scripts.daily_report_panels import draw_report_panels
+from scripts.daily_report_panels import draw_omission_panel, draw_report_panels
 from scripts.california_daily import refresh as refresh_california
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
@@ -153,17 +153,9 @@ if combined:
    txt(ox+31,yy,label,size,ink,'left')
   txt(ox+5,oy+ph-12,'定義參考：樂透研究院',5.8,ink,'left')
   txt(ox+5,oy+ph-4,'截至 '+data['cutoff']['draw_date']+'｜當期開出＝漏0',5.5,ink,'left')
-  # Last-omission tail: 11 longest-missing numbers, right of the omission box.
-  lx=X+30*cw+2; lw=R-lx-4; lh=(TOP+hh+16*rh+43)-oy-3
-  rect(lx,oy,lw,lh,'#ffffff','#000000')
-  txt(lx+lw/2,oy+6,'最後遺漏 11 名｜漏期標右下',6.4,ink)
-  per=6; ch=(lh-10)/2; cellw=lw/per
-  for i,item in enumerate(longest):
-   r,cc=divmod(i,per)
-   bx2=lx+cc*cellw; by2=oy+10+r*ch
-   rect(bx2,by2,cellw,ch-1,'#ffffff','#9aa39a')
-   txt(bx2+cellw/2,by2+5,f"{item['number']:02}",8,score_style(item['number'])[0])
-   txt(bx2+cellw-3,by2+ch-4,f"漏{item['gap']}",4.2,ink,'right')
+  # Start after the widest row of the ranking matrix, above the window summaries.
+  lx=X+(20+max(map(len,matrix)))*cw+2
+  draw_omission_panel(c,PH,longest,x=lx,y=oy,width=R-lx-4,txt=txt,rect=rect,score_style=score_style)
  if pending:
   fx=X+6; fy=TOP+hh+21*rh+3; fw=19*cw-12; fh=55
   rect(fx,fy,fw,fh,'#fffefb','#a5b5a6')
