@@ -282,7 +282,7 @@ for i,ball in enumerate(report_counts):
  xx=sx+i*cellw
  if i:line(xx,ry+13,xx,ry+ranking_height)
  txt(xx+cellw/2,ry+21,f"{ball['number']:02}",8.5,score_style(ball['number'])[0])
- txt(xx+cellw/2,ry+31,f"{ball['count']}次",6)
+ txt(xx+cellw/2,ry+31,str(ball['count']) + ('次' if i == 0 else ''),6)
 c.showPage();c.save()
 assert len(PdfReader(p).pages)==1
 doc=pdfium.PdfDocument(str(p));doc[0].render(scale=2).to_pil().save(p.with_suffix('.png'))

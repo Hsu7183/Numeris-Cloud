@@ -3,6 +3,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+import pytest
 from pypdf import PdfReader
 
 from scripts.report_trends import DAILY539, LOTTO649, original_rankings, trend_date_labels, write_in_dates
@@ -89,19 +90,25 @@ def test_printed_dates_show_first_visible_draw_of_month_and_single_weekday():
     ) == ['12/25', '27（日）', '29（二）', '01/01（五）']
 
 
-def test_539_count_strip_prints_unit_only_in_leftmost_cell():
-    report = TRENDS.parent
+@pytest.mark.parametrize("game,folder", [(DAILY539, "daily539"), (LOTTO649, "lotto649")])
+def test_count_strip_prints_unit_only_in_leftmost_cell(game, folder):
+    report = TRENDS.parents[1] / folder
     data = json.loads((report / "latest.json").read_bytes())
     counts = data["whole_report_number_counts"]
-    assert len(counts) == 39
+    assert len(counts) == game.balls
     labels = []
     for i, ball in enumerate(counts):
         labels.extend([f"{ball['number']:02}", str(ball["count"]) + ("次" if i == 0 else "")])
-    for path in [report / "latest.pdf", TRENDS / "latest-with-trends.pdf"]:
+    for path in [report / "latest.pdf", report / "trends/latest-with-trends.pdf"]:
         text = PdfReader(path).pages[0].extract_text()
         printed = text.split("全表球號出現次數")[-1].splitlines()[2:]
         assert [value.strip() for value in printed] == labels
-        assert original_rankings(path)["counts"] == [ball["number"] for ball in counts]
+        ranking = original_rankings(path, game)
+        assert ranking["counts"] == [ball["number"] for ball in counts]
+        if game == LOTTO649:
+            assert ranking["counts_by_ball"] == [
+                ball["count"] for ball in sorted(counts, key=lambda ball: ball["number"])
+            ]
 
 
 def test_black_hits_and_watermarks_in_individual_and_combined_pdfs():

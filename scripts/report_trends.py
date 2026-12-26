@@ -62,9 +62,9 @@ def original_rankings(path, game=DAILY539):
     elif result['counts']:
         printed = re.findall(r'(?m)^ *(\d{2})\s*\n *(\d+)(次?) *$', text.split('全表球號出現次數')[-1])
         values = {int(n): int(value) for n, value, _ in printed}
-        # Older 539 sheets and Lotto print the unit in every cell.
+        # Both games used to print the unit in every cell.
         units = [i for i, (_, _, unit) in enumerate(printed) if unit]
-        valid_units = units == list(range(game.balls)) or (game == DAILY539 and units == [0])
+        valid_units = units == [0] or units == list(range(game.balls))
         if (len(printed) != game.balls or not valid_units or
                 sorted(values, key=lambda n: (-values[n], n)) != result['counts']):
             raise ValueError(f'Inconsistent printed count ranking in {path}')
