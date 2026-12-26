@@ -24,7 +24,7 @@
     const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const version = encodeURIComponent(data.generated_at);
     for (const link of document.querySelectorAll(`a[href="${bundle}"]`)) {
-      link.href = bundle + '?v=' + version + '-dated-rows';
+      link.href = bundle + '?v=' + version + '-guide33';
       if (link.hasAttribute('download')) {
         link.download = `今彩539_每日總表_頻漏_次數_開獎至${data.cutoff.draw_date}.pdf`;
       }

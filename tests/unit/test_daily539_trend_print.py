@@ -12,7 +12,7 @@ from scripts.report_trends import DAILY539, LOTTO649, write_in_dates
 TRENDS = Path(__file__).resolve().parents[2] / "docs/reports/daily539/trends"
 
 
-def check_table(page, rows, balls=39, picks=5):
+def check_table(page, rows, balls, picks, name):
     height = float(page.mediabox.height)
     width = (float(page.mediabox.width) - 108) / balls
     gray = 0
@@ -44,14 +44,14 @@ def check_table(page, rows, balls=39, picks=5):
         elif op == b"Tm":
             x, y = float(args[4]), height - float(args[5])
         elif op == b"Tj":
-            if last_draw_bottom < y < grid_bottom:
-                assert 18 < x < 90 and not guide  # Only the date column is printed.
+            if last_draw_bottom < y < grid_bottom and not guide:
+                assert 18 < x < 90  # Write-in cells never contain a printed hit.
                 dated_rows.add(round(y - last_draw_bottom, 2))
             if guide:
                 assert .65 <= gray <= .85
             else:
                 assert gray == 0
-            if x <= 90 or not 96.5 < y < 501.5:
+            if x <= 90 or not 96.5 < y < grid_bottom:
                 continue
             key = (int((y - 83) // 13.5), int((x - 90) // width) + 1)
             target = marks if guide else hits
@@ -60,7 +60,8 @@ def check_table(page, rows, balls=39, picks=5):
     assert writing_lines == {last_draw_bottom + i * 13.5 for i in range(4)}
     assert dated_rows == {9 + i * 13.5 for i in range(3)}
     assert len(dividers) == balls + 2  # Date column, ranked columns and outside edges.
-    assert marks == {(r, col): f"{col:02}" for r in (10, 15, 20) for col in range(1, balls+1)}
+    guides = (10, 15, 20, 33) if balls == 39 and name == "counts" else (10, 15, 20)
+    assert marks == {(r, col): f"{col:02}" for r in guides for col in range(1, balls+1)}
     assert len(hits) == picks * 30
     assert hits == {(i, j): str(value) for i, row in enumerate(rows, 1)
                     for j, value in enumerate(row["cells"], 1) if value}
@@ -110,4 +111,4 @@ def check_prints(directory, balls, picks):
             dates = re.findall(r"(?m)^ *(\d{2}/\d{2})\*? *$", text)
             assert dates == [draw["draw_date"][5:].replace("-", "/") for draw in draws]
             assert re.findall(r"\d{2}/\d{2}（週[一二三四五六日]）", text) == labels
-            check_table(page, rows, balls, picks)
+            check_table(page, rows, balls, picks, name)

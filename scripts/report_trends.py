@@ -142,7 +142,7 @@ def validate_history(history, cutoff, required=48):
             raise ValueError(f"Draw sequence gap before {draw['draw_no']}")
 
 
-WATERMARK_ROWS = (10, 15, 20)  # One-based draw rows, excluding the heading.
+WATERMARK_ROWS = (10, 15, 20)  # One-based rows, excluding the heading.
 
 
 def write_in_dates(cutoff, game, target_date=None):
@@ -184,6 +184,9 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days)
     cell_width=(width - left*2 - date_width)/game.balls
     # Leave the real draw rows and their running counts untouched.
     writing_rows = len(writing_days)
+    guide_rows = WATERMARK_ROWS
+    if game == DAILY539 and title == '次數':
+        guide_rows += (33,)  # Third write-in row, outside the 30 scored draws.
     last_draw_bottom = top + (len(rows) + 1) * row_height
     bottom = last_draw_bottom + writing_rows * row_height
     text(left, 28, game.name + ' 趨勢圖｜' + title, 17)
@@ -200,21 +203,24 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days)
     text(left+date_width/2,top+9,'開獎日期',8,center=True)
     for col in range(game.balls):
         text(left+date_width+(col+.5)*cell_width,top+9,f'{col+1:02}',8.5,center=True)
+    def draw_guides(row_top):
+        # Keep decorative column labels separate from scored cells.
+        c.saveState()
+        c.addLiteral('/Artifact BMC')
+        c.setFillGray(.74)
+        c.setFont('Helvetica', 6.5 if game == DAILY539 else 5.5)
+        for col in range(game.balls):
+            x = left + date_width + col * cell_width
+            c.drawString(x + 1, height - row_top - 6, f'{col+1:02}')
+        c.addLiteral('EMC')
+        c.restoreState()
+
     for index,row in enumerate(rows, start=1):
         row_top = top + index * row_height
         y = row_top + 9
-        guide = index in WATERMARK_ROWS
+        guide = index in guide_rows
         if guide:
-            # Decorative column guides are separate from the actual hits.
-            c.saveState()
-            c.addLiteral('/Artifact BMC')
-            c.setFillGray(.74)
-            c.setFont('Helvetica', 6.5 if game == DAILY539 else 5.5)
-            for col in range(game.balls):
-                x = left + date_width + col * cell_width
-                c.drawString(x + 1, height - row_top - 6, f'{col+1:02}')
-            c.addLiteral('EMC')
-            c.restoreState()
+            draw_guides(row_top)
         marker='*' if row['date'] in table['reconstructed_rows'] else ''
         text(left+date_width/2,y,row['date'][5:].replace('-','/')+marker,8,center=True)
         for col,value in enumerate(row['cells']):
@@ -233,7 +239,10 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days)
     for index, value in enumerate(writing_days):
         day = date.fromisoformat(value)
         weekday = '一二三四五六日'[day.weekday()]
-        text(left+date_width/2, last_draw_bottom+index*row_height+9,
+        row_top = last_draw_bottom + index * row_height
+        if len(rows) + index + 1 in guide_rows:
+            draw_guides(row_top)
+        text(left+date_width/2, row_top+9,
              f'{day:%m/%d}（週{weekday}）', 8, center=True)
     # Fit the notes on two lines below the writing space on landscape A4.
     totals_y, summary_y, note_y = 12, 24, 36
@@ -242,7 +251,8 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days)
         text(left+date_width+(col+.5)*cell_width,bottom+totals_y,value,7.5,center=True)
     rebuilt = len(table['reconstructed_rows'])
     text(left,bottom+summary_y,f"共 {len(rows)} 期，每期 {game.picks} 格，合計 {sum(table['totals'])} 格。原表直接讀取 {len(rows)-rebuilt} 期，回推 {rebuilt} 期。",8)
-    text(left+280,bottom+summary_y,f'黑字為近 30 期內該排名位置的累計命中次數。第 10、15、20 列的淺灰色 01～{game.balls} 為排名位置，不計入命中。',7.5)
+    guide_label = '、'.join(map(str, guide_rows))
+    text(left+280,bottom+summary_y,f'黑字為近 30 期內該排名位置的累計命中次數。第 {guide_label} 列的淺灰色 01～{game.balls} 為排名位置，不計入命中。',7.5)
     if title == '頻漏':
         exceptions = [row['date'][5:].replace('-', '/') for row in rows if '先比漏期' in row['note']]
         note = '依前 18 期計算，先比頻率、再比漏期。'

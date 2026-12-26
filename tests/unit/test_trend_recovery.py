@@ -50,6 +50,26 @@ def test_historical_counts_and_printed_positions():
             assert [ranking[pos-1] for pos in row['positions_by_ball']] == row['actual_numbers']
 
 
+def test_december_25_counts_use_the_retained_morning_printout():
+    # A later issue of the same day's report moved the first three winning balls.
+    filename = 'download-originals/今彩539_A4總表_2026-12-25.pdf'
+    printed = original_rankings(REPORT/'archive'/filename)
+    sources = read(REPORT/'trends/rank-snapshots.json')
+    source = sources['2026-12-24']
+    assert printed['cutoff'] == '2026-12-24'
+    assert source['source_pdf'] == filename
+    assert source['counts'] == printed['counts']
+    draws = [r for r in read(ROOT/'reports/539-adjacent-source.json') if r['draw_date'] <= '2026-12-25']
+    table = hit_rows(draws, sources, 'counts')
+    last = table['rows'][-1]
+    assert last['date'] == '2026-12-25'
+    assert last['positions'] == [10, 12, 15, 36, 39]
+    assert dict(zip(last['actual_numbers'], last['positions_by_ball'])) == {
+        4: 10, 6: 12, 19: 15, 34: 39, 36: 36,
+    }
+    assert sum(table['totals']) == 150
+
+
 def test_draw_sequence_and_valid_balls():
     draws = list(reversed(read(ROOT/'docs/data/539-workbench.json')['draws'][:55]))
     validate_history(draws, draws[-1]['draw_date'])
