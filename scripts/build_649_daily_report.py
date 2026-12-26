@@ -17,7 +17,8 @@ from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups
 from scripts.daily539_blank_report import calculate_blank_summaries
-from scripts.daily649_trends import build_trend_reports
+from scripts.daily_report_panels import draw_report_panels
+from scripts.daily649_trends import build_trend_reports, lotto_cooccurrence
 
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
@@ -39,7 +40,9 @@ report_tables=calculate_blank_summaries(ROOT, include_ai=True,game="649")
 blank_summaries=report_tables['blank_summaries']
 ai_brief=report_tables['ai_brief']
 omissions=omission_groups(data['draws'],data['cutoff']['draw_date'],ball_count=49)
-report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,ball_count=49)
+co=lotto_cooccurrence(data['draws'],data['cutoff']['draw_date'])
+report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,
+                                  co_pairs=co['high']+co['low'],ball_count=49)
 provisional=False
 fonts=[os.environ.get('NUMERIS_REPORT_FONT',''),'C:/Windows/Fonts/msjh.ttc','/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc']
 font=next((f for f in fonts if f and Path(f).is_file()),None)
@@ -121,34 +124,13 @@ for col,s in footer:txt(cx(col),cy(31),s,7)
 txt(R-12,cy(30),'m　0　0　3~4',6,align='right')
 if combined:
  assert ranking==[r['number'] for r in data['ranking']]
- panelgap=8; panelw=(R-X-12-panelgap)/2; paneltop=TOP+hh+4; panelh=rh*10-8
- names={'hot':('熱號','頻率最高 6 碼'),'cold':('冷號','頻率最低 6 碼'),'overdue':('遺漏回補','遺漏最大 6 碼'),'hybrid':('混合','熱號 4 碼＋遺漏 2 碼')}
- for k,source in enumerate(['sim','real']):
-  px=X+6+k*(panelw+panelgap); py=paneltop
-  color='#80672c' if source=='sim' else '#1c5845'
-  rect(px,py,panelw,panelh,'#fffefb','#a5b5a6')
-  rect(px,py,panelw,18,'#f4f0e4' if source=='sim' else '#edf4ee','#a5b5a6')
-  txt(px+7,py+9,'隨機模擬資料' if source=='sim' else '官網真實資料',9,color,'left')
-  txt(px+panelw-6,py+9,'四組合併・不重複',6.3,muted,'right')
-  meta='內建模擬 600 期｜種子 20261025｜W＝18 期' if source=='sim' else f"截至 {data['cutoff']['draw_date']}｜{data['cutoff']['draw_no']} 期｜W＝18"
-  txt(px+7,py+25,meta,6.4,muted,'left')
-  for i,group in enumerate(data[source]):
-   yy=py+36+i*11
-   txt(px+7,yy,names[group['strategy']][0],7.5,ink,'left')
-   for j,n in enumerate(group['numbers']):
-    txt(px+75+j*42,yy,f'{n:02}',9,score_style(n)[0])
-   c.setStrokeColor(HexColor('#000000'));c.setLineWidth(.25);c.setDash([2,2])
-   c.line(px,PH-(yy+5.5),px+panelw,PH-(yy+5.5));c.setDash([])
-
-  numbers=sorted({n for g in data[source] for n in g['numbers']})
-  txt(px+7,py+79,f'四組合併去重｜共 {len(numbers)} 碼｜由小到大',7.6,ink,'left')
-  cols=10; cellw=panelw/cols; cellh=14
-  number_top=py+85
-  for q,n in enumerate(numbers):
-   row,col=divmod(q,cols)
-   bx=px+col*cellw; by=number_top+row*cellh
-   rect(bx,by,cellw,cellh,'#ffffff','#000000')
-   txt(bx+cellw/2,by+cellh/2,f'{n:02}',9.5,score_style(n)[0])
+ def panel_dash(x,y,width):
+  c.setStrokeColor(HexColor(ink));c.setLineWidth(.25);c.setDash([2,2])
+  c.line(x,PH-y,x+width,PH-y);c.setDash([])
+ draw_report_panels(data,co,x=X+6,y=TOP+hh+4,width=R-X-12,height=rh*10-8,
+                    txt=txt,rect=rect,line=line,dash=panel_dash,score_style=score_style,
+                    simulation_label=f"內建模擬 {data['simN']} 期｜種子 {data['seed']}｜W＝{data['W']} 期",
+                    window_label='近')
  pairs=star_pairs(data['ranking'])
  sy=TOP+hh+rh*10+5; sx=X+6; sw=R-X-12; sh=rh*4-11
  rect(sx,sy,sw,sh,'#fffefb','#a5b5a6');rect(sx,sy,sw,15,'#edf1eb','#a5b5a6')
@@ -298,6 +280,7 @@ metadata['top_summary_numbers']={source:sorted({n for g in data[source] for n in
 metadata['blank_summaries']=blank_summaries
 metadata['ai_brief_comparison']=ai_brief
 metadata['omission_analysis']={'cutoff_date':data['cutoff']['draw_date'],'reference_url':'https://lotto.arclink.com.tw/LottoYL.do?type=1','definition':'連續未開出期數；當期開出為0期，依總表官方開獎資料計算','groups':omissions}
+metadata['cooccurrence_extremes']=co
 metadata['game_code']='TW_LOTTO649'
 metadata['ball_count']=49
 metadata['main_number_count']=6

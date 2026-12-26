@@ -1,16 +1,43 @@
 """Verify each displayed Lotto rank against its pre-draw history and source."""
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 
 import pytest
 
-from scripts.daily649_trends import archived_sheet, read_json, replay_counts
+from scripts.daily649_trends import archived_sheet, lotto_cooccurrence, read_json, replay_counts
 from scripts.report_trends import LOTTO649, hit_rows, validate_history
 
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT/'docs/reports/lotto649'
 TRENDS = REPORT/'trends'
+
+
+def test_pair_panel_uses_latest_528_official_main_draws_only():
+    history = read_json(ROOT/'docs/data/649-history.json')['draws']
+    for start in (0, 1):
+        rows = history[start:]
+        window = rows[:528]
+        result = lotto_cooccurrence(rows, rows[0]['draw_date'])
+        assert result['draw_count'] == 528
+        assert (result['start_date'], result['end_date']) == (
+            window[-1]['draw_date'], window[0]['draw_date'])
+        assert result['probability'] == pytest.approx(6 * 5 / (49 * 48))
+        counts = Counter(pair for row in window for pair in combinations(sorted(row['numbers']), 2))
+        pairs = sorted(combinations(range(1, 50), 2), key=lambda p: (-counts[p], p))
+        for name, expected in [('high', pairs[:3]), ('low', pairs[:-4:-1])]:
+            assert [(tuple(p['numbers']), p['count']) for p in result[name]] == [
+                (p, counts[p]) for p in expected]
+        assert result['merged_numbers'] == sorted({n for p in pairs[:3] + pairs[-3:] for n in p})
+
+    cutoff = history[0]['draw_date']
+    with pytest.raises(ValueError, match='528 draws'):
+        lotto_cooccurrence(history[:527], cutoff)
+    with pytest.raises(ValueError, match='sequence gap'):
+        lotto_cooccurrence(history[:350] + history[351:], cutoff)
+    with pytest.raises(ValueError, match='Invalid official'):
+        lotto_cooccurrence(history[:527] + [dict(history[527], source_status='unknown')], cutoff)
 
 
 def test_all_displayed_draws_have_six_prior_ranks_and_independent_running_counts():

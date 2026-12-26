@@ -17,6 +17,7 @@ from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission,cooccurrence_extremes
 from scripts.daily539_blank_report import calculate_blank_summaries
+from scripts.daily_report_panels import draw_report_panels
 from scripts.california_daily import refresh as refresh_california
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
@@ -121,57 +122,13 @@ for col,s in footer:txt(cx(col),cy(31),s,7)
 txt(R-12,cy(30),'m　0　0　3~4',6,align='right')
 if combined:
  assert ranking==[r['number'] for r in data['ranking']]
- panelgap=8; panelw=(R-X-12-panelgap)/2; paneltop=TOP+hh+4; panelh=rh*10-8
- names={'hot':('熱號','頻率最高 5 碼'),'cold':('冷號','頻率最低 5 碼'),'overdue':('遺漏回補','遺漏最大 5 碼'),'hybrid':('混合','熱號 3 碼＋遺漏 2 碼')}
- for k,source in enumerate(['sim','real']):
-  px=X+6+k*(panelw+panelgap); py=paneltop
-  color='#80672c' if source=='sim' else '#1c5845'
-  rect(px,py,panelw,panelh,'#fffefb','#a5b5a6')
-  rect(px,py,panelw,18,'#f4f0e4' if source=='sim' else '#edf4ee','#a5b5a6')
-  txt(px+7,py+9,'隨機模擬資料' if source=='sim' else '官網真實資料',9,color,'left')
-  txt(px+panelw-6,py+9,'四組合併・不重複',6.3,muted,'right')
-  meta=f"當日基線｜內建模擬 {data['simN']} 期｜種子 {data['seed']}｜W＝18 期" if source=='sim' else f"截至 {data['cutoff']['draw_date']}｜{data['cutoff']['draw_no']} 期｜W＝18"
-  txt(px+7,py+25,meta,6.4,muted,'left')
-  for i,group in enumerate(data[source]):
-   yy=py+36+i*11
-   txt(px+7,yy,names[group['strategy']][0],7.5,ink,'left')
-   for j,n in enumerate(group['numbers']):
-    txt(px+85+j*40,yy,f'{n:02}',9,score_style(n)[0])
-   c.setStrokeColor(HexColor('#000000'));c.setLineWidth(.25);c.setDash([2,2])
-   divider=px+254 if source=='real' else px+panelw
-   c.line(px,PH-(yy+5.5),divider,PH-(yy+5.5));c.setDash([])
-
-  numbers=sorted({n for g in data[source] for n in g['numbers']})
-  txt(px+7,py+79,f'四組合併去重｜共 {len(numbers)} 碼｜由小到大',7.6,ink,'left')
-  cols=10; gw=247 if source=='real' else panelw; cellw=gw/cols; cellh=14
-  number_top=py+85
-  for q,n in enumerate(numbers):
-   row,col=divmod(q,cols)
-   bx=px+col*cellw; by=number_top+row*cellh
-   rect(bx,by,cellw,cellh,'#ffffff','#000000')
-   txt(bx+cellw/2,by+cellh/2,f'{n:02}',9.5,score_style(n)[0])
- if source=='real':
-  # Co-occurrence extremes fill the empty right band of the real-data panel.
-  rx=px+258; rw=panelw-264
-  txt(rx,py+29,'共現極值｜全 '+str(co['draw_count'])+' 期',5.6,ink,'left')
-  line(rx,py+35,px+panelw-6,py+35)
-  for i,(tag,pair) in enumerate([('偏高',p) for p in co['high']]+[('偏低',p) for p in co['low']]):
-   yy=py+39+i*7.4
-   txt(rx,yy,tag,5.4,'#c42938' if tag=='偏高' else '#145ab4','left')
-   a,b=pair['numbers']
-   txt(rx+17,yy,f'{a:02d}＋{b:02d}',6.4,ink,'left')
-   txt(px+panelw-6,yy,f"{pair['count']}次 z{pair['z']:+.2f}",5.4,ink,'right')
-  c.setStrokeColor(HexColor('#000000'));c.setLineWidth(.25);c.setDash([2,2])
-  c.line(rx,PH-(py+57.5),px+panelw-6,PH-(py+57.5));c.setDash([])
-  merged=sorted({n for pair in co['high']+co['low'] for n in pair['numbers']})
-  line(rx,py+81,px+panelw-6,py+81)
-  txt(rx,py+88,f"六組合併・不重複｜共 {len(merged)} 碼",5.6,ink,'left')
-  mc=4; mw=(px+panelw-6-rx)/mc; mh=10.5; mt=py+94
-  for q,n in enumerate(merged):
-   mrow,mcol=divmod(q,mc)
-   bx2=rx+mcol*mw; by2=mt+mrow*mh
-   rect(bx2,by2,mw,mh-1,'#ffffff','#000000')
-   txt(bx2+mw/2,by2+(mh-1)/2,f'{n:02d}',8,ink)
+ def panel_dash(x,y,width):
+  c.setStrokeColor(HexColor(ink));c.setLineWidth(.25);c.setDash([2,2])
+  c.line(x,PH-y,x+width,PH-y);c.setDash([])
+ draw_report_panels(data,co,x=X+6,y=TOP+hh+4,width=R-X-12,height=rh*10-8,
+                    txt=txt,rect=rect,line=line,dash=panel_dash,score_style=score_style,
+                    simulation_label=f"當日基線｜內建模擬 {data['simN']} 期｜種子 {data['seed']}｜W＝{data['W']} 期",
+                    window_label='全')
  pairs=star_pairs(data['ranking'])
  sy=TOP+hh+rh*10+5; sx=X+6; sw=R-X-12; sh=rh*4-11
  rect(sx,sy,sw,sh,'#fffefb','#a5b5a6');rect(sx,sy,sw,15,'#edf1eb','#a5b5a6')

@@ -6,14 +6,45 @@ import shutil
 import subprocess
 import tempfile
 
-from scripts.daily539_report_data import figure_nine, omission_groups, whole_report_counts
+from scripts.daily539_report_data import (
+    cooccurrence_extremes, figure_nine, omission_groups, whole_report_counts,
+)
 from scripts.report_trends import (
     LOTTO649, export_trends, frequency_ranking, original_rankings, put_counts, validate_history,
 )
 
 
+PAIR_WINDOW = 528
+# Only sheets from this cutoff onward include the pair panel in the count strip.
+FIRST_PAIR_CUTOFF = '2026-12-25'
+
+
+def validate_official_draws(rows):
+    for row in rows:
+        numbers = row['numbers'] + row['special_numbers']
+        if (row.get('source_status') != 'official' or len(row['numbers']) != 6 or
+                len(numbers) != 7 or len(set(numbers)) != 7 or
+                any(type(n) is not int or not 1 <= n <= 49 for n in numbers)):
+            raise ValueError(f"Invalid official Lotto draw {row['draw_no']}")
+
+
+def lotto_cooccurrence(draws, cutoff):
+    """Use the latest 528 official draws, newest first, excluding all special balls."""
+    window = draws[:PAIR_WINDOW]
+    validate_history(window[::-1], cutoff, required=PAIR_WINDOW)
+    validate_official_draws(window)
+    result = cooccurrence_extremes(window, ball_count=49)
+    result.update(
+        scope=f'最近 {PAIR_WINDOW} 期官方主號，不含特別號',
+        start_date=window[-1]['draw_date'], end_date=cutoff,
+        merged_numbers=sorted({n for pair in result['high'] + result['low'] for n in pair['numbers']}),
+        definition='按兩個主號同期開出的次數計算 z 值，分別列出偏高及偏低各三組。',
+    )
+    return result
+
+
 def replay_counts(root, prior, target, brief):
-    """Reproduce the original calculator and browser grids with a sealed 200-draw input."""
+    """Replay the 200-draw grids and, for newer sheets, the separate pair window."""
     from scripts.daily539_blank_report import calculate_blank_summaries
 
     draws = list(reversed(prior[-200:]))
@@ -22,6 +53,10 @@ def replay_counts(root, prior, target, brief):
     cutoff = draws[0]['draw_date']
     if brief and (brief['source_draw_date'] != cutoff or brief['checked_at'][:10] >= target):
         raise ValueError(f'Brief does not belong to the pre-draw sheet for {target}')
+    pairs = []
+    if cutoff >= FIRST_PAIR_CUTOFF:
+        co = lotto_cooccurrence(prior[-PAIR_WINDOW:][::-1], cutoff)
+        pairs = co['high'] + co['low']
     payload = dict(draws=draws, latest_draw_date=cutoff, latest_draw_no=draws[0]['draw_no'],
                    draw_count=len(draws))
     with tempfile.TemporaryDirectory(dir=root/'outputs') as tmp:
@@ -48,7 +83,7 @@ def replay_counts(root, prior, target, brief):
         tables = calculate_blank_summaries(sandbox, include_ai=True, game='649')
     counts = whole_report_counts(data, [], figure_nine(data['ranking']), tables['blank_summaries'],
                                  tables['ai_brief'], {'draw': None}, omission_groups(draws, cutoff, 49),
-                                 ball_count=49)
+                                 co_pairs=pairs, ball_count=49)
     return {item['number']: item['count'] for item in counts}
 
 
@@ -75,12 +110,7 @@ def archived_sheet(archive, cutoff, target):
 def collect_sources(root, history, metadata, directory):
     current = metadata['cutoff']['draw_date']
     validate_history(history, current, required=230)
-    for row in history[-230:]:
-        numbers = row['numbers'] + row['special_numbers']
-        if (row.get('source_status') != 'official' or len(row['numbers']) != 6 or
-                len(numbers) != 7 or len(set(numbers)) != 7 or
-                any(type(n) is not int or not 1 <= n <= 49 for n in numbers)):
-            raise ValueError(f"Invalid official Lotto draw {row['draw_no']}")
+    validate_official_draws(history[-230:])
     if metadata['cutoff'] != history[-1] or metadata['special_number_included_in_statistics']:
         raise ValueError('Lotto report disagrees with official main-number data')
     cache = directory/'rank-snapshots.json'
@@ -99,7 +129,8 @@ def collect_sources(root, history, metadata, directory):
         else:
             brief = briefs.get(cutoff)
             commit = brief['commit'] if brief else None
-            inputs = json.dumps([history[i-200:i], brief], sort_keys=True).encode('utf-8')
+            size = PAIR_WINDOW if cutoff >= FIRST_PAIR_CUTOFF else 200
+            inputs = json.dumps([history[i-size:i], brief], sort_keys=True).encode('utf-8')
             fingerprint = hashlib.sha256(inputs).hexdigest()
             prior = saved.get(cutoff, {})
             if prior.get('source_pdf'):

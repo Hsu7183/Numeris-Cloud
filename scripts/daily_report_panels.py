@@ -1,0 +1,62 @@
+"""Shared third row of the landscape Daily 539 and Lotto 6/49 sheets."""
+
+
+def draw_report_panels(data, co, *, x, y, width, height, txt, rect, line, dash,
+                       score_style, simulation_label, window_label):
+    """Use one frame and aligned headings for the two strategies and pair statistics."""
+    third = width / 3
+    header, detail, grid = 18, 93, 109
+    ink = '#000000'
+    rect(x, y, width, height, '#ffffff', ink)
+    for k in (1, 2):
+        divider = x + third * k
+        line(divider, y, divider, y + height)
+    for offset in (header, detail, grid):
+        line(x, y + offset, x + width, y + offset)
+
+    def draw_merged(left, numbers, cols, rows, scored):
+        cellw = third / cols
+        cellh = (height - grid) / rows
+        for q, n in enumerate(numbers):
+            row, col = divmod(q, cols)
+            bx, by = left + col * cellw, y + grid + row * cellh
+            rect(bx, by, cellw, cellh, '#ffffff', ink)
+            txt(bx + cellw / 2, by + cellh / 2, f'{n:02}', 9.5, score_style(n)[0] if scored else ink)
+
+    names = {'hot': '熱號', 'cold': '冷號', 'overdue': '遺漏回補', 'hybrid': '混合'}
+    cutoff = data['cutoff']
+    official_label = f"截至 {cutoff['draw_date']}｜{cutoff['draw_no']} 期｜W＝{data['W']}"
+    for k, (source, title, color, meta) in enumerate((
+        ('sim', '隨機模擬資料', '#80672c', simulation_label),
+        ('real', '官網真實資料', '#1c5845', official_label),
+    )):
+        left = x + k * third
+        txt(left + 7, y + 9, title, 10, color, 'left')
+        txt(left + third - 7, y + 9, '四組合併・不重複', 7, ink, 'right')
+        txt(left + 7, y + 25.5, meta, 7, ink, 'left')
+        for i, group in enumerate(data[source]):
+            center = y + 40.5 + i * 15
+            txt(left + 7, center, names[group['strategy']], 8, ink, 'left')
+            step = (third - 48) / len(group['numbers'])
+            for j, n in enumerate(group['numbers']):
+                txt(left + 48 + (j + .5) * step, center, f'{n:02}', 10, score_style(n)[0])
+            if i < 3:
+                dash(left, center + 7.5, third)
+        numbers = sorted({n for group in data[source] for n in group['numbers']})
+        txt(left + 7, y + 101, f'四組合併去重｜共 {len(numbers)} 碼｜由小到大', 8, ink, 'left')
+        draw_merged(left, numbers, 10, 2, scored=True)
+
+    left = x + 2 * third
+    txt(left + 7, y + 9, f"共現極值｜{window_label} {co['draw_count']} 期", 8.5, ink, 'left')
+    pairh = (detail - header) / 6
+    for offset, key, tag, color in ((0, 'high', '偏高', '#c42938'), (3, 'low', '偏低', '#145ab4')):
+        for i, pair in enumerate(co[key], offset):
+            center = y + header + (i + .5) * pairh
+            a, b = pair['numbers']
+            txt(left + 7, center, tag, 8.5, color, 'left')
+            txt(left + third * .41, center, f'{a:02d}＋{b:02d}', 9, ink)
+            txt(left + third - 7, center, f"{pair['count']}次 z{pair['z']:+.2f}", 8, ink, 'right')
+    dash(left, y + header + 3 * pairh, third)
+    merged = sorted({n for pair in co['high'] + co['low'] for n in pair['numbers']})
+    txt(left + 7, y + 101, f"六組合併・不重複｜共 {len(merged)} 碼", 8, ink, 'left')
+    draw_merged(left, merged, 4, 3, scored=False)
