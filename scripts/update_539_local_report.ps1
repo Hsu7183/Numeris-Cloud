@@ -10,6 +10,11 @@ if ($nodeCandidates.Count -gt 0) {
 } elseif ($null -eq (Get-Command node.exe -ErrorAction SilentlyContinue)) {
     throw 'Node.js executable not found.'
 }
+# The scheduled task does not inherit the Codex terminal's Git path.
+if ($null -eq (Get-Command git.exe -ErrorAction SilentlyContinue)) {
+    $bundledGit = Get-ChildItem -Path 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime*/dependencies/native/git/cmd/git.exe' -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+    if ($bundledGit) { $env:PATH = $bundledGit.DirectoryName + ';' + $env:PATH }
+}
 $python = Join-Path $projectRoot '.venv/Scripts/python.exe'
 $logDirectory = Join-Path $projectRoot 'logs'
 New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
@@ -25,7 +30,7 @@ try {
     Add-Content -LiteralPath $logPath -Encoding UTF8 -Value "$(Get-Date -Format s) Starting local report refresh"
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    & $python -u -m scripts.update_539_local_report 2>&1 | Out-File -LiteralPath $logPath -Encoding utf8 -Append
+    & $python -u -m scripts.update_539_local_report --deliver-649 2>&1 | Out-File -LiteralPath $logPath -Encoding utf8 -Append
     $result = $LASTEXITCODE
     $ErrorActionPreference = $previousPreference
     if ($result -ne 0) { throw "Local report refresh failed (exit $result). See $logPath" }

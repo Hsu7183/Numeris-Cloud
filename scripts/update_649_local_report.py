@@ -5,7 +5,6 @@ from pathlib import Path
 import subprocess
 import sys
 import truststore
-import httpx
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -38,29 +37,24 @@ def validated_cached_payload(path, today=None):
 
 def main():
     truststore.inject_into_ssl()
-    from scripts.export_lotto649_static import export_payload, write_history
-    try:
-        payload = export_payload()
-    except httpx.HTTPError:
-        payload = validated_cached_payload(ROOT / 'docs/data/lotto649.json',
-                                           datetime.now(ZoneInfo('Asia/Taipei')).date())
-        logging.warning('Official Lotto API unavailable; retained validated official data through %s',
-                        payload['latest_draw_date'])
-    history_path = ROOT / 'docs/data/649-history.json'
-    history = json.loads(history_path.read_text(encoding='utf-8'))['draws']
-    merged = {row['draw_no']: row for row in history}
-    merged.update({row['draw_no']: row for row in payload['draws']})
-    write_history(history_path, sorted(merged.values(), key=lambda r: (r['draw_date'], r['draw_no']), reverse=True))
-    target = ROOT / 'docs/data/lotto649.json'
-    pending = target.with_suffix('.tmp')
-    pending.write_text(json.dumps(payload, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    pending.replace(target)
+    from scripts.lotto649_sync import refresh
+    refresh(ROOT)
+    delivery_error = None
+    if '--deliver-649' in sys.argv:
+        from scripts.publish_lotto649_source import publish
+        try:
+            publish(validated_cached_payload(ROOT / 'docs/data/lotto649.json')['draws'])
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            logging.error('Official Lotto delivery failed, continuing local report: %s', exc)
+            delivery_error = exc
     brief = subprocess.run([sys.executable, '-m', 'scripts.update_lotto649_aibrief'], cwd=ROOT)
     if brief.returncode:
         logging.warning('Lotto AI brief unavailable; retained the last valid dated source')
     subprocess.run([sys.executable, '-m', 'scripts.build_lotto649_pages'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'scripts.build_649_daily_report'], cwd=ROOT, check=True)
     print('Local Lotto 6/49 daily A4 report refreshed successfully')
+    if delivery_error:
+        raise delivery_error
 
 
 if __name__ == '__main__':

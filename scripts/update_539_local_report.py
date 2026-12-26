@@ -97,8 +97,13 @@ def main():
         logging.warning('Six-month sheet unavailable; keeping the last valid sheet')
     else:
         logging.info('Six-month draw sheet refreshed')
-    subprocess.run([sys.executable, '-m', 'scripts.update_649_local_report'], cwd=ROOT, check=True)
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    finally:
+        # A 539 download or PDF failure must never skip the Lotto draw.
+        options = ['--deliver-649'] if '--deliver-649' in sys.argv else []
+        subprocess.run([sys.executable, '-m', 'scripts.update_649_local_report', *options],
+                       cwd=ROOT, check=True)

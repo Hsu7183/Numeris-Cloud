@@ -6,8 +6,10 @@ on:
     # 每晚台灣時間 22:15 更新，涵蓋春節加開。
     - cron: "15 14 * * *"
   push:
+    branches: [main]
     paths:
       - "scripts/export_lotto649_static.py"
+      - "scripts/lotto649_sync.py"
       - ".github/workflows/update-lotto649-pages.yml"
 
 permissions:
@@ -24,12 +26,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install .
       - name: 取得官方大樂透主號與特別號
-        run: python -m scripts.export_lotto649_static
+        run: python -m scripts.export_lotto649_static --require-current
       - name: 更新大樂透AI快報
         continue-on-error: true
         run: python -m scripts.update_lotto649_aibrief
