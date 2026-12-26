@@ -298,13 +298,16 @@ for i,ball in enumerate(data['lastWindowSnapshot']):
  xx=sx+i*cellw
  if i:line(xx,sy+16,xx,sy+55)
  txt(xx+cellw/2,sy+24,f"{ball['number']:02}",8.5,score_style(ball['number'])[0])
- frequency_size=6*1.15 if ball['frequency']>=3 else 6
- frequency_label=str(ball['frequency'])
- frequency_width=pdfmetrics.stringWidth('頻','CJK',frequency_size)
- frequency_left=xx+(cellw-frequency_width-pdfmetrics.stringWidth(frequency_label,'CJK',6))/2
- txt(frequency_left,sy+36,'頻',frequency_size,ink,'left')
- txt(frequency_left+frequency_width,sy+36,frequency_label,6,ink,'left')
- txt(xx+cellw/2,sy+47,f"漏{ball['gap']}",6)
+ if i == 0:
+  frequency_size=6*1.15 if ball['frequency']>=3 else 6
+  frequency_label=str(ball['frequency'])
+  frequency_width=pdfmetrics.stringWidth('頻','CJK',frequency_size)
+  frequency_left=xx+(cellw-frequency_width-pdfmetrics.stringWidth(frequency_label,'CJK',6))/2
+  txt(frequency_left,sy+36,'頻',frequency_size,ink,'left')
+  txt(frequency_left+frequency_width,sy+36,frequency_label,6,ink,'left')
+ else:
+  txt(xx+cellw/2,sy+36,ball['frequency'],6)
+ txt(xx+cellw/2,sy+47,('漏' if i == 0 else '') + str(ball['gap']),6)
 ry=77; ranking_height=36
 rect(sx,ry,sw,ranking_height,'#ffffff','#000000')
 txt(sx+5,ry+7,'全表球號出現次數｜由多至少・同次數按球號升序',7.5,ink,'left')
