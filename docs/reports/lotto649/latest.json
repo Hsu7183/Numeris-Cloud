@@ -615,7 +615,7 @@
       "star": 7
     }
   ],
-  "generated_at": "2026-12-26T15:27:02.715812+08:00",
+  "generated_at": "2026-12-26T15:47:52.259421+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -683,11 +683,15 @@
       "count": 14
     },
     {
+      "number": 5,
+      "count": 13
+    },
+    {
       "number": 44,
       "count": 13
     },
     {
-      "number": 5,
+      "number": 36,
       "count": 12
     },
     {
@@ -695,12 +699,8 @@
       "count": 12
     },
     {
-      "number": 36,
-      "count": 11
-    },
-    {
       "number": 19,
-      "count": 10
+      "count": 11
     },
     {
       "number": 28,
@@ -709,6 +709,10 @@
     {
       "number": 39,
       "count": 10
+    },
+    {
+      "number": 1,
+      "count": 9
     },
     {
       "number": 4,
@@ -723,15 +727,15 @@
       "count": 9
     },
     {
-      "number": 1,
-      "count": 8
+      "number": 14,
+      "count": 9
+    },
+    {
+      "number": 29,
+      "count": 9
     },
     {
       "number": 12,
-      "count": 8
-    },
-    {
-      "number": 14,
       "count": 8
     },
     {
@@ -739,12 +743,20 @@
       "count": 8
     },
     {
-      "number": 29,
+      "number": 22,
       "count": 8
     },
     {
       "number": 37,
       "count": 8
+    },
+    {
+      "number": 46,
+      "count": 8
+    },
+    {
+      "number": 2,
+      "count": 7
     },
     {
       "number": 6,
@@ -755,11 +767,11 @@
       "count": 7
     },
     {
-      "number": 17,
+      "number": 16,
       "count": 7
     },
     {
-      "number": 22,
+      "number": 17,
       "count": 7
     },
     {
@@ -767,12 +779,8 @@
       "count": 7
     },
     {
-      "number": 46,
+      "number": 38,
       "count": 7
-    },
-    {
-      "number": 2,
-      "count": 6
     },
     {
       "number": 3,
@@ -787,7 +795,7 @@
       "count": 6
     },
     {
-      "number": 16,
+      "number": 15,
       "count": 6
     },
     {
@@ -815,7 +823,11 @@
       "count": 6
     },
     {
-      "number": 38,
+      "number": 34,
+      "count": 6
+    },
+    {
+      "number": 41,
       "count": 6
     },
     {
@@ -823,23 +835,11 @@
       "count": 6
     },
     {
-      "number": 15,
-      "count": 5
-    },
-    {
       "number": 25,
       "count": 5
     },
     {
       "number": 27,
-      "count": 5
-    },
-    {
-      "number": 34,
-      "count": 5
-    },
-    {
-      "number": 41,
       "count": 5
     },
     {
@@ -1138,6 +1138,68 @@
           23,
           24
         ]
+      }
+    ]
+  },
+  "longest_omission": {
+    "cutoff_date": "2026-12-25",
+    "definition": "只計主號，依連續未開出期數由多到少取前14名，同漏期依球號升序。",
+    "items": [
+      {
+        "number": 36,
+        "gap": 21
+      },
+      {
+        "number": 19,
+        "gap": 19
+      },
+      {
+        "number": 22,
+        "gap": 16
+      },
+      {
+        "number": 34,
+        "gap": 16
+      },
+      {
+        "number": 29,
+        "gap": 15
+      },
+      {
+        "number": 5,
+        "gap": 14
+      },
+      {
+        "number": 41,
+        "gap": 13
+      },
+      {
+        "number": 46,
+        "gap": 12
+      },
+      {
+        "number": 14,
+        "gap": 11
+      },
+      {
+        "number": 15,
+        "gap": 11
+      },
+      {
+        "number": 1,
+        "gap": 10
+      },
+      {
+        "number": 2,
+        "gap": 10
+      },
+      {
+        "number": 16,
+        "gap": 10
+      },
+      {
+        "number": 38,
+        "gap": 10
       }
     ]
   },
