@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-from scripts.report_trends import DAILY539, LOTTO649, trend_date_labels, write_in_dates
+from scripts.report_trends import DAILY539, LOTTO649, original_rankings, trend_date_labels, write_in_dates
 
 
 TRENDS = Path(__file__).resolve().parents[2] / "docs/reports/daily539/trends"
@@ -87,6 +87,21 @@ def test_printed_dates_show_first_visible_draw_of_month_and_single_weekday():
     assert trend_date_labels(
         ['2026-12-25'], write_in_dates('2026-12-25', LOTTO649, '2026-12-27')
     ) == ['12/25', '27（日）', '29（二）', '01/01（五）']
+
+
+def test_539_count_strip_prints_unit_only_in_leftmost_cell():
+    report = TRENDS.parent
+    data = json.loads((report / "latest.json").read_bytes())
+    counts = data["whole_report_number_counts"]
+    assert len(counts) == 39
+    labels = []
+    for i, ball in enumerate(counts):
+        labels.extend([f"{ball['number']:02}", str(ball["count"]) + ("次" if i == 0 else "")])
+    for path in [report / "latest.pdf", TRENDS / "latest-with-trends.pdf"]:
+        text = PdfReader(path).pages[0].extract_text()
+        printed = text.split("全表球號出現次數")[-1].splitlines()[2:]
+        assert [value.strip() for value in printed] == labels
+        assert original_rankings(path)["counts"] == [ball["number"] for ball in counts]
 
 
 def test_black_hits_and_watermarks_in_individual_and_combined_pdfs():

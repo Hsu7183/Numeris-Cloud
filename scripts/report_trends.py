@@ -60,9 +60,13 @@ def original_rankings(path, game=DAILY539):
         from scripts.daily539_trend_replay import legacy_counts
         put_counts(result, legacy_counts(text), 'recounted_pdf')
     elif result['counts']:
-        printed = re.findall(r'(?m)^ *(\d{2})\s*\n *(\d+)次 *$', text.split('全表球號出現次數')[-1])
-        values = {int(n): int(value) for n, value in printed}
-        if len(printed) != game.balls or sorted(values, key=lambda n: (-values[n], n)) != result['counts']:
+        printed = re.findall(r'(?m)^ *(\d{2})\s*\n *(\d+)(次?) *$', text.split('全表球號出現次數')[-1])
+        values = {int(n): int(value) for n, value, _ in printed}
+        # Older 539 sheets and Lotto print the unit in every cell.
+        units = [i for i, (_, _, unit) in enumerate(printed) if unit]
+        valid_units = units == list(range(game.balls)) or (game == DAILY539 and units == [0])
+        if (len(printed) != game.balls or not valid_units or
+                sorted(values, key=lambda n: (-values[n], n)) != result['counts']):
             raise ValueError(f'Inconsistent printed count ranking in {path}')
         if game == LOTTO649:
             put_counts(result, values, 'original_pdf', game)
