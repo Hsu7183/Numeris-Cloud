@@ -60,7 +60,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/reports/lotto649 docs/data/lotto649.json docs/data/649-history.json docs/data/649-aibrief.json docs/data/649-aibrief-status.json
+          # 同一次更新也會重建統計頁、合併資料與相鄰統計歷史檔。
+          git add -- docs/reports/lotto649 docs/lotto649 reports/649-adjacent-source.json
+          git add -- docs/data/lotto649.json docs/data/649-history.json docs/data/649-combined.json
+          git add -- docs/data/649-aibrief.json docs/data/649-aibrief-status.json
+          git diff --name-only --exit-code
           if ! git diff --cached --quiet; then
             git commit -m "chore(report): refresh daily Lotto 649 A4 report"
             git pull --rebase origin main
