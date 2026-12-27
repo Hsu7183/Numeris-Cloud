@@ -5,7 +5,6 @@ from collections import Counter
 from datetime import date
 from itertools import accumulate
 import json
-import os
 from pathlib import Path
 import re
 
@@ -13,9 +12,9 @@ from pypdf import PdfReader
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
+from scripts.report_font import register_report_font
 from scripts.daily539_report_data import longest_omission
 from scripts.daily649_trends import replay_five_groups, simulate_by_cutoff
 from scripts.report_trends import (
@@ -58,15 +57,14 @@ def draw_panel_rates(pdf, centers, baseline, periods, widths, hit_counts, light_
     for x, hits, n, rate in zip(centers, hit_counts, listed, rates, strict=True):
         pdf.setFillGray(0)
         if rate is None:
-            pdf.setFont('Helvetica', 10.5)
+            pdf.setFont(light_font, 10.5)
             pdf.drawCentredString(x, baseline, '—')
             continue
         value = f'{rate:.1%}'
-        font = light_font if rate == best else 'Helvetica-Bold'
-        pdf.setFont(font, 10.5)
+        pdf.setFont(light_font, 10.5)
         if rate == best:
             # Fit the oval to the percentage alone. Leave the fraction outside.
-            width = pdfmetrics.stringWidth(value, font, 10.5)
+            width = pdfmetrics.stringWidth(value, light_font, 10.5)
             pdf.setFillColor(RATE_RED)
             pdf.setStrokeColor(RATE_RED)
             pdf.setLineWidth(.55)
@@ -74,7 +72,7 @@ def draw_panel_rates(pdf, centers, baseline, periods, widths, hit_counts, light_
                         x + 1.5, baseline + 11.3, stroke=1, fill=0)
         pdf.drawRightString(x - 3, baseline, value)
         pdf.setFillGray(.22)
-        pdf.setFont('Helvetica', 8.5)
+        pdf.setFont(light_font, 8.5)
         pdf.drawString(x + 3, baseline + .3, f'({hits}/{n})')
     pdf.restoreState()
 
@@ -293,32 +291,13 @@ def load_periods(root, trend=None, draws=None, snapshots=None, *, game=DAILY539)
     return periods, writing
 
 
-def register_fonts():
-    candidates = (os.environ.get('NUMERIS_REPORT_FONT'), 'C:/Windows/Fonts/msjh.ttc',
-                  '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc')
-    regular = next((p for p in candidates if p and Path(p).is_file()), None)
-    if not regular:
-        raise RuntimeError('Set NUMERIS_REPORT_FONT to a Traditional Chinese TrueType font')
-    bold = Path(regular).with_name('msjhbd.ttc')
-    pdfmetrics.registerFont(TTFont('Sheet', regular, subfontIndex=0))
-    pdfmetrics.registerFont(TTFont('SheetBold', str(bold) if bold.exists() else regular,
-                                   subfontIndex=0))
-    for light in ('C:/Windows/Fonts/segoeuil.ttf', 'C:/Windows/Fonts/msjhl.ttc',
-                  '/usr/share/fonts/truetype/lato/Lato-Light.ttf',
-                  '/usr/share/fonts/truetype/dejavu/DejaVuSans-ExtraLight.ttf'):
-        if Path(light).is_file():
-            pdfmetrics.registerFont(TTFont('BallLight', light, subfontIndex=0))
-            return 'BallLight'
-    return 'Helvetica'
-
-
 def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
     palette = score_palette(bands)
     widths = stats['columns']
     hits = stats['column_hits']
     names = panel_titles(widths[3])
     lottery = '大樂透' if game == LOTTO649 else '今彩539'
-    light_font = register_fonts()
+    light_font = register_report_font()
     width, height = landscape(A4)
     days = [p['day'] for p in periods] + writing
     left, right = 18, width - 18
@@ -335,12 +314,12 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
     c.setAuthor('Numeris')
 
     # Coordinates are measured from the upper left in PDF points.
-    def label(x, y, value, size, font='Helvetica', gray=0, align='center', *, color=None):
+    def label(x, y, value, size, gray=0, align='center', *, color=None):
         if color is None:
             c.setFillGray(gray)
         else:
             c.setFillColor(color)
-        c.setFont(font, size)
+        c.setFont(light_font, size)
         method = {'left': c.drawString, 'center': c.drawCentredString, 'right': c.drawRightString}
         method[align](x, height - y, str(value))
 
@@ -354,24 +333,24 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
         c.setStrokeGray(0)
         c.circle(x, height - y, radius, fill=0, stroke=1)
 
-    label(left, 28, lottery, 17, 'SheetBold', align='left')
+    label(left, 28, lottery, 17, align='left')
     rule(left + 78, 14, left + 78, 30, 1, .35)
-    label(left + 90, 28, title, 16, 'SheetBold', align='left')
+    label(left + 90, 28, title, 16, align='left')
     span = f"{days[0]}   –   {periods[-1]['day']}".replace('-', '/')
-    label(right - 154, 27, span, 10.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY, 'right')
+    label(right - 154, 27, span, 10.5, DATE_AND_COUNT_GRAY, 'right')
     rule(right - 141, 17, right - 141, 28, .7, .4)
-    label(right, 27, '近 18 期開獎紀錄  ＋  3 期手寫', 10, 'SheetBold', align='right')
+    label(right, 27, '近 18 期開獎紀錄  ＋  3 期手寫', 10, align='right')
 
     ring(left + 4.5, 41.5, 4.1)
     key = '當期主號，特別號不計' if game == LOTTO649 else '當期獎號'
     key += '　｜　每 5 列的淺灰數字為欄號'
-    label(left + 14, 44.5, key, 8.5, 'Sheet', align='left')
-    label(right - 212, 44.5, '命中球號開獎後分色', 8.5, 'SheetBold', align='right')
+    label(left + 14, 44.5, key, 8.5, align='left')
+    label(right - 212, 44.5, '命中球號開獎後分色', 8.5, align='right')
     for idx, (_, name, color) in enumerate(palette):
-        label(right - 184 + idx * 43, 44.5, name, 8.5, 'SheetBold', color=color)
-    label((left + x0) / 2, top + 16, '開獎日', 11, 'SheetBold', DATE_AND_COUNT_GRAY)
-    label((left + weekday) / 2, header + 10.5, '日期', 8, 'SheetBold', DATE_AND_COUNT_GRAY)
-    label((weekday + x0) / 2, header + 10.5, '星期', 8, 'SheetBold', DATE_AND_COUNT_GRAY)
+        label(right - 184 + idx * 43, 44.5, name, 8.5, color=color)
+    label((left + x0) / 2, top + 16, '開獎日', 11, DATE_AND_COUNT_GRAY)
+    label((left + weekday) / 2, header + 10.5, '日期', 8, DATE_AND_COUNT_GRAY)
+    label((weekday + x0) / 2, header + 10.5, '星期', 8, DATE_AND_COUNT_GRAY)
     rule(weekday, header, weekday, totals_top, .45, .38)
     sim_note = '逐期重算 18 期' if game == LOTTO649 else ''
     order_note = '由小到大' if game == LOTTO649 else '依球號由小到大'
@@ -382,22 +361,22 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
         if subtitles[j]:
             # Keep the instructions on the same line as their panel title.
             sub = subtitles[j]
-            a = pdfmetrics.stringWidth(name, 'SheetBold', 10.5)
-            b = pdfmetrics.stringWidth(sub, 'Sheet', 8)
+            a = pdfmetrics.stringWidth(name, light_font, 10.5)
+            b = pdfmetrics.stringWidth(sub, light_font, 8)
             # Leave space for the divider and both outside borders on narrow panels.
             scale = min(1, (step * n - 16) / (a + b))
             a, b = a * scale, b * scale
             mid = center + (a - b) / 2
-            label(mid - 5, top + 15.8, name, 10.5 * scale, 'SheetBold', align='right')
+            label(mid - 5, top + 15.8, name, 10.5 * scale, align='right')
             rule(mid, top + 7, mid, top + 17, .6, .35)
-            label(mid + 5, top + 15, sub, 8 * scale, 'Sheet', align='left')
+            label(mid + 5, top + 15, sub, 8 * scale, align='left')
         else:
-            label(center, top + 16, name, 11, 'SheetBold')
+            label(center, top + 16, name, 11)
         for k in range(n):
             if k:
                 x = start + step * k
                 rule(x, header, x, group_top)
-            label(start + (k + .5) * step, header + 10.7, f'{k+1:02}', 8, 'Helvetica-Bold')
+            label(start + (k + .5) * step, header + 10.7, f'{k+1:02}', 8)
     for i in range(1, len(days)):
         y = body + i * row_h
         if i == WINDOW:
@@ -419,9 +398,9 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
         guide = (i + 1) % 5 == 0
         month = not i or days[i-1][:7] != day[:7]
         label((left + weekday) / 2, y + row_h / 2 + 3.4, d.strftime('%m/%d' if month else '%d'),
-              10, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)
+              10, DATE_AND_COUNT_GRAY)
         label((weekday + x0) / 2, y + row_h / 2 + 3.5, '一二三四五六日'[d.weekday()],
-              9.5, 'SheetBold', DATE_AND_COUNT_GRAY)
+              9.5, DATE_AND_COUNT_GRAY)
         p = periods[i] if i < WINDOW else None
         for j, n in enumerate(widths):
             start = edges[j]
@@ -429,12 +408,12 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
             for k in range(n):
                 x = start + k * step
                 if guide:
-                    label(x + 1, y + 4.6, f'{k+1:02}', 5, 'Helvetica-Bold', .735, 'left')
+                    label(x + 1, y + 4.6, f'{k+1:02}', 5, .735, 'left')
                 if k >= len(values):
                     continue
                 number = values[k]
                 if j == 3:
-                    label(x + step - 1, y + row_h - 1.35, p['gaps'][k], 5.6, 'Helvetica',
+                    label(x + step - 1, y + row_h - 1.35, p['gaps'][k], 5.6,
                           .62, 'right')
                 hit = number in p['actual']
                 cx = x + step / 2
@@ -443,28 +422,28 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
                     ring(cx, cy, min((step - 1.2) / 2, 5.55 if j == 3 and guide else 5.85))
                     font_size = min(8.4, (step - 1.2) * .74)
                     # Only the ink of the winning digits uses the closing score.
-                    label(cx, cy + font_size * .35, f'{number:02}', font_size, 'Helvetica-Bold',
+                    label(cx, cy + font_size * .35, f'{number:02}', font_size,
                           color=hit_color(palette, scores[day][number - 1]))
                 else:
                     font_size = min(8.6, step * .75)
-                    label(cx, cy + min(3, font_size * .35), f'{number:02}', font_size, light_font)
+                    label(cx, cy + min(3, font_size * .35), f'{number:02}', font_size)
             if len(values) > n:
                 other = '、'.join(f'{v:02}' + ('（命中）' if v in p['actual'] else '')
                                  for v in values[n:])
                 extra.append(f'{d:%m/%d} {names[j]}第 {n+1} 碼' +
                              ('起' if len(values) > n + 1 else '') + f'為 {other}')
 
-    label((left + x0) / 2, totals_top + 12.3, '各欄命中', 9, 'SheetBold', DATE_AND_COUNT_GRAY)
-    label((left + x0) / 2, group_top + 13, '各區合計', 9, 'SheetBold')
-    label((left + x0) / 2, rate_top + 12.5, '命中率', 9, 'SheetBold')
+    label((left + x0) / 2, totals_top + 12.3, '各欄命中', 9, DATE_AND_COUNT_GRAY)
+    label((left + x0) / 2, group_top + 13, '各區合計', 9)
+    label((left + x0) / 2, rate_top + 12.5, '命中率', 9)
     centers = [(a + b) / 2 for a, b in zip(edges, edges[1:])]
     zone_hits = list(map(sum, hits))
     for j, counts in enumerate(hits):
         start = edges[j]
         for k, count in enumerate(counts):
             label(start + (k + .5) * step, totals_top + 12.4,
-                  count, 9.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)
-        label(centers[j], group_top + 13.2, f'{zone_hits[j]} 次', 10.5, 'SheetBold')
+                  count, 9.5, DATE_AND_COUNT_GRAY)
+        label(centers[j], group_top + 13.2, f'{zone_hits[j]} 次', 10.5)
     draw_panel_rates(c, centers, height - rate_top - 12.5, periods, widths, zone_hits, light_font)
 
     # Two aligned rows below the totals. Keep the three dated writing rows empty.
@@ -478,34 +457,33 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
     for x in (left, key_x, first, last, right):
         rule(x, start, x, end, .8, .12)
     rule(key_x, start + 21, last, start + 21, .45, .42)
-    label((left + key_x) / 2, start + 15, f'下期選號　{len(picks)} 碼', 11.5, 'SheetBold')
+    label((left + key_x) / 2, start + 15, f'下期選號　{len(picks)} 碼', 11.5)
     target = selection['target_date'].replace('-', '/')
     if selection['provisional']:
         target += '（暫算）'
-    label((left + key_x) / 2, start + 31, target, 10, 'SheetBold', DATE_AND_COUNT_GRAY)
-    label((key_x + first) / 2, start + 15, '球號', 10.5, 'SheetBold')
-    label((key_x + first) / 2, start + 34, '綜合分數', 10, 'SheetBold')
+    label((left + key_x) / 2, start + 31, target, 10, DATE_AND_COUNT_GRAY)
+    label((key_x + first) / 2, start + 15, '球號', 10.5)
+    label((key_x + first) / 2, start + 34, '綜合分數', 10)
     for i, pick in enumerate(picks):
         if i:
             rule(first + i * slot, start, first + i * slot, end)
         x = first + (i + .5) * slot
-        label(x, start + 16, f"{pick['number']:02}", 14.5, 'Helvetica-Bold')
-        label(x, start + 34, pick['score'], 11, 'Helvetica-Bold', .2)
+        label(x, start + 16, f"{pick['number']:02}", 14.5)
+        label(x, start + 34, pick['score'], 11, .2)
     previous = stats['previous_selection']
     heading = '上期自動選號' if previous['origin'] == 'saved' else '上期回推試算'
-    label(last + 9, start + 13, heading, 10, 'SheetBold', align='left')
-    label(last + 80, start + 13, previous['date'].replace('-', '/'), 10,
-          'Helvetica-Bold', DATE_AND_COUNT_GRAY, 'left')
-    label(right - 9, start + 13, f"命中 {previous['hit_count']} 個", 11.5, 'SheetBold', align='right')
+    label(last + 9, start + 13, heading, 10, align='left')
+    label(last + 80, start + 13, previous['date'].replace('-', '/'), 10, DATE_AND_COUNT_GRAY, 'left')
+    label(right - 9, start + 13, f"命中 {previous['hit_count']} 個", 11.5, align='right')
     for i, number in enumerate(previous['numbers']):
         x = last + (i + .5) * (right - last) / len(previous['numbers'])
         y = start + 26.5
         if number in previous['hits']:
             ring(x, y, 9.2)
-            label(x, y + 4, f'{number:02}', 12, 'Helvetica-Bold',
+            label(x, y + 4, f'{number:02}', 12,
                   color=hit_color(palette, scores[previous['date']][number - 1]))
         else:
-            label(x, y + 4, f'{number:02}', 12, light_font)
+            label(x, y + 4, f'{number:02}', 12)
 
     rebuilt = sum(p['rebuilt'] for p in periods)
     replayed = sum(p['replayed'] for p in periods)
@@ -526,8 +504,8 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
     if extra:
         note = '　'.join(extra)
     note_right = right - 312
-    if pdfmetrics.stringWidth(key + note, 'Sheet', 8.5) > note_right - left - 28:
+    if pdfmetrics.stringWidth(key + note, light_font, 8.5) > note_right - left - 28:
         raise ValueError('超出欄位的附註太長，請檢查原表')
-    label(note_right, 44.5, note, 8.5, 'Sheet', .18, 'right')
+    label(note_right, 44.5, note, 8.5, .18, 'right')
     c.showPage()
     c.save()

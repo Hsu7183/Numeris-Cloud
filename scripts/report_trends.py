@@ -206,9 +206,10 @@ def hit_color(palette, score):
 def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days, scores, bands):
     from reportlab.pdfgen import canvas
     from reportlab.lib.pagesizes import A4, landscape
-    from scripts.report_five_groups import DATE_AND_COUNT_GRAY, register_fonts
+    from scripts.report_five_groups import DATE_AND_COUNT_GRAY
+    from scripts.report_font import register_report_font
 
-    light = register_fonts()
+    light = register_report_font()
     width, height = landscape(A4)
     c = canvas.Canvas(str(path), pagesize=(width, height))
     label = '今彩539' if game == DAILY539 else game.name
@@ -223,12 +224,12 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days,
     step = (right - x0) / game.balls
     palette = score_palette(bands)
 
-    def text(x, y, value, size, font='Sheet', align='center', color=None, *, gray=0):
+    def text(x, y, value, size, align='center', color=None, *, gray=0):
         if color is None:
             c.setFillGray(gray)
         else:
             c.setFillColor(color)
-        c.setFont(font, size)
+        c.setFont(light, size)
         method = {'left': c.drawString, 'center': c.drawCentredString, 'right': c.drawRightString}
         method[align](x, height - y, str(value))
 
@@ -242,26 +243,26 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days,
         c.setLineWidth(.5)
         c.circle(x, height - y, r, stroke=1, fill=0)
 
-    text(left, 28, label, 17, 'SheetBold', 'left')
+    text(left, 28, label, 17, 'left')
     line(left + 78, 14, left + 78, 30, 1, .35)
-    text(left + 90, 28, title + '趨勢表', 16, 'SheetBold', 'left')
+    text(left + 90, 28, title + '趨勢表', 16, 'left')
     span = f"{days[0]}   –   {rows[-1]['date']}".replace('-', '/')
-    text(right - 154, 27, span, 10.5, 'Helvetica-Bold', 'right', gray=DATE_AND_COUNT_GRAY)
+    text(right - 154, 27, span, 10.5, 'right', gray=DATE_AND_COUNT_GRAY)
     line(right - 141, 17, right - 141, 28, .7, .4)
-    text(right, 27, '近 30 期開獎紀錄  ＋  3 期手寫', 10, 'SheetBold', 'right')
+    text(right, 27, '近 30 期開獎紀錄  ＋  3 期手寫', 10, 'right')
     ring(left + 4.5, 41.5, 4.1)
     hit_key = '當期 5 個獎號' if game == DAILY539 else '當期 6 個主號，特別號不計'
     note = f'{hit_key}　｜　依開獎前原表排名，僅命中球號按開獎後分數上色　｜　淺灰數字為名次'
     if table['reconstructed_rows']:
         note += '　＊為回推'
-    text(left + 14, 44.5, note, 8.5, 'Sheet', 'left')
-    text(right - 212, 44.5, '相鄰／星號分色', 8.5, 'SheetBold', 'right')
+    text(left + 14, 44.5, note, 8.5, 'left')
+    text(right - 212, 44.5, '相鄰／星號分色', 8.5, 'right')
     for idx, (_, name, color) in enumerate(palette):
-        text(right - 184 + idx * 43, 44.5, name, 8.5, 'SheetBold', color=color)
+        text(right - 184 + idx * 43, 44.5, name, 8.5, color=color)
 
-    text((left + date_right)/2, top + 11.6, '日期', 8.5, 'SheetBold', gray=DATE_AND_COUNT_GRAY)
-    text((date_right + x0)/2, top + 11.6, '星期', 8.2, 'SheetBold', gray=DATE_AND_COUNT_GRAY)
-    text((left + x0)/2, totals_top + 12.2, '各欄命中', 9, 'SheetBold', gray=DATE_AND_COUNT_GRAY)
+    text((left + date_right)/2, top + 11.6, '日期', 8.5, gray=DATE_AND_COUNT_GRAY)
+    text((date_right + x0)/2, top + 11.6, '星期', 8.2, gray=DATE_AND_COUNT_GRAY)
+    text((left + x0)/2, totals_top + 12.2, '各欄命中', 9, gray=DATE_AND_COUNT_GRAY)
     line(left, top, left, bottom, 1, .08)
     line(date_right, top, date_right, totals_top, .55, .3)
     for col in range(game.balls + 1):
@@ -273,9 +274,8 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days,
         else:
             line(x, top, x, bottom)
         if col < game.balls:
-            text(x + step/2, top + 11.6, f'{col+1:02}', 8.7, 'Helvetica-Bold')
-            text(x + step/2, totals_top + 12.4, table['totals'][col], 9.5,
-                 'Helvetica-Bold', gray=DATE_AND_COUNT_GRAY)
+            text(x + step/2, top + 11.6, f'{col+1:02}', 8.7)
+            text(x + step/2, totals_top + 12.4, table['totals'][col], 9.5, gray=DATE_AND_COUNT_GRAY)
     for y in (top, body, totals_top, bottom):
         line(left, y, right, y, 1.05, .08)
 
@@ -293,16 +293,16 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days,
             c.saveState()
             c.addLiteral('/Artifact BMC')
             c.setFillGray(.74)
-            c.setFont('Helvetica-Bold', 4.7 if game == DAILY539 else 4.2)
+            c.setFont(light, 4.7 if game == DAILY539 else 4.2)
             for col in range(game.balls):
                 c.drawString(x0 + col * step + .8, height - y - 4.4, f'{col+1:02}')
             c.addLiteral('EMC')
             c.restoreState()
         marker = '*' if day in table['reconstructed_rows'] else ''
         text((left + date_right)/2, y + row_h/2 + 3, dates[i].split('（')[0] + marker,
-             8.7, 'Helvetica-Bold', gray=DATE_AND_COUNT_GRAY)
+             8.7, gray=DATE_AND_COUNT_GRAY)
         text((date_right + x0)/2, y + row_h/2 + 3, '一二三四五六日'[date.fromisoformat(day).weekday()],
-             8.5, 'SheetBold', gray=DATE_AND_COUNT_GRAY)
+             8.5, gray=DATE_AND_COUNT_GRAY)
         if i >= len(rows):
             continue
         row = rows[i]
@@ -315,8 +315,7 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days,
                 color = hit_color(palette, scores[day][ball - 1])
                 ring(cx, cy, 5.35 if guide else 5.95)
             size = (7.8 if hit else 8.1) if guide else (8.5 if hit else 9.1)
-            text(cx, cy + size * .35, f'{ball:02}', size,
-                 'Helvetica-Bold' if hit else light, color=color)
+            text(cx, cy + size * .35, f'{ball:02}', size, color=color)
     c.showPage()
     c.save()
 

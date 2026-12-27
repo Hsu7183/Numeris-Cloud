@@ -60,7 +60,7 @@ def check_rate_highlights(page, ratios):
             percentage = str(args[0]).endswith('%') and y < 120
             if percentage:
                 actual.append(red_fill)
-                assert ('Bold' not in font) == red_fill
+                assert 'NotoSansTC-Light' in font
             if red_fill or arcs:
                 assert red_fill and percentage and len(arcs) == 4
                 assert min(a for a, _ in arcs) < x < max(a for a, _ in arcs)
@@ -199,7 +199,7 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
                 if x < 92 and '/' in value:
                     dates.append(value)
                 elif 130 < x < 246:
-                    assert font == '/Helvetica-Bold' and size == 11
+                    assert 'NotoSansTC-Light' in font and size == 11
                     winners.setdefault(y, []).append((x, value))
                 elif 246 < x < 749:
                     assert size == (9 if matches == 18 else 10.5)

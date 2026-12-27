@@ -2,7 +2,7 @@ from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4,landscape
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+from scripts.report_font import register_report_font
 from reportlab.lib.colors import HexColor
 import pypdfium2 as pdfium
 from pypdf import PdfReader
@@ -12,7 +12,7 @@ from collections import Counter
 combined=True
 pending=True
 
-import argparse,subprocess,tempfile,shutil,os
+import argparse,subprocess,tempfile,shutil
 from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission,cooccurrence_extremes
@@ -43,12 +43,10 @@ longest=longest_omission(data['draws'],data['cutoff']['draw_date'])
 co=cooccurrence_extremes(data['draws'])
 report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,longest,[*co['high'],*co['low']])
 provisional=data['cutoff']['draw_date']<(target_date-timedelta(days=1)).isoformat()
-fonts=[os.environ.get('NUMERIS_REPORT_FONT',''),'C:/Windows/Fonts/msjh.ttc','/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc']
-font=next((f for f in fonts if f and Path(f).is_file()),None)
-if not font:raise RuntimeError('Install fonts-wqy-zenhei or set NUMERIS_REPORT_FONT')
-pdfmetrics.registerFont(TTFont('CJK',font,subfontIndex=0))
+register_report_font()
 out=ROOT/'docs/reports/daily539';out.mkdir(parents=True,exist_ok=True)
-tmp=tempfile.TemporaryDirectory();stage=Path(tmp.name)
+(ROOT/'outputs').mkdir(exist_ok=True)
+tmp=tempfile.TemporaryDirectory(dir=ROOT/'outputs');stage=Path(tmp.name)
 p=stage/'latest.pdf'
 c=canvas.Canvas(str(p),pagesize=landscape(A4));PW,PH=landscape(A4)
 c.setTitle('今彩539 A4每日總表｜最新開獎日 '+data['cutoff']['draw_date'])

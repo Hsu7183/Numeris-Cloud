@@ -154,6 +154,20 @@ def test_lotto_scored_hits_and_watermarks_in_individual_and_combined_pdfs():
     check_prints(TRENDS.parents[1] / "lotto649/trends", 49, 6)
 
 
+@pytest.mark.parametrize('folder', ['daily539', 'lotto649'])
+def test_all_report_text_uses_the_embedded_light_face(folder):
+    directory = TRENDS.parents[1] / folder / 'trends'
+    for name in ('latest-with-trends.pdf', 'five-groups-horizontal.pdf'):
+        for page in PdfReader(directory / name).pages:
+            faces = set()
+            for args, op in page.get_contents().operations:
+                if op == b'Tf':
+                    font = page['/Resources']['/Font'][args[0]].get_object()
+                elif op == b'Tj':
+                    faces.add(str(font['/BaseFont']).split('+')[-1])
+            assert faces == {'NotoSansTC-Light'}
+
+
 @pytest.mark.parametrize("folder,count", [("daily539", 11), ("lotto649", 14)])
 def test_omission_watermarks_on_each_first_page(folder, count):
     directory = TRENDS.parents[1] / folder
@@ -341,7 +355,7 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
             return
         y = float(page.mediabox.height) - position[5]
         if 91 < y < hits_y and size > 6:
-            values.append((int(value), 'Bold' in str(font['/BaseFont'])))
+            values.append(int(value))
         elif hits_y < y < totals_y and size == 9.5:
             by_column.append(int(value))
         elif y > height - 57 and position[4] > prior_left and size == 12:
@@ -362,7 +376,7 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
         for i, group in enumerate(period['groups']):
             for k, ball in enumerate(group[:widths[i]]):
                 hit = ball in period['actual']
-                expected.append((ball, hit))
+                expected.append(ball)
                 ink.append((PALETTE[min(4, int(scores[ball-1]))], 4) if hit else ('000000', 0))
                 counts[i][k] += int(hit)
     assert values == expected
