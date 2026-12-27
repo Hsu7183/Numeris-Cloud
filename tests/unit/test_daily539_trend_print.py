@@ -249,6 +249,7 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     # Capture ink where the PDF paints each number, including black text
     # immediately after a colored hit. A circle consists of four arcs.
     printed = []
+    date_ink, count_ink = [], []
     fill, stroke, weight = '000000', 0, 1
     arcs = 0
     height = float(page.mediabox.height)
@@ -272,9 +273,15 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
             x, y = float(args[4]), height - float(args[5])
             if y < 91:
                 arcs = 0  # Ignore the example circle above the table.
-        elif op == b'Tj' and x >= 72 and 91 < y < height - 55 and size > 6:
-            printed.append((fill, arcs))
-            arcs = 0
+        elif op == b'Tj':
+            if 91 < y < height - 55:
+                if x < 72:
+                    date_ink.append(fill)
+                elif size > 6:
+                    printed.append((fill, arcs))
+                    arcs = 0
+            elif height - 55 < y < height - 37:
+                count_ink.append(fill)
 
     def visit(text, matrix, position, font, size):
         value = text.strip()
@@ -304,6 +311,8 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
                 counts[i][k] += int(hit)
     assert values == expected
     assert printed == ink
+    assert date_ink == ['525252'] * (2 * (len(periods) + len(writing)))
+    assert count_ink == ['525252'] * (1 + sum(widths))
     assert by_column == [n for group in counts for n in group]
     assert totals == [sum(group) for group in counts]
     assert guides == [k + 1 for width in widths for k in range(width)] * 4

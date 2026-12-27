@@ -16,8 +16,11 @@
     "source_status": "official"
   },
   "W": 18,
-  "seed": 20261025,
-  "simN": 600,
+  "seed": 1120728,
+  "simN": 18,
+  "seedDate": "2026-12-25",
+  "seedBase": 1120715,
+  "seedEpoch": "2026-12-12",
   "realCount": 2199,
   "windowStart": {
     "issue": "115000100",
@@ -480,45 +483,45 @@
     {
       "strategy": "hot",
       "numbers": [
-        7,
-        9,
-        39,
-        36,
-        16,
-        40
+        5,
+        27,
+        6,
+        43,
+        2,
+        41
       ]
     },
     {
       "strategy": "cold",
       "numbers": [
-        44,
-        48,
-        21,
-        13,
+        23,
+        29,
         28,
-        4
+        17,
+        15,
+        19
       ]
     },
     {
       "strategy": "overdue",
       "numbers": [
-        44,
-        48,
-        21,
-        13,
+        23,
+        29,
         28,
-        24
+        17,
+        15,
+        19
       ]
     },
     {
       "strategy": "hybrid",
       "numbers": [
-        7,
-        9,
-        39,
-        36,
-        44,
-        48
+        5,
+        27,
+        6,
+        43,
+        23,
+        29
       ]
     }
   ],
@@ -615,7 +618,7 @@
       "star": 7
     }
   ],
-  "generated_at": "2026-12-27T13:34:27.655428+08:00",
+  "generated_at": "2026-12-27T14:12:24.937100+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -679,35 +682,31 @@
   },
   "whole_report_number_counts": [
     {
-      "number": 40,
-      "count": 14
-    },
-    {
       "number": 5,
-      "count": 13
-    },
-    {
-      "number": 44,
-      "count": 13
-    },
-    {
-      "number": 36,
-      "count": 12
-    },
-    {
-      "number": 48,
-      "count": 12
+      "count": 16
     },
     {
       "number": 19,
-      "count": 11
+      "count": 14
     },
     {
-      "number": 28,
+      "number": 29,
+      "count": 13
+    },
+    {
+      "number": 40,
+      "count": 12
+    },
+    {
+      "number": 6,
       "count": 10
     },
     {
-      "number": 39,
+      "number": 17,
+      "count": 10
+    },
+    {
+      "number": 28,
       "count": 10
     },
     {
@@ -715,7 +714,7 @@
       "count": 9
     },
     {
-      "number": 4,
+      "number": 2,
       "count": 9
     },
     {
@@ -723,15 +722,19 @@
       "count": 9
     },
     {
-      "number": 13,
-      "count": 9
-    },
-    {
       "number": 14,
       "count": 9
     },
     {
-      "number": 29,
+      "number": 15,
+      "count": 9
+    },
+    {
+      "number": 36,
+      "count": 9
+    },
+    {
+      "number": 44,
       "count": 9
     },
     {
@@ -747,7 +750,23 @@
       "count": 8
     },
     {
+      "number": 23,
+      "count": 8
+    },
+    {
+      "number": 27,
+      "count": 8
+    },
+    {
       "number": 37,
+      "count": 8
+    },
+    {
+      "number": 41,
+      "count": 8
+    },
+    {
+      "number": 43,
       "count": 8
     },
     {
@@ -755,23 +774,15 @@
       "count": 8
     },
     {
-      "number": 2,
-      "count": 7
+      "number": 48,
+      "count": 8
     },
     {
-      "number": 6,
+      "number": 4,
       "count": 7
     },
     {
       "number": 10,
-      "count": 7
-    },
-    {
-      "number": 16,
-      "count": 7
-    },
-    {
-      "number": 17,
       "count": 7
     },
     {
@@ -783,31 +794,19 @@
       "count": 7
     },
     {
+      "number": 39,
+      "count": 7
+    },
+    {
       "number": 3,
       "count": 6
     },
     {
-      "number": 7,
-      "count": 6
-    },
-    {
-      "number": 9,
-      "count": 6
-    },
-    {
-      "number": 15,
+      "number": 13,
       "count": 6
     },
     {
       "number": 20,
-      "count": 6
-    },
-    {
-      "number": 21,
-      "count": 6
-    },
-    {
-      "number": 24,
       "count": 6
     },
     {
@@ -827,19 +826,15 @@
       "count": 6
     },
     {
-      "number": 41,
-      "count": 6
-    },
-    {
       "number": 45,
       "count": 6
     },
     {
-      "number": 25,
+      "number": 16,
       "count": 5
     },
     {
-      "number": 27,
+      "number": 25,
       "count": 5
     },
     {
@@ -847,15 +842,11 @@
       "count": 5
     },
     {
-      "number": 43,
-      "count": 5
-    },
-    {
       "number": 11,
       "count": 4
     },
     {
-      "number": 23,
+      "number": 24,
       "count": 4
     },
     {
@@ -873,23 +864,34 @@
     {
       "number": 49,
       "count": 4
+    },
+    {
+      "number": 7,
+      "count": 3
+    },
+    {
+      "number": 9,
+      "count": 3
+    },
+    {
+      "number": 21,
+      "count": 3
     }
   ],
   "top_summary_numbers": {
     "sim": [
-      4,
-      7,
-      9,
-      13,
-      16,
-      21,
-      24,
+      2,
+      5,
+      6,
+      15,
+      17,
+      19,
+      23,
+      27,
       28,
-      36,
-      39,
-      40,
-      44,
-      48
+      29,
+      41,
+      43
     ],
     "real": [
       5,

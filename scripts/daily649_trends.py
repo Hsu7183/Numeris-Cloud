@@ -18,6 +18,8 @@ from scripts.report_trends import (
 PAIR_WINDOW = 528
 # Older sheets did not count the pair panel or the 14 longest omissions.
 FIRST_EXPANDED_CUTOFF = '2026-12-25'
+# The sheet *after* this draw is the first with a draw-specific 18-draw simulation.
+FIRST_ROLLING_SIMULATION_CUTOFF = '2026-12-25'
 
 
 def lotto_longest_omissions(draws, cutoff):
@@ -77,8 +79,10 @@ def replay_inputs(root, prior, target, brief=None, *, grids=False):
             '649-aibrief-status': {'ok': bool(brief)},
         }.items():
             (folder/(name+'.json')).write_text(json.dumps(content), encoding='utf-8')
-        data = json.loads(subprocess.check_output(['node', 'scripts/calculate_649_daily_report.cjs'],
-                                                  cwd=sandbox))
+        cmd = ['node', 'scripts/calculate_649_daily_report.cjs']
+        if cutoff < FIRST_ROLLING_SIMULATION_CUTOFF:
+            cmd.append('--legacy-600')
+        data = json.loads(subprocess.check_output(cmd, cwd=sandbox))
         tables = None
         if grids:
             from scripts.daily539_blank_report import calculate_blank_summaries

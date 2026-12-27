@@ -31,7 +31,15 @@ for (let i = 0; i < 200; i++) {
   }
 }
 const e = engine(draws.slice().reverse().map(r => [r.draw_no, r.draw_date, r.numbers.join(' ')]));
-const W = 18, seed = 20261025, simN = 600;
+// A forecast belongs to the latest *completed* draw, even across non-draw
+// days or an extra draw. Never use the computer clock or the target result.
+const W = 18, seedBase = 1120715, seedEpoch = '2026-12-12';
+const seedDate = draws[0].draw_date;
+// Only historical replays of the fixed-seed reports request this mode.
+const legacy = process.argv.includes('--legacy-600');
+const simN = legacy ? 600 : W;
+const seed = legacy ? 20261025 : seedBase + (Date.parse(seedDate) - Date.parse(seedEpoch)) / 86400000;
+if (!Number.isSafeInteger(seed)) throw Error('Invalid simulation seed date');
 const real = e.realDataset(), simulated = e.simDataset(simN, seed);
 const groups = data => ['hot', 'cold', 'overdue', 'hybrid'].map(strategy => ({
   strategy, numbers: e.pickNums(strategy, e.windowStats(data, data.length, W)),
@@ -42,6 +50,7 @@ const lastWindowSnapshot = Array.from({length:49}, (_,i) => i+1)
   .sort((a,b) => snapshotStats.freq[b]-snapshotStats.freq[a] || snapshotStats.gap[b]-snapshotStats.gap[a] || a-b)
   .map(number => ({number, frequency:snapshotStats.freq[number], gap:snapshotStats.gap[number]}));
 if (ranking.length !== 49 || new Set(ranking.map(r => r.number)).size !== 49) throw Error('Invalid ranking');
-process.stdout.write(JSON.stringify({cutoff: draws[0], W, seed, simN, realCount: real.length,
+process.stdout.write(JSON.stringify({cutoff: draws[0], W, seed, simN,
+  ...(legacy ? {} : {seedDate, seedBase, seedEpoch}), realCount: real.length,
   windowStart: real[real.length - W], lastWindowSnapshot, ranking, sim: groups(simulated), real: groups(real), draws}));
 

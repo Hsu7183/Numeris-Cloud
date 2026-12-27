@@ -14,12 +14,14 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from scripts.daily539_report_data import longest_omission
+from scripts.daily649_trends import FIRST_ROLLING_SIMULATION_CUTOFF
 from scripts.report_trends import (
     DAILY539, LOTTO649, hit_color, score_palette, validate_history, write_in_dates,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 WINDOW = 18
+DATE_AND_COUNT_GRAY = .32
 WIDTHS = (11, 12, 10, 11, 9)
 LOTTO_WIDTHS = (13, 14, 10, 14, 9)
 NAMES = ('隨機模擬資料', '官網真實資料', '星號對應球號', '最後遺漏 11 名', '每日圖形 9 碼')
@@ -193,7 +195,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     rule(left + 78, 14, left + 78, 30, 1, .35)
     label(left + 90, 28, title, 16, 'SheetBold', align='left')
     span = f"{days[0]}   –   {periods[-1]['day']}".replace('-', '/')
-    label(right - 154, 27, span, 10.5, 'Helvetica-Bold', align='right')
+    label(right - 154, 27, span, 10.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY, 'right')
     rule(right - 141, 17, right - 141, 28, .7, .4)
     label(right, 27, '近 18 期開獎紀錄  ＋  3 期手寫', 10, 'SheetBold', align='right')
 
@@ -204,11 +206,16 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     label(right - 212, 44.5, '命中球號開獎後分色', 8.5, 'SheetBold', align='right')
     for idx, (_, name, color) in enumerate(palette):
         label(right - 184 + idx * 43, 44.5, name, 8.5, 'SheetBold', color=color)
-    label((left + x0) / 2, top + 16, '開獎日', 11, 'SheetBold')
-    label((left + weekday) / 2, header + 10.5, '日期', 8, 'SheetBold')
-    label((weekday + x0) / 2, header + 10.5, '星期', 8, 'SheetBold')
+    label((left + x0) / 2, top + 16, '開獎日', 11, 'SheetBold', DATE_AND_COUNT_GRAY)
+    label((left + weekday) / 2, header + 10.5, '日期', 8, 'SheetBold', DATE_AND_COUNT_GRAY)
+    label((weekday + x0) / 2, header + 10.5, '星期', 8, 'SheetBold', DATE_AND_COUNT_GRAY)
     rule(weekday, header, weekday, totals_top, .45, .38)
-    subtitles = ('', '', '依球號由小到大', '漏期標右下', '')
+    sim_note = ''
+    if game == LOTTO649 and days[0] <= FIRST_ROLLING_SIMULATION_CUTOFF:
+        # Explain the repeated numbers until the last fixed-seed row rolls off.
+        change = date.fromisoformat(FIRST_ROLLING_SIMULATION_CUTOFF)
+        sim_note = f'{change:%m/%d} 後逐期更新'
+    subtitles = (sim_note, '', '依球號由小到大', '漏期標右下', '')
     for j, (name, n) in enumerate(zip(names, widths)):
         start = x0 + j * group_w
         step = group_w / n
@@ -251,9 +258,9 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
         guide = (i + 1) % 5 == 0
         month = not i or days[i-1][:7] != day[:7]
         label((left + weekday) / 2, y + row_h / 2 + 3.4, d.strftime('%m/%d' if month else '%d'),
-              10, 'Helvetica-Bold')
+              10, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)
         label((weekday + x0) / 2, y + row_h / 2 + 3.5, '一二三四五六日'[d.weekday()],
-              9.5, 'SheetBold')
+              9.5, 'SheetBold', DATE_AND_COUNT_GRAY)
         p = periods[i] if i < WINDOW else None
         for j, n in enumerate(widths):
             start = x0 + group_w * j
@@ -289,13 +296,13 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
                 extra.append(f'{d:%m/%d} {names[j]}第 {n+1} 碼' +
                              ('起' if len(values) > n + 1 else '') + f'為 {other}')
 
-    label((left + x0) / 2, totals_top + 12.3, '各欄命中', 9, 'SheetBold')
+    label((left + x0) / 2, totals_top + 12.3, '各欄命中', 9, 'SheetBold', DATE_AND_COUNT_GRAY)
     label((left + x0) / 2, group_top + 13, '各區合計', 9, 'SheetBold')
     for j, counts in enumerate(hits):
         start = x0 + group_w * j
         for k, count in enumerate(counts):
             label(start + (k + .5) * group_w / len(counts), totals_top + 12.4,
-                  count, 9.5, 'Helvetica-Bold')
+                  count, 9.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)
         label(start + group_w / 2, group_top + 13.2, f'{sum(counts)} 次', 10.5, 'SheetBold')
 
     rebuilt = sum(p['rebuilt'] for p in periods)

@@ -131,7 +131,7 @@ if combined:
   c.line(x,PH-y,x+width,PH-y);c.setDash([])
  draw_report_panels(data,co,x=X+6,y=TOP+hh+4,width=R-X-12,height=rh*10-8,
                     txt=txt,rect=rect,line=line,dash=panel_dash,score_style=score_style,
-                    simulation_label=f"內建模擬 {data['simN']} 期｜種子 {data['seed']}｜W＝{data['W']} 期",
+                    simulation_label=f"下期 {target_date:%m/%d}｜模擬 {data['simN']} 期｜種子 {data['seed']}｜W＝{data['W']} 期",
                     window_label='近')
  pairs=star_pairs(data['ranking'])
  sy=TOP+hh+rh*10+5; sx=X+6; sw=R-X-12; sh=rh*4-11
@@ -242,7 +242,7 @@ for i,(_,label,foreground,background) in enumerate(score_bands):
  lx=L+83+i*70
  txt(lx,BOT+7,label,6.8,foreground,'left')
 txt(L,BOT+20,'號碼依相鄰分數自動分色；遺漏按開獎期數計算，當期開出為0。所有統計不含特別號。',6.5,align='left')
-txt(L,BOT+30,'相鄰排名與八組號碼沿用網站算法；模擬600期、種子20261025、窗口18期。統計供參考，非開獎預測。',6.5,muted,align='left')
+txt(L,BOT+30,f"每次開獎後重新模擬 {data['simN']} 期，同一期重印號碼相同。官網統計取近 {data['W']} 期。統計供參考，非開獎預測。",6.5,muted,align='left')
 c.restoreState()
 sx=20; sy=16; sw=PW-40; cellw=sw/49
 rect(sx,sy,sw,55,'#ffffff','#000000')
