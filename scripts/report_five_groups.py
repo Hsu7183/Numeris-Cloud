@@ -29,6 +29,15 @@ LOTTO_WIDTHS = (13, 14, 10, 14, 9)
 NAMES = ('隨機模擬資料', '官網真實資料', '星號對應球號', '最後遺漏 11 名', '每日圖形 9 碼')
 
 
+def panel_titles(omissions, *, short=False):
+    """Use the same zone numbers in the comparison sheet and horizontal record."""
+    names = list(NAMES)
+    names[3] = f'最後遺漏 {omissions} 名'
+    if short:
+        names[0], names[2], names[4] = '隨機模擬', '星號對應', '每日圖形'
+    return [f'{i}. {name}' for i, name in enumerate(names, 1)]
+
+
 def panel_widths(periods, game):
     if game == DAILY539:
         return WIDTHS
@@ -274,8 +283,7 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
     palette = score_palette(bands)
     widths = stats['columns']
     hits = stats['column_hits']
-    names = list(NAMES)
-    names[3] = f'最後遺漏 {widths[3]} 名'
+    names = panel_titles(widths[3])
     lottery = '大樂透' if game == LOTTO649 else '今彩539'
     light_font = register_fonts()
     width, height = landscape(A4)
@@ -343,10 +351,13 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
             sub = subtitles[j]
             a = pdfmetrics.stringWidth(name, 'SheetBold', 10.5)
             b = pdfmetrics.stringWidth(sub, 'Sheet', 8)
+            # Leave space for the divider and both outside borders on narrow panels.
+            scale = min(1, (step * n - 16) / (a + b))
+            a, b = a * scale, b * scale
             mid = center + (a - b) / 2
-            label(mid - 5, top + 15.8, name, 10.5, 'SheetBold', align='right')
+            label(mid - 5, top + 15.8, name, 10.5 * scale, 'SheetBold', align='right')
             rule(mid, top + 7, mid, top + 17, .6, .35)
-            label(mid + 5, top + 15, sub, 8, 'Sheet', align='left')
+            label(mid + 5, top + 15, sub, 8 * scale, 'Sheet', align='left')
         else:
             label(center, top + 16, name, 11, 'SheetBold')
         for k in range(n):

@@ -91,3 +91,27 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
     assert not any(op in (b'rg', b'RG', b're') for _, op in operations)
     if matches:
         assert any(op == b'g' and .7 < float(args[0]) < .9 for args, op in operations)
+        # Even a single qualifying draw has the date at far left and one row
+        # of two-digit winners followed by the same winners in all five zones.
+        dates, winners, zones = [], {}, []
+        for args, op in operations:
+            if op == b'Tf':
+                font = page['/Resources']['/Font'][args[0]].get_object()['/BaseFont']
+                size = float(args[1])
+            elif op == b'Tm':
+                x, y = float(args[4]), float(page.mediabox.height) - float(args[5])
+            elif op == b'Tj' and 137 < y < 452:
+                value = str(args[0])
+                if x < 106 and '/' in value:
+                    dates.append(value)
+                elif 144 < x < 273:
+                    assert font == '/Helvetica-Bold' and size == 11
+                    winners.setdefault(y, []).append((x, value))
+                elif 273 < x < 781:
+                    assert size == (9 if matches == 18 else 10.5)
+                    zones.append(value)
+        assert dates == [r['date'].strftime('%m/%d') for r in rows[:matches]]
+        assert len(winners) == matches
+        for row in winners.values():
+            assert [v for _, v in sorted(row)] == [f'{n:02}' for n in main]
+        assert len(zones) == matches * 5 * game.picks

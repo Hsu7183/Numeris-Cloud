@@ -32,6 +32,11 @@ def test_four_page_print_order_and_independent_dates():
             assert page.get_contents().get_data() == original.pages[0].get_contents().get_data()
             assert pdf.get_destination_page_number(pdf.outline[index]) == index
             assert pdf.outline[index].title == original.metadata.title.replace(cutoff, '開獎至 ' + cutoff)
+            text = ''.join(page.extract_text().split())
+            labels = ('1.隨機模擬', '2.官網真實資料', '3.星號對應',
+                      '4.最後遺漏14名' if game else '4.最後遺漏11名', '5.每日圖形')
+            positions = [text.index(label) for label in labels]
+            assert positions == sorted(positions)
 
 
 def test_four_page_print_rejects_a_stale_horizontal_sheet(tmp_path):
