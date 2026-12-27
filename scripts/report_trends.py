@@ -302,19 +302,39 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
             raise ValueError(f'Incomplete 30-draw {kind} trend. Retaining last complete output.')
     with tempfile.TemporaryDirectory(dir=root/'outputs') as tmp:
         stage=Path(tmp)
+        pages = [original_pdf]
+        titles = ['總表']
         for kind,title in [('frequency','頻漏'),('counts','次數')]:
             pdf=stage/(kind+'.pdf')
             paint_table(pdf, title, data[kind], metadata['report_date'], game,
                         writing_days=data['write_in_dates'])
-            assert len(PdfReader(pdf).pages)==1
-            doc=pdfium.PdfDocument(str(pdf));doc[0].render(scale=2).to_pil().save(stage/(kind+'.png'));doc.close()
+            pages.append(pdf)
+            titles.append(title)
+        if game == DAILY539:
+            from scripts.build_539_five_groups import load_periods, draw_sheet
+            periods, writing = load_periods(root, data, draws, sources)
+            pdf = stage/'five-groups.pdf'
+            draw_sheet(pdf, periods, writing)
+            pages.append(pdf)
+            titles.append('五區球號對照表')
+            data['five_groups'] = {
+                'window': len(periods), 'start': periods[0]['day'], 'end': periods[-1]['day'],
+                'replayed_dates': [p['day'] for p in periods if p['replayed']],
+                'rebuilt_omission_dates': [p['day'] for p in periods if p['rebuilt']],
+            }
         writer=PdfWriter()
-        for pdf in [original_pdf,stage/'frequency.pdf',stage/'counts.pdf']:
+        for pdf in pages:
+            if len(PdfReader(pdf).pages) != 1:
+                raise ValueError(f'Expected single-page report: {pdf.name}')
+            if pdf != original_pdf:
+                with pdfium.PdfDocument(str(pdf)) as doc:
+                    doc[0].render(scale=2).to_pil().save(pdf.with_suffix('.png'))
             writer.append(str(pdf))
         label = '今彩539' if game == DAILY539 else game.name
-        writer.add_metadata({'/Title': f"{label} 總表、頻漏、次數｜最新開獎日 {data['cutoff']}"})
+        writer.add_metadata({'/Title': f"{label} {'、'.join(titles)}｜最新開獎日 {data['cutoff']}"})
         with (stage/'latest-with-trends.pdf').open('wb') as f:writer.write(f)
-        assert len(PdfReader(stage/'latest-with-trends.pdf').pages)==3
+        if len(PdfReader(stage/'latest-with-trends.pdf').pages) != (4 if game == DAILY539 else 3):
+            raise ValueError('Incomplete daily PDF bundle')
         (stage/'latest.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         (stage/'rank-snapshots.json').write_text(json.dumps(sources,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         # A later build can overwrite a calendar day's archive after the draw.

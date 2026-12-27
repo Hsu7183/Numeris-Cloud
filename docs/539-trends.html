@@ -1,13 +1,20 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今彩539｜頻漏與次數近30期趨勢表</title><link rel="stylesheet" href="daily539-report.css?v=2"><style>body{font-size:16px}.trend-status{line-height:1.7}.report-card h2{font-size:22px}.trend-preview{display:block;width:100%;height:auto;border:1px solid #89958c}.trend-links{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.trend-note{font-size:15px;line-height:1.7}</style></head>
-<body><main class="report-page" data-report="daily539"><a href="index.html">返回首頁</a> · <a href="daily539-report.html">每日總表</a><h1>今彩539｜頻漏／次數趨勢表</h1><p class="trend-status" id="trend-status">正在核對最新30期…</p><p class="trend-note">只列出近 30 期實際開獎資料，日期由舊到新。下方 3 列預填接下來的開獎日期，供手寫記錄，不計入統計。01～39代表前一期原表的排名位置；當期獎號落在哪個位置，就在該欄填入本視窗內第幾次命中。</p><div class="trend-links"><a href="reports/daily539/trends/latest-with-trends.pdf" id="trend-bundle" download>下載總表＋兩張趨勢表（3頁PDF）</a><a href="reports/daily539/trends/latest.json">查看逐期資料</a></div>
+<body><main class="report-page" data-report="daily539"><a href="index.html">返回首頁</a> · <a href="daily539-report.html">每日總表</a><h1>今彩539｜頻漏／次數趨勢表</h1><p class="trend-status" id="trend-status">正在核對最新30期…</p><p class="trend-note">只列出近 30 期實際開獎資料，日期由舊到新。下方 3 列預填接下來的開獎日期，供手寫記錄，不計入統計。01～39代表前一期原表的排名位置；當期獎號落在哪個位置，就在該欄填入本視窗內第幾次命中。</p><div class="trend-links"><a href="reports/daily539/trends/latest-with-trends.pdf" id="trend-bundle" download>下載四頁合併 PDF（總表、頻漏、次數、五區球號對照表）</a><a href="reports/daily539/trends/latest.json">查看逐期資料</a></div>
 <p class="trend-note">左欄首列和每月第一期顯示月／日，手寫列括號內為星期。頻漏、次數兩表的第 10、15、20、33 列都有淺灰色 01～39 排名浮水印。黑字為累計命中次數。</p>
 <nav class="trend-links" aria-label="跳至趨勢表區段">
+  <a href="#five-groups">五區球號對照表 ↓</a>
   <a href="#lotto649-trends">大樂透近 30 期 ↓</a>
   <a href="#audit" id="audit-link" hidden>今彩539 逐期核對 ↓</a>
 </nav>
 <section class="report-card"><h2>頻漏｜近30期</h2><p>取原表第一列「最後一窗快照」的排名，對照下一期5個獎號。</p><a class="trend-download" data-kind="frequency" href="reports/daily539/trends/frequency.pdf" download>下載頻漏表 PDF</a><img class="trend-preview" data-kind="frequency" src="reports/daily539/trends/frequency.png" alt="頻漏排名位置近30期累計命中趨勢表"></section>
 <section class="report-card"><h2>次數｜近30期</h2><p>取原表第二列「全表球號出現次數」的排名，對照下一期5個獎號。</p><a class="trend-download" data-kind="counts" href="reports/daily539/trends/counts.pdf" download>下載次數表 PDF</a><img class="trend-preview" data-kind="counts" src="reports/daily539/trends/counts.png" alt="全表出現次數排名位置近30期累計命中趨勢表"></section>
+<section class="report-card" id="five-groups">
+  <h2>五區球號對照表｜近 18 期</h2>
+  <p>合併列印的第 4 頁。圈內為當期開出的球號，底部統計各欄及各區命中次數。最後 3 列供手寫。</p>
+  <a class="trend-download" href="reports/daily539/trends/five-groups.pdf" download>下載五區球號對照表 PDF</a>
+  <img class="trend-preview" data-kind="five-groups" src="reports/daily539/trends/five-groups.png" alt="今彩539近18期五區球號與命中次數">
+</section>
 <section class="report-card" id="lotto649-trends" aria-labelledby="lotto649-title">
   <h2 id="lotto649-title">大樂透｜頻漏／次數｜近30期趨勢表</h2>
   <p class="trend-note" data-lotto-dates></p>
@@ -57,4 +64,4 @@
   #audit .trend-links{align-items:center}
   @media(max-width:550px){#audit table{font-size:13px}#audit td,#audit th{padding:8px 1px}}
 </style>
-<script src="ranking-trends.js?v=5"></script></body></html>
+<script src="ranking-trends.js?v=6"></script></body></html>

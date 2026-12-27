@@ -165,7 +165,7 @@ def check_prints(directory, balls, picks):
     scheduled = data["write_in_dates"]
     assert len(scheduled) == 3 and data["cutoff"] < scheduled[0] < scheduled[1] < scheduled[2]
     bundle = PdfReader(directory / "latest-with-trends.pdf")
-    assert len(bundle.pages) == 3
+    assert len(bundle.pages) == (4 if game == 'daily539' else 3)
     header = bundle.pages[0].extract_text()
     assert "最新開獎日 " + data["cutoff"] in header
     assert "製表日 " + data["report_date"] in header
@@ -198,3 +198,52 @@ def check_prints(directory, balls, picks):
             page.extract_text(visitor_text=collect_date)
             assert dates == expected
             check_table(page, rows, balls, picks)
+
+
+def test_fourth_page_matches_current_archive_and_18_draws():
+    from scripts.build_539_five_groups import WIDTHS, load_periods
+
+    root = TRENDS.parents[3]
+    periods, writing = load_periods(root)
+    trend = json.loads((TRENDS / 'latest.json').read_bytes())
+    assert WIDTHS == (11, 12, 10, 11, 9)
+    assert len(periods) == 18 and writing == trend['write_in_dates']
+    assert trend['five_groups']['start'] == periods[0]['day']
+    assert trend['five_groups']['end'] == periods[-1]['day'] == trend['cutoff']
+    latest = TRENDS / 'latest-with-trends.pdf'
+    archived = TRENDS / 'archive' / (trend['report_date'] + '.pdf')
+    assert archived.read_bytes() == latest.read_bytes()
+    page = PdfReader(latest).pages[3]
+    single = PdfReader(TRENDS / 'five-groups.pdf')
+    assert len(single.pages) == 1
+    assert page.get_contents().get_data() == single.pages[0].get_contents().get_data()
+    assert (TRENDS / 'five-groups.png').is_file()
+    values, by_column, totals, guides = [], [], [], []
+
+    def visit(text, matrix, position, font, size):
+        value = text.strip()
+        if not value or position[4] < 72:
+            return
+        if size in (8.4, 8.6):
+            values.append((int(value), size == 8.4))
+        elif size == 9.5:
+            by_column.append(int(value))
+        elif size == 10.5 and value.endswith('次'):
+            totals.append(int(value.split()[0]))
+        elif size == 5:
+            guides.append(int(value))
+
+    text = page.extract_text(visitor_text=visit)
+    assert '五區球號對照表' in text and trend['cutoff'].replace('-', '/') in text
+    expected = []
+    counts = [[0] * width for width in WIDTHS]
+    for period in periods:
+        for i, group in enumerate(period['groups']):
+            for k, ball in enumerate(group[:WIDTHS[i]]):
+                hit = ball in period['actual']
+                expected.append((ball, hit))
+                counts[i][k] += int(hit)
+    assert values == expected
+    assert by_column == [n for group in counts for n in group]
+    assert totals == [sum(group) for group in counts]
+    assert guides == [k + 1 for width in WIDTHS for k in range(width)] * 4

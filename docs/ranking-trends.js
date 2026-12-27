@@ -11,9 +11,10 @@ function setTrendDownloads(report, data, version) {
   const lotto = report === 'lotto649';
   const game = lotto ? '大樂透' : '今彩539';
   const names = {
-    'latest-with-trends.pdf': (lotto ? '開獎總表' : '每日總表') + '_頻漏_次數',
+    'latest-with-trends.pdf': lotto ? '開獎總表_頻漏_次數' : '每日總表_頻漏_次數_五區球號對照表',
     'frequency.pdf': '頻漏_近30期',
     'counts.pdf': '次數_近30期',
+    'five-groups.pdf': '五區球號對照表_近18期',
   };
   for (const [file, name] of Object.entries(names)) {
     const path = 'reports/' + report + '/trends/' + file;

@@ -9,7 +9,7 @@
     printAll.href = bundle;
     printAll.target = '_blank';
     printAll.rel = 'noopener';
-    printAll.textContent = '開啟三頁合併 PDF（總表、頻漏、次數）';
+    printAll.textContent = '開啟四頁合併 PDF（總表、頻漏、次數、五區球號對照表）';
     single.before(printAll);
   }
   try {
@@ -24,9 +24,9 @@
     const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const version = encodeURIComponent(data.generated_at);
     for (const link of document.querySelectorAll(`a[href="${bundle}"]`)) {
-      link.href = bundle + '?v=' + version + '-guide33';
+      link.href = bundle + '?v=' + version + '-five-groups';
       if (link.hasAttribute('download')) {
-        link.download = `今彩539_每日總表_頻漏_次數_開獎至${data.cutoff.draw_date}.pdf`;
+        link.download = `今彩539_每日總表_頻漏_次數_五區球號對照表_開獎至${data.cutoff.draw_date}.pdf`;
       }
     }
     for (const card of cards) {

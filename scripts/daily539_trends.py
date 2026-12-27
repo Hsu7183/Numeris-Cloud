@@ -57,8 +57,10 @@ def collect_sources(root, draws, metadata, directory):
             records = json.loads((root/'reports/539-adjacent-source.json').read_text(encoding='utf-8'))
             prior = {r['draw_date']: r for r in records if r['draw_date'] <= cutoff}
             prior.update({r['draw_date']: r for r in history[:index]})
-            values = replay_counts(root, target, cutoff, prior.values(), inputs)
-            item = {'cutoff': cutoff, 'report_date': target, 'source_pdf': None}
+            values, groups = replay_counts(root, target, cutoff, prior.values(), inputs,
+                                           include_groups=True)
+            item = {'cutoff': cutoff, 'report_date': target, 'source_pdf': None,
+                    'five_groups': groups}
             put_counts(item, values, 'replayed_report')
             absent = [label for key, label in [('brief', 'AI快報'), ('california', '加州天天樂')]
                       if not inputs.get(key)]

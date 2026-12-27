@@ -8,7 +8,8 @@ import subprocess
 import tempfile
 
 from scripts.daily539_report_data import (
-    cooccurrence_extremes, figure_nine, longest_omission, omission_groups, whole_report_counts,
+    cooccurrence_extremes, figure_nine, longest_omission, omission_groups, star_pairs,
+    whole_report_counts,
 )
 
 
@@ -56,7 +57,7 @@ def legacy_counts(text):
     return Counter(entries)
 
 
-def replay_counts(root, target, cutoff, history, inputs):
+def replay_counts(root, target, cutoff, history, inputs, *, include_groups=False):
     """Isolated report replay using only available inputs dated for this issue."""
     from scripts.daily539_blank_report import calculate_blank_summaries
 
@@ -101,10 +102,19 @@ def replay_counts(root, target, cutoff, history, inputs):
         longest = longest_omission(draws, cutoff)
         co = cooccurrence_extremes(draws)
         pairs = co['high'] + co['low']
-    report = whole_report_counts(data, [], figure_nine(data['ranking']),
+    figure = figure_nine(data['ranking'])
+    report = whole_report_counts(data, [], figure,
                                  summaries['blank_summaries'], summaries['ai_brief'],
                                  {'draw': ca}, omission_groups(draws, cutoff), longest, pairs)
-    return {item['number']: item['count'] for item in report}
+    counts = {item['number']: item['count'] for item in report}
+    if not include_groups:
+        return counts
+    groups = [sorted({n for group in data[kind] for n in group['numbers']})
+              for kind in ('sim', 'real')]
+    groups.extend([[n for n, _ in star_pairs(data['ranking'])],
+                   [item['number'] for item in (longest or longest_omission(draws, cutoff))],
+                   figure['sorted_numbers']])
+    return counts, groups
 
 
 def replay_inputs(root, target, cutoff):
