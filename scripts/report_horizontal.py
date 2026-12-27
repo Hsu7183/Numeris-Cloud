@@ -13,6 +13,8 @@ from scripts.report_five_groups import (
     DAILY539, LOTTO649, ROOT, WINDOW, load_periods, panel_titles, panel_widths, register_fonts,
 )
 
+MIN_HITS = 4
+
 
 def horizontal_rows(periods, trend, game):
     """Count each printed circle, but count a main number only once across zones."""
@@ -37,7 +39,8 @@ def horizontal_rows(periods, trend, game):
 
 def draw_horizontal(path, periods, trend, game):
     rows = horizontal_rows(periods, trend, game)
-    full = [r for r in rows if r['count'] == game.picks]
+    recorded = [r for r in rows if r['count'] >= MIN_HITS]
+    zone_hits = [sum(len(r['groups'][j]) for r in recorded) for j in range(5)]
     lotto = game == LOTTO649
     name, noun = ('大樂透', '主號') if lotto else ('今彩539', '獎號')
     zones = panel_titles(panel_widths(periods, game)[3], short=True)
@@ -83,29 +86,30 @@ def draw_horizontal(path, periods, trend, game):
     text(right-65, 34, span, 12, thin, align='right')
     text(right, 34, '近 18 期', 11, 'Sheet', align='right')
     line(left, 49, right, 49, 1, 0)
-    text(left, 73, f'五區合併後，當期 {game.picks} 個{noun}全數出現', 14, 'SheetBold', align='left')
-    text(right, 74, f'{len(full)} 期  /  18 期     {len(full)/WINDOW:.1%}', 16, 'SheetBold', align='right')
-    note = '黑圈表示該區有命中，淡灰浮水印表示該區未命中。同號跨區只算一次。'
+    text(left, 73, f'五區合計命中 {MIN_HITS} 個以上不同{noun}的期別', 14, 'SheetBold', align='left')
+    text(right, 74, f'{len(recorded)} 期  /  {WINDOW} 期     {len(recorded)/WINDOW:.1%}', 16, 'SheetBold', align='right')
+    note = '黑圈表示該區命中，淡灰浮水印表示該區未命中。'
     text(left, 94, note + ('特別號不計。' if lotto else ''), 10, align='left')
-    text(right, 94, '圈數包含跨區重複的號碼', 9.5, align='right')
+    text(right, 94, '同一號碼跨區出現，命中數只算一次，圈數按各區分別累計。', 9.5, align='right')
 
     # Keep the same date-first layout even when only one draw qualifies.
-    edges = [left, left+83, left+121] + [
-        left+250+i*(right-left-288)/5 for i in range(6)] + [right]
+    zone_left, zone_right = left+223, right-70
+    edges = [left, left+69, left+107] + [
+        zone_left+i*(zone_right-zone_left)/5 for i in range(6)] + [right-35, right]
     centers = [(x+y)/2 for x, y in zip(edges, edges[1:])]
-    grid(edges, 110, 452, ['開獎日／期別', '原表列', f'{game.picks} 個{noun}', *zones, '圈數'])
-    row_count = max(6, len(full))
+    grid(edges, 110, 452, ['開獎日／期別', '原表列', f'{game.picks} 個{noun}', *zones, '命中數', '圈數'])
+    row_count = max(6, len(recorded))
     step = 315 / row_count
-    compact = step < 27
-    size = 9 if compact else 10.5
+    compact = step < 24
+    size = 9 if step < 20 else 10.5
     # Leave room between adjacent rings without shrinking the six-number type.
     radius = min(size * .79, (edges[4] - edges[3]) / (2 * game.picks) - .85)
-    if not full:
-        text(width/2, 284, f'近 18 期沒有同一期集齊 {game.picks} 個{noun}的紀錄', 15, 'SheetBold')
+    if not recorded:
+        text(width/2, 284, f'近 {WINDOW} 期沒有命中 {MIN_HITS} 個以上不同{noun}的紀錄', 15, 'SheetBold')
     else:
         for i in range(1, row_count):
             line(left, 137+i*step, right, 137+i*step)
-    for i, r in enumerate(full):
+    for i, r in enumerate(recorded):
         y = 137 + (i+.5)*step
         d = r['date']
         weekday = '一二三四五六日'[d.weekday()]
@@ -118,26 +122,38 @@ def draw_horizontal(path, periods, trend, game):
             text(edges[2]+part*(edges[3]-edges[2]), y+3.7, f'{ball:02}', 11, 'Helvetica-Bold')
             for j, group in enumerate(r['groups'], 3):
                 mark(edges[j]+part*(edges[j+1]-edges[j]), y, ball, ball in group, size, radius)
+        text(centers[-2], y+3.8, r['count'], 11, 'Helvetica-Bold')
         text(centers[-1], y+3.8, r['circles'], 11, 'Helvetica-Bold')
 
+    # Only total displayed draws. Merge the date, index and winning numbers
+    # so each zone's figure sits directly beneath its circles.
+    for x in [left, *edges[3:]]:
+        line(x, 452, x, 478, .8 if x in (left, right) else .5, .18)
+    line(left, 478, right, 478, .85, 0)
+    text((left+zone_left)/2, 469, f'各區命中合計（列入 {len(recorded)} 期）', 11.5, 'SheetBold')
+    totals = [*zone_hits, sum(r['count'] for r in recorded), sum(zone_hits)]
+    for x, total in zip(centers[3:], totals, strict=True):
+        text(x, 469.5, total, 13, 'Helvetica-Bold')
+
     # The complete chronological index also shows near misses and empty windows.
-    text(left, 477, f'每期不同{noun}數', 11, 'SheetBold', align='left')
-    text(right, 477, '下方圈起的期別為全部命中', 9.5, align='right')
+    text(left, 497, f'每期命中的不同{noun}數', 11, 'SheetBold', align='left')
+    text(right, 497, f'圈起的期別命中 {MIN_HITS} 個以上，已列入上表', 9.5, align='right')
     slot = (right-left)/WINDOW
     for i, row in enumerate(rows):
         x = left + (i+.5)*slot
-        text(x, 498, row['date'].strftime('%m/%d'), 9.5, thin)
-        if row['count'] == game.picks:
+        text(x, 514, row['date'].strftime('%m/%d'), 9.5, thin)
+        include = row['count'] >= MIN_HITS
+        if include:
             pdf.setStrokeGray(0)
             pdf.setLineWidth(.7)
-            pdf.circle(x, height-515, 9, stroke=1, fill=0)
-        text(x, 519, row['count'], 11, 'Helvetica-Bold' if row['count'] == game.picks else 'Helvetica')
-    line(left, 536, right, 536, .9, 0)
+            pdf.circle(x, height-529, 9, stroke=1, fill=0)
+        text(x, 533, row['count'], 11, 'Helvetica-Bold' if include else 'Helvetica')
+    line(left, 546, right, 546, .9, 0)
     distribution = Counter(row['count'] for row in rows)
-    text(left, 558, '近 18 期分布', 10.5, 'SheetBold', align='left')
+    text(left, 566, '近 18 期分布', 10.5, 'SheetBold', align='left')
     for i, n in enumerate(range(game.picks, -1, -1)):
         x = left+96+(i+.5)*(right-left-96)/(game.picks+1)
-        text(x, 558, f'{n} 個　{distribution[n]} 期', 10, 'SheetBold' if i == 0 else 'Sheet')
+        text(x, 566, f'{n} 個　{distribution[n]} 期', 10, 'SheetBold' if n >= MIN_HITS else 'Sheet')
     pdf.showPage()
     pdf.save()
 

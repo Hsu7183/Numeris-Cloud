@@ -1,6 +1,8 @@
 """Check printed horizontal coverage against the actual circles in the two source sheets."""
+from bisect import bisect_right
 from datetime import date, timedelta
 from hashlib import sha256
+from itertools import accumulate
 import json
 from pathlib import Path
 
@@ -13,6 +15,17 @@ from scripts.report_five_groups import DAILY539, LOTTO649, load_periods
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS = ROOT / 'docs/reports'
+
+
+def printed_totals(page):
+    """Read the five zone totals, distinct hit sum and total circle count."""
+    values = []
+    for args, op in page.get_contents().operations:
+        if op == b'Tm':
+            x, y = float(args[4]), float(page.mediabox.height) - float(args[5])
+        elif op == b'Tj' and x > 246 and 452 < y < 478:
+            values.append(int(str(args[0])))
+    return values
 
 
 @pytest.mark.parametrize('page_index,folder,game', [(0, 'daily539', DAILY539), (1, 'lotto649', LOTTO649)])
@@ -36,7 +49,10 @@ def test_horizontal_bundle_matches_source_circles(page_index, folder, game):
     source = PdfReader(directory / 'five-groups.pdf').pages[0]
     height = float(source.mediabox.height)
     row_height = (height - 99 - 91) / 21
-    printed = [[] for _ in rows]
+    widths = trend['five_groups']['columns']
+    cell = (float(source.mediabox.width) - 18 - 72) / sum(widths)
+    boundaries = [72 + n * cell for n in accumulate(widths[:-1])]
+    printed = [[set() for _ in widths] for _ in rows]
     curves = 0
     for args, op in source.get_contents().operations:
         if op == b'c':
@@ -46,19 +62,29 @@ def test_horizontal_bundle_matches_source_circles(page_index, folder, game):
         if op == b'Tj' and curves:
             if x >= 72 and 91 < y < 91 + 18 * row_height:
                 assert curves == 4
-                printed[int((y - 91) / row_height)].append(int(str(args[0])))
+                printed[int((y - 91) / row_height)][bisect_right(boundaries, x)].add(int(str(args[0])))
             curves = 0
-    for r, marked in zip(rows, printed):
-        assert r['circles'] == len(marked) and r['count'] == len(set(marked))
-        assert set(marked) == set().union(*r['groups'])
+    kept = []
+    totals = [0] * 5
+    distinct = 0
+    for r, marked in zip(rows, printed, strict=True):
+        count = len(set().union(*marked))
+        assert r['groups'] == marked
+        assert r['circles'] == sum(map(len, marked)) and r['count'] == count
+        if count >= 4:
+            kept.append(r)
+            distinct += count
+            for i, group in enumerate(marked):
+                totals[i] += len(group)
     text = page.extract_text()
-    full = [r for r in rows if r['count'] == game.picks]
-    assert f'{len(full)/18:.1%}' in text
+    assert f'{len(kept)/18:.1%}' in text
+    assert '各區命中合計' in text and '4 個以上' in text
+    assert printed_totals(page) == [*totals, distinct, sum(totals)]
     for r in rows:
-        assert (str(r['issue']) in text) == (r in full)
-    # A thin ring for every marked occurrence plus one for each full draw on the date strip.
+        assert (str(r['issue']) in text) == (r in kept)
+    # Each included draw gets one more ring on the date strip.
     curves = sum(op == b'c' for _, op in page.get_contents().operations)
-    assert curves == 4 * (sum(r['circles'] for r in full) + len(full))
+    assert curves == 4 * (sum(totals) + len(kept))
 
 
 @pytest.mark.parametrize('game', [DAILY539, LOTTO649])
@@ -68,14 +94,14 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
     main = list(range(1, game.picks + 1))
     for i in range(18):
         day = (date(2026, 12, 20) + timedelta(days=i)).isoformat()
-        # Repeated hits on 01 and a bonus number must not fill a missing main number.
-        group = main if i < matches else main[:-1]
+        # Three distinct hits plus repeated 01 and a bonus must never qualify.
+        group = main[:4] if i < matches else main[:3]
         periods.append(dict(day=day, actual=main, groups=[group, [1, 49], [1], [1], [1]]))
         draws.append(dict(date=day, draw_no=str(115000101 + i), actual_numbers=main,
                           special_numbers=[49]))
     trend = dict(cutoff=day, counts={'rows': draws})
     rows = horizontal_rows(periods, trend, game)
-    assert sum(r['count'] == game.picks for r in rows) == matches
+    assert sum(r['count'] >= 4 for r in rows) == matches
     assert all(49 not in set().union(*r['groups']) for r in rows)
     path = tmp_path / 'print.pdf'
     draw_horizontal(path, periods, trend, game)
@@ -86,6 +112,7 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
     text = page.extract_text()
     assert f'{matches/18:.1%}' in text
     assert sum(r['draw_no'] in text for r in draws) == matches
+    assert printed_totals(page) == [matches * n for n in (4, 1, 1, 1, 1, 4, 8)]
     assert ('特別號不計' in text) == (game == LOTTO649)
     operations = page.get_contents().operations
     assert not any(op in (b'rg', b'RG', b're') for _, op in operations)
@@ -102,12 +129,12 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
                 x, y = float(args[4]), float(page.mediabox.height) - float(args[5])
             elif op == b'Tj' and 137 < y < 452:
                 value = str(args[0])
-                if x < 106 and '/' in value:
+                if x < 92 and '/' in value:
                     dates.append(value)
-                elif 144 < x < 273:
+                elif 130 < x < 246:
                     assert font == '/Helvetica-Bold' and size == 11
                     winners.setdefault(y, []).append((x, value))
-                elif 273 < x < 781:
+                elif 246 < x < 749:
                     assert size == (9 if matches == 18 else 10.5)
                     zones.append(value)
         assert dates == [r['date'].strftime('%m/%d') for r in rows[:matches]]
