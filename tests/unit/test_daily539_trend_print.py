@@ -11,6 +11,7 @@ from scripts.report_trends import DAILY539, LOTTO649, original_rankings, trend_d
 
 TRENDS = Path(__file__).resolve().parents[2] / "docs/reports/daily539/trends"
 PALETTE = ['000000', '145ab4', 'a85a00', 'c42938', '7c2bbd']
+DATE_AND_COUNT_INK = '525252'
 
 
 def check_table(page, rows, balls, picks, score_history):
@@ -20,6 +21,7 @@ def check_table(page, rows, balls, picks, score_history):
     row_height = (bottom - 71) / 33
     guide = False
     marks, values, totals = {}, {}, []
+    date_ink, count_ink = [], []
     circles = set()
     fill = '000000'
     stroke, weight = 0, 1
@@ -46,12 +48,19 @@ def check_table(page, rows, balls, picks, score_history):
                 key = int((y-71)/row_height), int((x-76)/step)
                 assert key not in circles
                 circles.add(key)
+        elif op == b'Tf':
+            size = float(args[1])
         elif op == b'Tm':
             x, y = float(args[4]), height-float(args[5])
-        elif op == b'Tj' and x >= 76 and y >= 71:
-            if y >= bottom:
+        elif op == b'Tj' and abs(y-27) < .01 and size == 10.5:
+            date_ink.append(fill)
+        elif op == b'Tj' and 54 <= y < bottom and x < 76:
+            date_ink.append(fill)
+        elif op == b'Tj' and y >= bottom:
+            count_ink.append(fill)
+            if x >= 76:
                 totals.append(int(args[0]))
-                continue
+        elif op == b'Tj' and x >= 76 and y >= 71:
             key = int((y-71)/row_height), int((x-76)/step)
             if guide:
                 assert fill == 'bdbdbd'
@@ -59,6 +68,9 @@ def check_table(page, rows, balls, picks, score_history):
             else:
                 assert key not in values
                 values[key] = (str(args[0]), fill)
+    # Date range, two column headings, 30 draws and three write-in dates.
+    assert date_ink == [DATE_AND_COUNT_INK] * (1 + 2 + 2 * 33)
+    assert count_ink == [DATE_AND_COUNT_INK] * (1 + balls)
     assert marks == {(i-1, k): f'{k+1:02}' for i in (5, 10, 15, 20, 25, 30, 33) for k in range(balls)}
     expected, hits = {}, set()
     for i, row in enumerate(rows):
@@ -311,8 +323,8 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
                 counts[i][k] += int(hit)
     assert values == expected
     assert printed == ink
-    assert date_ink == ['525252'] * (2 * (len(periods) + len(writing)))
-    assert count_ink == ['525252'] * (1 + sum(widths))
+    assert date_ink == [DATE_AND_COUNT_INK] * (2 * (len(periods) + len(writing)))
+    assert count_ink == [DATE_AND_COUNT_INK] * (1 + sum(widths))
     assert by_column == [n for group in counts for n in group]
     assert totals == [sum(group) for group in counts]
     assert guides == [k + 1 for width in widths for k in range(width)] * 4
