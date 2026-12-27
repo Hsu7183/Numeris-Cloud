@@ -6,7 +6,7 @@ import unittest
 from collections import Counter
 from datetime import date, timedelta
 
-from scripts.daily649_trends import replay_inputs
+from scripts.daily649_trends import replay_inputs, simulate_by_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,6 +33,8 @@ class LottoDailyReportTests(unittest.TestCase):
         self.assertEqual(self.data['simN'], 18)
         self.assertEqual(self.data['seedDate'], cutoff.isoformat())
         self.assertEqual(self.data['seed'], 1120715 + (cutoff - date(2026, 12, 12)).days)
+        pending = sorted({n for g in self.data['sim'] for n in g['numbers']})
+        self.assertEqual(simulate_by_cutoff(ROOT, [cutoff.isoformat()]), {cutoff.isoformat(): pending})
         for offset in (1, 4):
             result, _ = replay_inputs(ROOT, history, (cutoff + timedelta(days=offset)).isoformat())
             self.assertEqual(result['sim'], self.data['sim'])
@@ -50,12 +52,24 @@ class LottoDailyReportTests(unittest.TestCase):
         self.assertNotEqual(examples[0]['sim'], examples[1]['sim'])
         self.assertEqual(examples[0]['real'], examples[1]['real'])
 
-    def test_legacy_replay_preserves_pre_draw_numbers(self):
+    def test_legacy_counts_keep_old_inputs_but_lotto_panel_recalculates(self):
         prior = [r for r in reversed(self.data['draws']) if r['draw_date'] < '2026-12-25']
-        result, _ = replay_inputs(ROOT, prior, '2026-12-25')
+        result, _ = replay_inputs(ROOT, prior, '2026-12-25', original_counts=True)
         self.assertEqual((result['simN'], result['seed']), (600, 20261025))
         self.assertEqual(sorted({n for g in result['sim'] for n in g['numbers']}),
                          [4, 7, 9, 13, 16, 21, 24, 28, 36, 39, 40, 44, 48])
+        panel, _ = replay_inputs(ROOT, prior, '2026-12-25')
+        self.assertEqual((panel['simN'], panel['seedDate']), (18, '2026-12-22'))
+        self.assertEqual(sorted({n for g in panel['sim'] for n in g['numbers']}),
+                         [2, 6, 10, 15, 23, 25, 29, 31, 32, 41, 44, 46])
+
+    def test_five_panel_simulation_is_independent_of_window_position(self):
+        dates = ['2026-10-23', '2026-11-10', '2026-12-22', '2026-12-25']
+        entries = simulate_by_cutoff(ROOT, dates)
+        self.assertEqual(entries[dates[0]], [1, 3, 6, 7, 8, 16, 25, 28, 31, 35, 46, 47])
+        self.assertEqual(entries[dates[2]], [2, 6, 10, 15, 23, 25, 29, 31, 32, 41, 44, 46])
+        self.assertEqual(len(set(map(tuple, entries.values()))), len(dates))
+        self.assertEqual(simulate_by_cutoff(ROOT, dates[1:]), {d: entries[d] for d in dates[1:]})
 
     def test_all_49_ranked_and_each_strategy_has_six_unique_balls(self):
         data = self.data

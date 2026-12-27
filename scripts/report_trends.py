@@ -366,6 +366,13 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
             'replayed_dates': [p['day'] for p in periods if p['replayed']],
             'rebuilt_omission_dates': [p['day'] for p in periods if p['rebuilt']],
         }
+        if game == LOTTO649:
+            data['five_groups']['simulation_by_date'] = {
+                p['day']: p['groups'][0] for p in periods
+            }
+            for row, period in zip(data['counts']['rows'][-len(periods):], periods):
+                if period['replayed']:
+                    sources[row['source_cutoff']]['five_groups'] = period['groups']
         writer=PdfWriter()
         for pdf in pages:
             if len(PdfReader(pdf).pages) != 1:

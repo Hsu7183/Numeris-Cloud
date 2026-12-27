@@ -238,10 +238,16 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     trend = json.loads((directory / 'latest.json').read_bytes())
     widths = panel_widths(periods, game)
     if game == LOTTO649:
+        from scripts.daily649_trends import simulate_by_cutoff
+
         assert widths[0] >= 13 and widths[1] >= 14 and widths[2:] == (10, 14, 9)
-        actual = json.loads((root / 'docs/data/649-history.json').read_bytes())['draws'][:18][::-1]
-        for row, draw in zip(periods, actual):
+        history = json.loads((root / 'docs/data/649-history.json').read_bytes())['draws'][:19][::-1]
+        simulated = simulate_by_cutoff(root, [d['draw_date'] for d in history[:-1]])
+        assert len(simulated) == 18
+        for row, prior, draw in zip(periods, history, history[1:]):
             assert row['day'] == draw['draw_date']
+            assert row['groups'][0] == simulated[prior['draw_date']]
+            assert row['groups'][0] == trend['five_groups']['simulation_by_date'][row['day']]
             assert row['actual'] == draw['numbers']
             assert not set(row['actual']).intersection(draw['special_numbers'])
     else:

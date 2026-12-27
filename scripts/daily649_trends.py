@@ -50,7 +50,26 @@ def lotto_cooccurrence(draws, cutoff):
     return result
 
 
-def replay_inputs(root, prior, target, brief=None, *, grids=False):
+def simulate_by_cutoff(root, cutoffs):
+    """Recalculate the first panel in one pass using only pre-draw dates."""
+    rows = json.loads(subprocess.check_output(
+        ['node', 'scripts/calculate_649_daily_report.cjs', '--simulation-cutoffs'],
+        input=json.dumps(cutoffs).encode(), cwd=root))
+    if ([r['seedDate'] for r in rows] != cutoffs or
+            len({r['seed'] for r in rows}) != len(cutoffs)):
+        raise ValueError('大樂透逐期模擬的日期或種子不正確')
+    result = {}
+    for row in rows:
+        groups = row['sim']
+        if (row['simN'] != 18 or len(groups) != 4 or
+                any(len(g['numbers']) != 6 or len(set(g['numbers'])) != 6 or
+                    not set(g['numbers']) <= set(range(1, 50)) for g in groups)):
+            raise ValueError('大樂透逐期模擬資料不完整')
+        result[row['seedDate']] = sorted({n for g in groups for n in g['numbers']})
+    return result
+
+
+def replay_inputs(root, prior, target, brief=None, *, grids=False, original_counts=False):
     """Give the report calculator only the 200 draws preceding this issue."""
     draws = list(reversed(prior[-200:]))
     if len(draws) != 200 or any(row['draw_date'] >= target for row in draws):
@@ -80,7 +99,8 @@ def replay_inputs(root, prior, target, brief=None, *, grids=False):
         }.items():
             (folder/(name+'.json')).write_text(json.dumps(content), encoding='utf-8')
         cmd = ['node', 'scripts/calculate_649_daily_report.cjs']
-        if cutoff < FIRST_ROLLING_SIMULATION_CUTOFF:
+        # Only re-create the old printed counts when reconstructing page 3.
+        if original_counts and cutoff < FIRST_ROLLING_SIMULATION_CUTOFF:
             cmd.append('--legacy-600')
         data = json.loads(subprocess.check_output(cmd, cwd=sandbox))
         tables = None
@@ -102,7 +122,7 @@ def replay_five_groups(root, prior, target):
 
 def replay_counts(root, prior, target, brief):
     """Replay the 200-draw grids and, for newer sheets, the separate pair window."""
-    data, tables = replay_inputs(root, prior, target, brief, grids=True)
+    data, tables = replay_inputs(root, prior, target, brief, grids=True, original_counts=True)
     draws = data['draws']
     cutoff = draws[0]['draw_date']
     pairs, longest = [], []

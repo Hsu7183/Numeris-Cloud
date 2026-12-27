@@ -14,7 +14,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from scripts.daily539_report_data import longest_omission
-from scripts.daily649_trends import FIRST_ROLLING_SIMULATION_CUTOFF
+from scripts.daily649_trends import simulate_by_cutoff
 from scripts.report_trends import (
     DAILY539, LOTTO649, hit_color, score_palette, validate_history, write_in_dates,
 )
@@ -92,8 +92,11 @@ def load_periods(root, trend=None, draws=None, snapshots=None, *, game=DAILY539)
     sources = trend['counts']['rows'][-WINDOW:]
     if len(sources) != WINDOW:
         raise ValueError('缺少近 18 期的原表索引')
+    previous = history[-WINDOW-1:-1]
+    if lotto:
+        simulations = simulate_by_cutoff(root, [r['draw_date'] for r in previous])
     periods = []
-    for source, prev, draw in zip(sources, history[-WINDOW-1:-1], history[-WINDOW:]):
+    for source, prev, draw in zip(sources, previous, history[-WINDOW:]):
         day = draw['draw_date']
         if (source['date'] != day or str(source['draw_no']) != str(draw['draw_no'])
                 or sorted(source['actual_numbers']) != sorted(draw['numbers'])
@@ -117,6 +120,10 @@ def load_periods(root, trend=None, draws=None, snapshots=None, *, game=DAILY539)
                 raise ValueError(f'{day} 缺少五區開獎前資料')
             groups = saved['five_groups']
             rebuilt = True
+        if lotto:
+            # Replace even archived or cached fixed numbers, without changing
+            # the historical originals used for the counts trend.
+            groups = [simulations[prev['draw_date']], *groups[1:]]
         if (len(groups) != 5 or not groups[0] or not groups[1] or len(groups[2]) != 10
                 or groups[3] != [g['number'] for g in gaps] or len(groups[4]) != 9
                 or any(len(set(group)) != len(group) or not set(group) <= set(range(1, game.balls + 1))
@@ -210,11 +217,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     label((left + weekday) / 2, header + 10.5, '日期', 8, 'SheetBold', DATE_AND_COUNT_GRAY)
     label((weekday + x0) / 2, header + 10.5, '星期', 8, 'SheetBold', DATE_AND_COUNT_GRAY)
     rule(weekday, header, weekday, totals_top, .45, .38)
-    sim_note = ''
-    if game == LOTTO649 and days[0] <= FIRST_ROLLING_SIMULATION_CUTOFF:
-        # Explain the repeated numbers until the last fixed-seed row rolls off.
-        change = date.fromisoformat(FIRST_ROLLING_SIMULATION_CUTOFF)
-        sim_note = f'{change:%m/%d} 後逐期更新'
+    sim_note = '逐期重算 18 期' if game == LOTTO649 else ''
     subtitles = (sim_note, '', '依球號由小到大', '漏期標右下', '')
     for j, (name, n) in enumerate(zip(names, widths)):
         start = x0 + j * group_w
@@ -283,8 +286,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
                     hits[j][k] += 1
                     ring(cx, cy, min((step - 1.2) / 2, 5.55 if j == 3 and guide else 5.85))
                     font_size = min(8.4, (step - 1.2) * .74)
-                    # The five selections are frozen before the draw. Only the
-                    # ink of the winning digits uses that day's closing score.
+                    # Only the ink of the winning digits uses the closing score.
                     label(cx, cy + font_size * .35, f'{number:02}', font_size, 'Helvetica-Bold',
                           color=hit_color(palette, scores[day][number - 1]))
                 else:
@@ -307,7 +309,13 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
 
     rebuilt = sum(p['rebuilt'] for p in periods)
     replayed = sum(p['replayed'] for p in periods)
-    if replayed:
+    if game == LOTTO649:
+        note = '模擬依前期開獎日逐列重算'
+        if replayed:
+            note += f'，其餘四區回推 {replayed} 期'
+        if rebuilt > replayed:
+            note += f'，另補 {rebuilt - replayed} 期遺漏'
+    elif replayed:
         note = f'依開獎前資料回推 {replayed} 期五區球號'
         if rebuilt > replayed:
             note += f'，另 {rebuilt - replayed} 期補算遺漏排名'
