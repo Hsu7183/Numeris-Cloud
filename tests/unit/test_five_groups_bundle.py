@@ -8,10 +8,50 @@ from pypdf import PdfReader
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfgen.canvas import Canvas
 
-from scripts.build_five_groups_bundle import build_five_groups_bundle
+from scripts.build_five_groups_bundle import build_five_groups_bundle, build_four_page_bundle
 
 
 REPORTS = Path(__file__).resolve().parents[2] / 'docs' / 'reports'
+
+
+def test_four_page_print_order_and_independent_dates():
+    path = REPORTS / 'five-groups-all.pdf'
+    manifest = json.loads(path.with_suffix('.json').read_bytes())
+    assert manifest['version'] == sha256(path.read_bytes()).hexdigest()[:16]
+    pdf = PdfReader(path)
+    assert len(pdf.pages) == len(pdf.outline) == 4
+    for game, folder in enumerate(('daily539', 'lotto649')):
+        directory = REPORTS / folder / 'trends'
+        cutoff = json.loads((directory / 'latest.json').read_bytes())['cutoff']
+        assert manifest['cutoffs'][folder] == cutoff
+        for kind, file in enumerate(('five-groups.pdf', 'five-groups-horizontal.pdf')):
+            index = game * 2 + kind
+            original = PdfReader(directory / file)
+            page = pdf.pages[index]
+            assert (round(page.mediabox.width), round(page.mediabox.height)) == (842, 595)
+            assert page.get_contents().get_data() == original.pages[0].get_contents().get_data()
+            assert pdf.get_destination_page_number(pdf.outline[index]) == index
+            assert pdf.outline[index].title == original.metadata.title.replace(cutoff, '開獎至 ' + cutoff)
+
+
+def test_four_page_print_rejects_a_stale_horizontal_sheet(tmp_path):
+    import shutil
+    reports = tmp_path / 'docs/reports'
+    for game in ('daily539', 'lotto649'):
+        folder = reports / game / 'trends'
+        folder.mkdir(parents=True)
+        for file in ('latest.json', 'five-groups.pdf', 'five-groups-horizontal.pdf'):
+            shutil.copyfile(REPORTS / game / 'trends' / file, folder / file)
+    path = build_four_page_bundle(tmp_path)
+    manifest = path.with_suffix('.json')
+    good = path.read_bytes(), manifest.read_bytes()
+    stale = Canvas(str(folder / 'five-groups-horizontal.pdf'), pagesize=landscape(A4))
+    stale.setTitle('大樂透｜五區橫向核對紀錄｜2000-01-01')
+    stale.drawString(20, 20, 'old')
+    stale.save()
+    with pytest.raises(ValueError, match='Invalid five-group sheet'):
+        build_four_page_bundle(tmp_path)
+    assert (path.read_bytes(), manifest.read_bytes()) == good
 
 
 def test_published_pair_matches_both_fourth_pages():

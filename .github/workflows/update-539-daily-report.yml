@@ -67,6 +67,7 @@ jobs:
           git add docs/reports/daily539 docs/data/california-daily.json docs/reports/539-6-months docs/data/539-aibrief.json docs/data/539-aibrief-status.json
           git add -- docs/reports/five-groups.pdf docs/reports/five-groups.json
           git add -- docs/reports/five-groups-horizontal.pdf docs/reports/five-groups-horizontal.json
+          git add -- docs/reports/five-groups-all.pdf docs/reports/five-groups-all.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(report): refresh daily 539 A4 report"
             git pull --rebase origin main

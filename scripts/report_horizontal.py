@@ -9,7 +9,7 @@ import tempfile
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfgen.canvas import Canvas
 
-from scripts.build_five_groups_bundle import build_five_groups_bundle, SHEETS
+from scripts.build_five_groups_bundle import build_five_groups_bundle, build_four_page_bundle, SHEETS
 from scripts.report_five_groups import (
     DAILY539, LOTTO649, ROOT, WINDOW, load_periods, panel_widths, register_fonts,
 )
@@ -177,7 +177,9 @@ def rebuild(root: Path = ROOT):
             staged.append((path, directory/'five-groups-horizontal.pdf'))
         for path, target in staged:
             path.replace(target)
-    return build_five_groups_bundle(root, horizontal=True)
+    pair = build_five_groups_bundle(root, horizontal=True)
+    build_four_page_bundle(root)
+    return pair
 
 
 if __name__ == '__main__':

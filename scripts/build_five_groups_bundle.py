@@ -1,4 +1,4 @@
-"""Pair the latest five-group sheets or horizontal checks in game order."""
+"""Publish the two sheet pairs and the four-page printout in game order."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -8,12 +8,22 @@ from pypdf import PdfReader, PdfWriter
 
 
 SHEETS = (('daily539', '今彩539'), ('lotto649', '大樂透'))
+COMPARISON = ('five-groups.pdf', '五區球號對照表')
+HORIZONTAL = ('five-groups-horizontal.pdf', '五區橫向核對紀錄')
 
 
 def build_five_groups_bundle(root: Path, *, horizontal=False) -> Path:
+    sheet = HORIZONTAL if horizontal else COMPARISON
+    return _publish(root, sheet[0], (sheet,))
+
+
+def build_four_page_bundle(root: Path) -> Path:
+    return _publish(root, 'five-groups-all.pdf', (COMPARISON, HORIZONTAL))
+
+
+def _publish(root, filename, sheets):
     reports = root / 'docs' / 'reports'
-    title = '五區橫向核對紀錄' if horizontal else '五區球號對照表'
-    target = reports / ('five-groups-horizontal.pdf' if horizontal else 'five-groups.pdf')
+    target = reports / filename
     writer = PdfWriter()
     dates = {}
     contents = []
@@ -21,19 +31,22 @@ def build_five_groups_bundle(root: Path, *, horizontal=False) -> Path:
         directory = reports / folder / 'trends'
         data = json.loads((directory / 'latest.json').read_bytes())
         cutoff = data['cutoff']
-        source = PdfReader(directory / target.name)
-        if (len(source.pages) != 1 or data['five_groups']['end'] != cutoff
-                or source.metadata.title != f'{name}｜{title}｜{cutoff}'):
-            raise ValueError(f'Invalid five-group sheet for {name} on {cutoff}')
-        page = source.pages[0]
-        if (round(page.mediabox.width), round(page.mediabox.height)) != (842, 595):
-            raise ValueError(f'Expected landscape A4 for {name}')
         dates[folder] = cutoff
-        contents.append(page.get_contents().get_data())
-        writer.add_page(page)
-        writer.add_outline_item(f'{name}｜開獎至 {cutoff}', len(contents) - 1)
+        for source_file, title in sheets:
+            source = PdfReader(directory / source_file)
+            if (len(source.pages) != 1 or data['five_groups']['end'] != cutoff
+                    or source.metadata.title != f'{name}｜{title}｜{cutoff}'):
+                raise ValueError(f'Invalid five-group sheet for {name} on {cutoff}: {source_file}')
+            page = source.pages[0]
+            if (round(page.mediabox.width), round(page.mediabox.height)) != (842, 595):
+                raise ValueError(f'Expected landscape A4 for {name}')
+            contents.append(page.get_contents().get_data())
+            writer.add_page(page)
+            label = f'{name}｜{title}' if len(sheets) > 1 else name
+            writer.add_outline_item(f'{label}｜開獎至 {cutoff}', len(contents) - 1)
 
-    writer.add_metadata({'/Title': f'今彩539、大樂透｜{title}'})
+    titles = '、'.join(title for _, title in sheets)
+    writer.add_metadata({'/Title': f'今彩539、大樂透｜{titles}'})
     # Check the finished file before replacing the last printable version.
     (root / 'outputs').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root / 'outputs') as tmp:
@@ -50,5 +63,11 @@ def build_five_groups_bundle(root: Path, *, horizontal=False) -> Path:
     return target
 
 
+def build_print_bundles(root: Path) -> Path:
+    build_five_groups_bundle(root)
+    build_five_groups_bundle(root, horizontal=True)
+    return build_four_page_bundle(root)
+
+
 if __name__ == '__main__':
-    print(build_five_groups_bundle(Path(__file__).resolve().parents[1]))
+    print(build_print_bundles(Path(__file__).resolve().parents[1]))

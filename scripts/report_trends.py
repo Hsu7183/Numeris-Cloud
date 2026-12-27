@@ -13,7 +13,7 @@ import tempfile
 from pypdf import PdfReader, PdfWriter
 from typing import NamedTuple
 
-from scripts.build_five_groups_bundle import build_five_groups_bundle
+from scripts.build_five_groups_bundle import build_print_bundles
 from scripts.daily539_report_data import choose_target_date
 
 
@@ -415,7 +415,6 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
             file.replace(directory/file.name)
         archive=directory/'archive';archive.mkdir(exist_ok=True)
         shutil.copyfile(directory/'latest-with-trends.pdf',archive/(metadata['report_date']+'.pdf'))
-    build_five_groups_bundle(root)
-    build_five_groups_bundle(root, horizontal=True)
+    build_print_bundles(root)
     print('30-draw trends:',{k:data[k]['verified_rows'] for k in ('frequency','counts')})
     return data
