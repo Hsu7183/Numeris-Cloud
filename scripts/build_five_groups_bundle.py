@@ -1,4 +1,4 @@
-"""Publish the two latest five-group sheets in a single A4 print job."""
+"""Pair the latest five-group sheets or horizontal checks in game order."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,9 +10,10 @@ from pypdf import PdfReader, PdfWriter
 SHEETS = (('daily539', '今彩539'), ('lotto649', '大樂透'))
 
 
-def build_five_groups_bundle(root: Path) -> Path:
+def build_five_groups_bundle(root: Path, *, horizontal=False) -> Path:
     reports = root / 'docs' / 'reports'
-    target = reports / 'five-groups.pdf'
+    title = '五區橫向核對紀錄' if horizontal else '五區球號對照表'
+    target = reports / ('five-groups-horizontal.pdf' if horizontal else 'five-groups.pdf')
     writer = PdfWriter()
     dates = {}
     contents = []
@@ -20,9 +21,9 @@ def build_five_groups_bundle(root: Path) -> Path:
         directory = reports / folder / 'trends'
         data = json.loads((directory / 'latest.json').read_bytes())
         cutoff = data['cutoff']
-        source = PdfReader(directory / 'five-groups.pdf')
+        source = PdfReader(directory / target.name)
         if (len(source.pages) != 1 or data['five_groups']['end'] != cutoff
-                or source.metadata.title != f'{name}｜五區球號對照表｜{cutoff}'):
+                or source.metadata.title != f'{name}｜{title}｜{cutoff}'):
             raise ValueError(f'Invalid five-group sheet for {name} on {cutoff}')
         page = source.pages[0]
         if (round(page.mediabox.width), round(page.mediabox.height)) != (842, 595):
@@ -32,7 +33,7 @@ def build_five_groups_bundle(root: Path) -> Path:
         writer.add_page(page)
         writer.add_outline_item(f'{name}｜開獎至 {cutoff}', len(contents) - 1)
 
-    writer.add_metadata({'/Title': '今彩539、大樂透｜五區球號對照表'})
+    writer.add_metadata({'/Title': f'今彩539、大樂透｜{title}'})
     # Check the finished file before replacing the last printable version.
     (root / 'outputs').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root / 'outputs') as tmp:

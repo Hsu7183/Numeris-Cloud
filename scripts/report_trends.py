@@ -366,6 +366,8 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
         pdf = stage/'five-groups.pdf'
         draw_sheet(pdf, periods, writing, game=game, stats=stats, scores=data['scores_by_draw_date'],
                    bands=data['score_colors'])
+        from scripts.report_horizontal import draw_horizontal
+        draw_horizontal(stage/'five-groups-horizontal.pdf', periods, data, game)
         pages.append(pdf)
         titles.append('五區球號對照表')
         data['five_groups'] = {
@@ -414,5 +416,6 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
         archive=directory/'archive';archive.mkdir(exist_ok=True)
         shutil.copyfile(directory/'latest-with-trends.pdf',archive/(metadata['report_date']+'.pdf'))
     build_five_groups_bundle(root)
+    build_five_groups_bundle(root, horizontal=True)
     print('30-draw trends:',{k:data[k]['verified_rows'] for k in ('frequency','counts')})
     return data
