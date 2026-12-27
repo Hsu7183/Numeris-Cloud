@@ -13,6 +13,7 @@ on:
       - "docs/index.html"
       - "docs/home.css"
       - "scripts/build_539_daily_report.py"
+      - "scripts/build_five_groups_bundle.py"
       - "scripts/daily539_trends.py"
       - "scripts/daily539_trend_replay.py"
       - "scripts/export_daily539_static.py"
@@ -88,6 +89,7 @@ jobs:
           git add docs/lotto649 docs/data/lotto649.json docs/reports/lotto649
           git add docs/data/649-*.json reports/649-adjacent-source.json
           git add docs/reports/daily539 docs/data/california-daily.json docs/reports/539-6-months
+          git add -- docs/reports/five-groups.pdf docs/reports/five-groups.json
           git diff --cached --quiet && exit 0
           git commit -m "chore(data): update Daily 539 statistics"
           git pull --rebase --autostash origin main
