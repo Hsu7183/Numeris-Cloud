@@ -21,6 +21,52 @@
   "seedDate": "2026-12-25",
   "seedBase": 1120715,
   "seedEpoch": "2026-12-12",
+  "sim": [
+    {
+      "strategy": "hot",
+      "numbers": [
+        5,
+        27,
+        6,
+        43,
+        2,
+        41
+      ]
+    },
+    {
+      "strategy": "cold",
+      "numbers": [
+        23,
+        29,
+        28,
+        17,
+        15,
+        19
+      ]
+    },
+    {
+      "strategy": "overdue",
+      "numbers": [
+        23,
+        29,
+        28,
+        17,
+        15,
+        19
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "numbers": [
+        5,
+        27,
+        6,
+        43,
+        23,
+        29
+      ]
+    }
+  ],
   "realCount": 2199,
   "windowStart": {
     "issue": "115000100",
@@ -479,52 +525,6 @@
       "score": 0
     }
   ],
-  "sim": [
-    {
-      "strategy": "hot",
-      "numbers": [
-        5,
-        27,
-        6,
-        43,
-        2,
-        41
-      ]
-    },
-    {
-      "strategy": "cold",
-      "numbers": [
-        23,
-        29,
-        28,
-        17,
-        15,
-        19
-      ]
-    },
-    {
-      "strategy": "overdue",
-      "numbers": [
-        23,
-        29,
-        28,
-        17,
-        15,
-        19
-      ]
-    },
-    {
-      "strategy": "hybrid",
-      "numbers": [
-        5,
-        27,
-        6,
-        43,
-        23,
-        29
-      ]
-    }
-  ],
   "real": [
     {
       "strategy": "hot",
@@ -618,7 +618,7 @@
       "star": 7
     }
   ],
-  "generated_at": "2026-12-27T14:40:24.585444+08:00",
+  "generated_at": "2026-12-27T15:04:37.149766+08:00",
   "figure_nine": {
     "columns": [
       {
