@@ -173,12 +173,9 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     totals_top, group_top = bottom - 37, bottom - 19
     row_h = (totals_top - body) / len(days)
     weekday, x0 = left + 34, left + 54
-    # Lotto allocates equal space to each numbered cell. Daily 539 keeps
-    # equal panel widths. Use the same grid for labels, rules, hits and totals.
-    weights = widths if game == LOTTO649 else (1,) * len(widths)
-    unit = (right - x0) / sum(weights)
-    edges = [x0 + unit * k for k in accumulate(weights, initial=0)]
-    steps = [unit * weight / n for weight, n in zip(weights, widths)]
+    # Every numbered cell uses one shared width, including the hit totals.
+    step = (right - x0) / sum(widths)
+    edges = [x0 + step * k for k in accumulate(widths, initial=0)]
     title = '五區球號對照表'
     c = canvas.Canvas(str(path), pagesize=(width, height), pageCompression=1)
     c.setTitle(lottery + '｜' + title + '｜' + periods[-1]['day'])
@@ -227,7 +224,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     order_note = '由小到大' if game == LOTTO649 else '依球號由小到大'
     subtitles = (sim_note, '', order_note, '漏期標右下', '')
     for j, (name, n) in enumerate(zip(names, widths)):
-        start, step = edges[j], steps[j]
+        start = edges[j]
         center = (start + edges[j+1]) / 2
         if subtitles[j]:
             # Keep the instructions on the same line as their panel title.
@@ -272,7 +269,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
               9.5, 'SheetBold', DATE_AND_COUNT_GRAY)
         p = periods[i] if i < WINDOW else None
         for j, n in enumerate(widths):
-            start, step = edges[j], steps[j]
+            start = edges[j]
             values = p['groups'][j] if p else []
             for k in range(n):
                 x = start + k * step
@@ -306,7 +303,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     label((left + x0) / 2, totals_top + 12.3, '各欄命中', 9, 'SheetBold', DATE_AND_COUNT_GRAY)
     label((left + x0) / 2, group_top + 13, '各區合計', 9, 'SheetBold')
     for j, counts in enumerate(hits):
-        start, step = edges[j], steps[j]
+        start = edges[j]
         for k, count in enumerate(counts):
             label(start + (k + .5) * step, totals_top + 12.4,
                   count, 9.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)

@@ -229,7 +229,7 @@ def check_prints(directory, balls, picks):
             check_table(page, rows, balls, picks, scores)
 
 
-def check_panel_grid(page, widths, game):
+def check_panel_grid(page, widths):
     """Check the printed column lines and full-height group boundaries."""
     left, right = 72, float(page.mediabox.width) - 18
     boundaries, lines = [], []
@@ -243,13 +243,10 @@ def check_panel_grid(page, widths, game):
             lines.append(x)
             if y == 18:
                 boundaries.append(x)
-    if game == LOTTO649:
-        step = (right - left) / sum(widths)
-        assert sorted(lines) == pytest.approx(
-            [left + i * step for i in range(sum(widths) + 1)], abs=.001)
-        expected = [left + i * step for i in accumulate(widths, initial=0)]
-    else:
-        expected = [left + (right - left) * i / 5 for i in range(6)]
+    step = (right - left) / sum(widths)
+    assert sorted(lines) == pytest.approx(
+        [left + i * step for i in range(sum(widths) + 1)], abs=.001)
+    expected = [left + i * step for i in accumulate(widths, initial=0)]
     assert sorted(boundaries) == pytest.approx(expected, abs=.001)
 
 
@@ -287,7 +284,7 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     single = PdfReader(directory / 'five-groups.pdf')
     assert len(single.pages) == 1
     assert page.get_contents().get_data() == single.pages[0].get_contents().get_data()
-    check_panel_grid(page, widths, game)
+    check_panel_grid(page, widths)
     assert (directory / 'five-groups.png').is_file()
     values, by_column, totals, guides = [], [], [], []
     # Capture ink where the PDF paints each number, including black text
