@@ -60,6 +60,8 @@ jobs:
         run: python -m scripts.build_539_daily_report
       - name: 更新6個月開獎號碼表
         run: python -m scripts.build_539_monthly_sheet --months 6 --publish
+      - name: 逐頁核對今彩539與大樂透十頁細字版 PDF
+        run: python -m scripts.verify_all_reports
       - name: 儲存報表
         run: |
           git config user.name "github-actions[bot]"

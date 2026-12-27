@@ -107,3 +107,4 @@ if __name__ == '__main__':
         options = ['--deliver-649'] if '--deliver-649' in sys.argv else []
         subprocess.run([sys.executable, '-m', 'scripts.update_649_local_report', *options],
                        cwd=ROOT, check=True)
+    subprocess.run([sys.executable, '-m', 'scripts.verify_all_reports'], cwd=ROOT, check=True)

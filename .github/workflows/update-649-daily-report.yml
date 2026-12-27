@@ -58,6 +58,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: 同步官方大樂透、AI快報與開獎日A4總表
         run: python -m scripts.update_649_local_report
+      - name: 逐頁核對今彩539與大樂透十頁細字版 PDF
+        run: python -m scripts.verify_all_reports
       - name: 儲存報表
         run: |
           git config user.name "github-actions[bot]"
