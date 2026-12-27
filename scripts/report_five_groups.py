@@ -14,7 +14,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from scripts.daily539_report_data import longest_omission
-from scripts.report_trends import DAILY539, LOTTO649, validate_history, write_in_dates
+from scripts.report_trends import (
+    DAILY539, LOTTO649, hit_color, score_palette, validate_history, write_in_dates,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 WINDOW = 18
@@ -147,7 +149,8 @@ def register_fonts():
     return 'Helvetica'
 
 
-def draw_sheet(path, periods, writing, *, game=DAILY539):
+def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
+    palette = score_palette(bands)
     widths = panel_widths(periods, game)
     names = list(NAMES)
     names[3] = f'最後遺漏 {widths[3]} 名'
@@ -167,8 +170,11 @@ def draw_sheet(path, periods, writing, *, game=DAILY539):
     c.setAuthor('Numeris')
 
     # Coordinates are measured from the upper left in PDF points.
-    def label(x, y, value, size, font='Helvetica', gray=0, align='center'):
-        c.setFillGray(gray)
+    def label(x, y, value, size, font='Helvetica', gray=0, align='center', *, color=None):
+        if color is None:
+            c.setFillGray(gray)
+        else:
+            c.setFillColor(color)
         c.setFont(font, size)
         method = {'left': c.drawString, 'center': c.drawCentredString, 'right': c.drawRightString}
         method[align](x, height - y, str(value))
@@ -192,10 +198,12 @@ def draw_sheet(path, periods, writing, *, game=DAILY539):
     label(right, 27, '近 18 期開獎紀錄  ＋  3 期手寫', 10, 'SheetBold', align='right')
 
     ring(left + 4.5, 41.5, 4.1)
-    key = ('圈內為當期開出的 6 個主號，特別號不計。' if game == LOTTO649
-           else '圈內為當期開出的球號。')
-    label(left + 14, 44.5, key + '每 5 列左上角的淺灰數字為欄號。',
-          8.5, 'Sheet', align='left')
+    key = '當期主號，特別號不計' if game == LOTTO649 else '當期獎號'
+    key += '　｜　每 5 列的淺灰數字為欄號'
+    label(left + 14, 44.5, key, 8.5, 'Sheet', align='left')
+    label(right - 212, 44.5, '命中球號開獎後分色', 8.5, 'SheetBold', align='right')
+    for idx, (_, name, color) in enumerate(palette):
+        label(right - 184 + idx * 43, 44.5, name, 8.5, 'SheetBold', color=color)
     label((left + x0) / 2, top + 16, '開獎日', 11, 'SheetBold')
     label((left + weekday) / 2, header + 10.5, '日期', 8, 'SheetBold')
     label((weekday + x0) / 2, header + 10.5, '星期', 8, 'SheetBold')
@@ -268,7 +276,10 @@ def draw_sheet(path, periods, writing, *, game=DAILY539):
                     hits[j][k] += 1
                     ring(cx, cy, min((step - 1.2) / 2, 5.55 if j == 3 and guide else 5.85))
                     font_size = min(8.4, (step - 1.2) * .74)
-                    label(cx, cy + font_size * .35, f'{number:02}', font_size, 'Helvetica-Bold')
+                    # The five selections are frozen before the draw. Only the
+                    # ink of the winning digits uses that day's closing score.
+                    label(cx, cy + font_size * .35, f'{number:02}', font_size, 'Helvetica-Bold',
+                          color=hit_color(palette, scores[day][number - 1]))
                 else:
                     font_size = min(8.6, step * .75)
                     label(cx, cy + min(3, font_size * .35), f'{number:02}', font_size, light_font)
@@ -290,17 +301,18 @@ def draw_sheet(path, periods, writing, *, game=DAILY539):
     rebuilt = sum(p['rebuilt'] for p in periods)
     replayed = sum(p['replayed'] for p in periods)
     if replayed:
-        note = f'依開獎前資料回推 {replayed} 期五區球號，其餘採原表。'
+        note = f'依開獎前資料回推 {replayed} 期五區球號'
         if rebuilt > replayed:
-            note += f'另有 {rebuilt - replayed} 期補算遺漏排名。'
+            note += f'，另 {rebuilt - replayed} 期補算遺漏排名'
     else:
-        note = '依開獎前原表填入，去重後不足欄數時留白。'
+        note = '依開獎前原表填入，去重後不足欄數時留白'
         if rebuilt:
-            note += f'有 {rebuilt} 期的遺漏排名依當時開獎紀錄回推。'
+            note += f'，{rebuilt} 期補算遺漏排名'
     if extra:
         note = '　'.join(extra)
-    if pdfmetrics.stringWidth(note, 'SheetBold', 8.5) > right - left - 290:
+    note_right = right - 312
+    if pdfmetrics.stringWidth(key + note, 'Sheet', 8.5) > note_right - left - 28:
         raise ValueError('超出欄位的附註太長，請檢查原表')
-    label(right, 44.5, note, 8.5, 'Sheet', .18, 'right')
+    label(note_right, 44.5, note, 8.5, 'Sheet', .18, 'right')
     c.showPage()
     c.save()

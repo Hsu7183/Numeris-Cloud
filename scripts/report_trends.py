@@ -193,10 +193,18 @@ def score_history(draws, metadata, game):
     return scores
 
 
+def score_palette(bands):
+    from reportlab.lib.colors import HexColor
+    return [(band['minimum'], band['label'], HexColor(band['foreground'])) for band in bands]
+
+
+def hit_color(palette, score):
+    return next(rgb for cutoff, _, rgb in palette if score >= cutoff)
+
+
 def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days, scores, bands):
     from reportlab.pdfgen import canvas
     from reportlab.lib.pagesizes import A4, landscape
-    from reportlab.lib.colors import HexColor
     from scripts.report_five_groups import register_fonts
 
     light = register_fonts()
@@ -212,7 +220,7 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days,
     days = [row['date'] for row in rows] + writing_days
     row_h = (totals_top - body) / len(days)
     step = (right - x0) / game.balls
-    palette = [(band['minimum'], band['label'], HexColor(band['foreground'])) for band in bands]
+    palette = score_palette(bands)
 
     def text(x, y, value, size, font='Sheet', align='center', color=None):
         if color is None:
@@ -302,8 +310,7 @@ def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days,
             cx = x0 + (col + .5) * step + (1.45 if guide else 0)
             cy = y + row_h/2 + (.95 if guide else 0)
             if hit:
-                score = scores[day][ball - 1]
-                color = next(rgb for cutoff, _, rgb in palette if score >= cutoff)
+                color = hit_color(palette, scores[day][ball - 1])
                 ring(cx, cy, 5.35 if guide else 5.95)
             size = (7.8 if hit else 8.1) if guide else (8.5 if hit else 9.1)
             text(cx, cy + size * .35, f'{ball:02}', size,
@@ -348,7 +355,8 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
         from scripts.report_five_groups import load_periods, draw_sheet, panel_widths
         periods, writing = load_periods(root, data, draws, sources, game=game)
         pdf = stage/'five-groups.pdf'
-        draw_sheet(pdf, periods, writing, game=game)
+        draw_sheet(pdf, periods, writing, game=game, scores=data['scores_by_draw_date'],
+                   bands=data['score_colors'])
         pages.append(pdf)
         titles.append('五區球號對照表')
         data['five_groups'] = {

@@ -10,6 +10,7 @@ from scripts.report_trends import DAILY539, LOTTO649, original_rankings, trend_d
 
 
 TRENDS = Path(__file__).resolve().parents[2] / "docs/reports/daily539/trends"
+PALETTE = ['000000', '145ab4', 'a85a00', 'c42938', '7c2bbd']
 
 
 def check_table(page, rows, balls, picks, score_history):
@@ -17,7 +18,6 @@ def check_table(page, rows, balls, picks, score_history):
     bottom = height - 36
     step = (width - 18 - 76) / balls
     row_height = (bottom - 71) / 33
-    palette = ['000000', '145ab4', 'a85a00', 'c42938', '7c2bbd']
     guide = False
     marks, values, totals = {}, {}, []
     circles = set()
@@ -69,7 +69,7 @@ def check_table(page, rows, balls, picks, score_history):
             hit = ball in row['actual_numbers']
             if hit:
                 hits.add((i, k))
-            color = palette[min(4, int(scores[ball-1]))] if hit else '000000'
+            color = PALETTE[min(4, int(scores[ball-1]))] if hit else '000000'
             expected[i, k] = (f'{ball:02}', color)
         assert [ranking[pos-1] for pos in row['positions_by_ball']] == row['actual_numbers']
     assert values == expected
@@ -246,6 +246,35 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     assert page.get_contents().get_data() == single.pages[0].get_contents().get_data()
     assert (directory / 'five-groups.png').is_file()
     values, by_column, totals, guides = [], [], [], []
+    # Capture ink where the PDF paints each number, including black text
+    # immediately after a colored hit. A circle consists of four arcs.
+    printed = []
+    fill, stroke, weight = '000000', 0, 1
+    arcs = 0
+    height = float(page.mediabox.height)
+    for args, op in page.get_contents().operations:
+        if op == b'G':
+            stroke = float(args[0])
+        elif op == b'RG':
+            raise AssertionError('The outline must stay black')
+        elif op == b'w':
+            weight = float(args[0])
+        elif op == b'c':
+            assert stroke == 0 and weight == .5
+            arcs += 1
+        elif op == b'rg':
+            fill = ''.join(f'{round(float(v)*255):02x}' for v in args)
+        elif op == b'g':
+            fill = f'{round(float(args[0])*255):02x}' * 3
+        elif op == b'Tf':
+            size = float(args[1])
+        elif op == b'Tm':
+            x, y = float(args[4]), height - float(args[5])
+            if y < 91:
+                arcs = 0  # Ignore the example circle above the table.
+        elif op == b'Tj' and x >= 72 and 91 < y < height - 55 and size > 6:
+            printed.append((fill, arcs))
+            arcs = 0
 
     def visit(text, matrix, position, font, size):
         value = text.strip()
@@ -263,15 +292,18 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
 
     text = page.extract_text(visitor_text=visit)
     assert '五區球號對照表' in text and trend['cutoff'].replace('-', '/') in text
-    expected = []
+    expected, ink = [], []
     counts = [[0] * width for width in widths]
     for period in periods:
+        scores = trend['scores_by_draw_date'][period['day']]
         for i, group in enumerate(period['groups']):
             for k, ball in enumerate(group[:widths[i]]):
                 hit = ball in period['actual']
                 expected.append((ball, hit))
+                ink.append((PALETTE[min(4, int(scores[ball-1]))], 4) if hit else ('000000', 0))
                 counts[i][k] += int(hit)
     assert values == expected
+    assert printed == ink
     assert by_column == [n for group in counts for n in group]
     assert totals == [sum(group) for group in counts]
     assert guides == [k + 1 for width in widths for k in range(width)] * 4
