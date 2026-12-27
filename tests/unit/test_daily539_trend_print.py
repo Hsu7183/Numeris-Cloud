@@ -165,7 +165,7 @@ def check_prints(directory, balls, picks):
     scheduled = data["write_in_dates"]
     assert len(scheduled) == 3 and data["cutoff"] < scheduled[0] < scheduled[1] < scheduled[2]
     bundle = PdfReader(directory / "latest-with-trends.pdf")
-    assert len(bundle.pages) == (4 if game == 'daily539' else 3)
+    assert len(bundle.pages) == 4
     header = bundle.pages[0].extract_text()
     assert "最新開獎日 " + data["cutoff"] in header
     assert "製表日 " + data["report_date"] in header
@@ -200,32 +200,44 @@ def check_prints(directory, balls, picks):
             check_table(page, rows, balls, picks)
 
 
-def test_fourth_page_matches_current_archive_and_18_draws():
-    from scripts.build_539_five_groups import WIDTHS, load_periods
+@pytest.mark.parametrize('game,folder', [(DAILY539, 'daily539'), (LOTTO649, 'lotto649')])
+def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
+    from scripts.report_five_groups import load_periods, panel_widths
 
     root = TRENDS.parents[3]
-    periods, writing = load_periods(root)
-    trend = json.loads((TRENDS / 'latest.json').read_bytes())
-    assert WIDTHS == (11, 12, 10, 11, 9)
+    directory = TRENDS.parents[1] / folder / 'trends'
+    periods, writing = load_periods(root, game=game)
+    trend = json.loads((directory / 'latest.json').read_bytes())
+    widths = panel_widths(periods, game)
+    if game == LOTTO649:
+        assert widths[0] >= 13 and widths[1] >= 14 and widths[2:] == (10, 14, 9)
+        actual = json.loads((root / 'docs/data/649-history.json').read_bytes())['draws'][:18][::-1]
+        for row, draw in zip(periods, actual):
+            assert row['day'] == draw['draw_date']
+            assert row['actual'] == draw['numbers']
+            assert not set(row['actual']).intersection(draw['special_numbers'])
+    else:
+        assert widths == (11, 12, 10, 11, 9)
     assert len(periods) == 18 and writing == trend['write_in_dates']
     assert trend['five_groups']['start'] == periods[0]['day']
     assert trend['five_groups']['end'] == periods[-1]['day'] == trend['cutoff']
-    latest = TRENDS / 'latest-with-trends.pdf'
-    archived = TRENDS / 'archive' / (trend['report_date'] + '.pdf')
+    latest = directory / 'latest-with-trends.pdf'
+    archived = directory / 'archive' / (trend['report_date'] + '.pdf')
     assert archived.read_bytes() == latest.read_bytes()
     page = PdfReader(latest).pages[3]
-    single = PdfReader(TRENDS / 'five-groups.pdf')
+    single = PdfReader(directory / 'five-groups.pdf')
     assert len(single.pages) == 1
     assert page.get_contents().get_data() == single.pages[0].get_contents().get_data()
-    assert (TRENDS / 'five-groups.png').is_file()
+    assert (directory / 'five-groups.png').is_file()
     values, by_column, totals, guides = [], [], [], []
 
     def visit(text, matrix, position, font, size):
         value = text.strip()
         if not value or position[4] < 72:
             return
-        if size in (8.4, 8.6):
-            values.append((int(value), size == 8.4))
+        y = float(page.mediabox.height) - position[5]
+        if 91 < y < float(page.mediabox.height) - 55 and size > 6:
+            values.append((int(value), 'Bold' in str(font['/BaseFont'])))
         elif size == 9.5:
             by_column.append(int(value))
         elif size == 10.5 and value.endswith('次'):
@@ -236,14 +248,14 @@ def test_fourth_page_matches_current_archive_and_18_draws():
     text = page.extract_text(visitor_text=visit)
     assert '五區球號對照表' in text and trend['cutoff'].replace('-', '/') in text
     expected = []
-    counts = [[0] * width for width in WIDTHS]
+    counts = [[0] * width for width in widths]
     for period in periods:
         for i, group in enumerate(period['groups']):
-            for k, ball in enumerate(group[:WIDTHS[i]]):
+            for k, ball in enumerate(group[:widths[i]]):
                 hit = ball in period['actual']
                 expected.append((ball, hit))
                 counts[i][k] += int(hit)
     assert values == expected
     assert by_column == [n for group in counts for n in group]
     assert totals == [sum(group) for group in counts]
-    assert guides == [k + 1 for width in WIDTHS for k in range(width)] * 4
+    assert guides == [k + 1 for width in widths for k in range(width)] * 4

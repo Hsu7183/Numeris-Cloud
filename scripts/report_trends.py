@@ -310,18 +310,18 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
                         writing_days=data['write_in_dates'])
             pages.append(pdf)
             titles.append(title)
-        if game == DAILY539:
-            from scripts.build_539_five_groups import load_periods, draw_sheet
-            periods, writing = load_periods(root, data, draws, sources)
-            pdf = stage/'five-groups.pdf'
-            draw_sheet(pdf, periods, writing)
-            pages.append(pdf)
-            titles.append('五區球號對照表')
-            data['five_groups'] = {
-                'window': len(periods), 'start': periods[0]['day'], 'end': periods[-1]['day'],
-                'replayed_dates': [p['day'] for p in periods if p['replayed']],
-                'rebuilt_omission_dates': [p['day'] for p in periods if p['rebuilt']],
-            }
+        from scripts.report_five_groups import load_periods, draw_sheet, panel_widths
+        periods, writing = load_periods(root, data, draws, sources, game=game)
+        pdf = stage/'five-groups.pdf'
+        draw_sheet(pdf, periods, writing, game=game)
+        pages.append(pdf)
+        titles.append('五區球號對照表')
+        data['five_groups'] = {
+            'window': len(periods), 'start': periods[0]['day'], 'end': periods[-1]['day'],
+            'columns': panel_widths(periods, game),
+            'replayed_dates': [p['day'] for p in periods if p['replayed']],
+            'rebuilt_omission_dates': [p['day'] for p in periods if p['rebuilt']],
+        }
         writer=PdfWriter()
         for pdf in pages:
             if len(PdfReader(pdf).pages) != 1:
@@ -333,7 +333,7 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
         label = '今彩539' if game == DAILY539 else game.name
         writer.add_metadata({'/Title': f"{label} {'、'.join(titles)}｜最新開獎日 {data['cutoff']}"})
         with (stage/'latest-with-trends.pdf').open('wb') as f:writer.write(f)
-        if len(PdfReader(stage/'latest-with-trends.pdf').pages) != (4 if game == DAILY539 else 3):
+        if len(PdfReader(stage/'latest-with-trends.pdf').pages) != 4:
             raise ValueError('Incomplete daily PDF bundle')
         (stage/'latest.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         (stage/'rank-snapshots.json').write_text(json.dumps(sources,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

@@ -7,7 +7,8 @@ import subprocess
 import tempfile
 
 from scripts.daily539_report_data import (
-    cooccurrence_extremes, figure_nine, longest_omission, omission_groups, whole_report_counts,
+    cooccurrence_extremes, figure_nine, longest_omission, omission_groups, star_pairs,
+    whole_report_counts,
 )
 from scripts.report_trends import (
     LOTTO649, export_trends, frequency_ranking, original_rankings, put_counts, validate_history,
@@ -47,21 +48,14 @@ def lotto_cooccurrence(draws, cutoff):
     return result
 
 
-def replay_counts(root, prior, target, brief):
-    """Replay the 200-draw grids and, for newer sheets, the separate pair window."""
-    from scripts.daily539_blank_report import calculate_blank_summaries
-
+def replay_inputs(root, prior, target, brief=None, *, grids=False):
+    """Give the report calculator only the 200 draws preceding this issue."""
     draws = list(reversed(prior[-200:]))
     if len(draws) != 200 or any(row['draw_date'] >= target for row in draws):
         raise ValueError(f'Need 200 prior draws for {target}')
     cutoff = draws[0]['draw_date']
     if brief and (brief['source_draw_date'] != cutoff or brief['checked_at'][:10] >= target):
         raise ValueError(f'Brief does not belong to the pre-draw sheet for {target}')
-    pairs, longest = [], []
-    if cutoff >= FIRST_EXPANDED_CUTOFF:
-        co = lotto_cooccurrence(prior[-PAIR_WINDOW:][::-1], cutoff)
-        pairs = co['high'] + co['low']
-        longest = lotto_longest_omissions(prior, cutoff)
     payload = dict(draws=draws, latest_draw_date=cutoff, latest_draw_no=draws[0]['draw_no'],
                    draw_count=len(draws))
     with tempfile.TemporaryDirectory(dir=root/'outputs') as tmp:
@@ -85,7 +79,33 @@ def replay_counts(root, prior, target, brief):
             (folder/(name+'.json')).write_text(json.dumps(content), encoding='utf-8')
         data = json.loads(subprocess.check_output(['node', 'scripts/calculate_649_daily_report.cjs'],
                                                   cwd=sandbox))
-        tables = calculate_blank_summaries(sandbox, include_ai=True, game='649')
+        tables = None
+        if grids:
+            from scripts.daily539_blank_report import calculate_blank_summaries
+            tables = calculate_blank_summaries(sandbox, include_ai=True, game='649')
+    return data, tables
+
+
+def replay_five_groups(root, prior, target):
+    """The five panels depend on the ranking and draws, not the AI brief."""
+    data, _ = replay_inputs(root, prior, target)
+    groups = [sorted({n for group in data[kind] for n in group['numbers']})
+              for kind in ('sim', 'real')]
+    gaps = lotto_longest_omissions(prior, prior[-1]['draw_date'])
+    return groups + [[n for n, _ in star_pairs(data['ranking'])],
+                     [g['number'] for g in gaps], figure_nine(data['ranking'])['sorted_numbers']]
+
+
+def replay_counts(root, prior, target, brief):
+    """Replay the 200-draw grids and, for newer sheets, the separate pair window."""
+    data, tables = replay_inputs(root, prior, target, brief, grids=True)
+    draws = data['draws']
+    cutoff = draws[0]['draw_date']
+    pairs, longest = [], []
+    if cutoff >= FIRST_EXPANDED_CUTOFF:
+        co = lotto_cooccurrence(prior[-PAIR_WINDOW:][::-1], cutoff)
+        pairs = co['high'] + co['low']
+        longest = lotto_longest_omissions(prior, cutoff)
     counts = whole_report_counts(data, [], figure_nine(data['ranking']), tables['blank_summaries'],
                                  tables['ai_brief'], {'draw': None}, omission_groups(draws, cutoff, 49),
                                  longest_omission=longest, co_pairs=pairs, ball_count=49)
@@ -140,9 +160,10 @@ def collect_sources(root, history, metadata, directory):
             prior = saved.get(cutoff, {})
             if prior.get('source_pdf'):
                 raise ValueError(f'Missing archived pre-draw sheet for {target}')
-            if (prior.get('counts_origin') == 'replayed_report' and prior.get('cutoff') == cutoff
-                    and prior['report_date'] == target and prior.get('brief_commit') == commit
-                    and prior.get('frequency') == expected and prior.get('inputs_sha256') == fingerprint):
+            cached = (prior.get('counts_origin') == 'replayed_report' and prior.get('cutoff') == cutoff
+                      and prior['report_date'] == target and prior.get('brief_commit') == commit
+                      and prior.get('frequency') == expected and prior.get('inputs_sha256') == fingerprint)
+            if cached:
                 values = dict(enumerate(prior['counts_by_ball'], 1))
             else:
                 values = replay_counts(root, history[:i], target, brief)
@@ -153,6 +174,9 @@ def collect_sources(root, history, metadata, directory):
                         counts_note='依開獎前資料重建原表，' + (
                             '已計入同期 AI 快報' if brief else '缺少同期 AI 快報，未計入該項'))
             put_counts(item, values, 'replayed_report', LOTTO649)
+            if i >= len(history) - 18:
+                item['five_groups'] = (prior.get('five_groups') if cached else None) or (
+                    replay_five_groups(root, history[:i], target))
         sources[cutoff] = item
 
     # Rebuild only the unscored sheet when a new daily report arrives between draws.
