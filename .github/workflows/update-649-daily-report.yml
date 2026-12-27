@@ -17,6 +17,7 @@ on:
       - "scripts/build_649_daily_report.py"
       - "scripts/daily649_trends.py"
       - "scripts/report_trends.py"
+      - "scripts/report_five_groups.py"
       - "docs/reports/lotto649/trends/replay-briefs.json"
       - "scripts/calculate_649_daily_report.cjs"
       - "scripts/daily539_report_data.py"
