@@ -1,6 +1,7 @@
 """Five panels of pre-draw selections for the two daily print bundles."""
 from __future__ import annotations
 
+from collections import Counter
 from datetime import date
 from itertools import accumulate
 import json
@@ -34,6 +35,51 @@ def panel_widths(periods, game):
     # Never discard an extra unique ball when a new draw changes the union.
     return tuple(max(minimum, max(len(p['groups'][j]) for p in periods))
                  for j, minimum in enumerate(LOTTO_WIDTHS))
+
+
+def five_group_stats(periods, metadata, game=DAILY539):
+    """Apply the 18 completed draws' column counts to the upcoming original sheet."""
+    cutoff = metadata['cutoff']['draw_date']
+    if (len(periods) != WINDOW or periods[-1]['day'] != cutoff
+            or metadata['target_date'] <= cutoff):
+        raise ValueError('五區選號的統計期數或開獎日期不符')
+    widths = panel_widths(periods, game)
+    hits = [[0] * width for width in widths]
+    drawn = Counter()
+    for period in periods:
+        drawn.update(period['actual'])
+        for j, group in enumerate(period['groups']):
+            for k, ball in enumerate(group[:widths[j]]):
+                hits[j][k] += int(ball in period['actual'])
+
+    # Match the five printed orders, including omission rank rather than ball order.
+    groups = [
+        metadata['top_summary_numbers']['sim'],
+        metadata['top_summary_numbers']['real'],
+        sorted(item['number'] for item in metadata['stars']),
+        [item['number'] for item in metadata['longest_omission']['items']],
+        metadata['figure_nine']['sorted_numbers'],
+    ]
+    candidates = {}
+    for j, group in enumerate(groups):
+        if (not group or len(group) != len(set(group))
+                or any(not 1 <= ball <= game.balls for ball in group)
+                or (j >= 2 and len(group) != widths[j])):
+            raise ValueError(f'下期五區球號有誤，第 {j + 1} 區')
+        for k, ball in enumerate(group):
+            entry = candidates.setdefault(ball, dict(number=ball, score=0, zones=0, drawn=drawn[ball]))
+            entry['zones'] += 1
+            # A wider new union can introduce a position with no printed history.
+            if k < widths[j]:
+                entry['score'] += hits[j][k]
+    ranked = sorted(candidates.values(), key=lambda x: (
+        -x['score'], -x['zones'], -x['drawn'], x['number']))
+    picks = sorted(ranked[:game.picks + 1], key=lambda x: x['number'])
+    return {
+        'columns': widths, 'column_hits': hits,
+        'selection': {'target_date': metadata['target_date'],
+                      'provisional': metadata['provisional'], 'picks': picks},
+    }
 
 
 def original_groups(text, previous, gaps, game=DAILY539):
@@ -159,9 +205,10 @@ def register_fonts():
     return 'Helvetica'
 
 
-def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
+def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
     palette = score_palette(bands)
-    widths = panel_widths(periods, game)
+    widths = stats['columns']
+    hits = stats['column_hits']
     names = list(NAMES)
     names[3] = f'最後遺漏 {widths[3]} 名'
     lottery = '大樂透' if game == LOTTO649 else '今彩539'
@@ -169,7 +216,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     width, height = landscape(A4)
     days = [p['day'] for p in periods] + writing
     left, right = 18, width - 18
-    top, header, body, bottom = 54, 76, 91, height - 18
+    top, header, body, bottom = 54, 76, 91, height - 62
     totals_top, group_top = bottom - 37, bottom - 19
     row_h = (totals_top - body) / len(days)
     weekday, x0 = left + 34, left + 54
@@ -256,7 +303,6 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     for x in [left, *edges]:
         rule(x, top, x, bottom, 1, .08)
 
-    hits = [[0] * n for n in widths]
     extra = []
     for i, day in enumerate(days):
         d = date.fromisoformat(day)
@@ -285,7 +331,6 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
                 cx = x + step / 2
                 cy = y + row_h / 2 + (1.8 if guide else 0) - (2.0 if j == 3 else 0)
                 if hit:
-                    hits[j][k] += 1
                     ring(cx, cy, min((step - 1.2) / 2, 5.55 if j == 3 and guide else 5.85))
                     font_size = min(8.4, (step - 1.2) * .74)
                     # Only the ink of the winning digits uses the closing score.
@@ -308,6 +353,33 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
             label(start + (k + .5) * step, totals_top + 12.4,
                   count, 9.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)
         label((start + edges[j+1]) / 2, group_top + 13.2, f'{sum(counts)} 次', 10.5, 'SheetBold')
+
+    # Two aligned rows below the totals. Keep the three dated writing rows empty.
+    selection = stats['selection']
+    picks = selection['picks']
+    start, end = bottom + 5, height - 18
+    key_x, first, last = left + 123, left + 185, right - 242
+    slot = (last - first) / len(picks)
+    for y in (start, end):
+        rule(left, y, right, y, .9, .12)
+    for x in (left, key_x, first, last, right):
+        rule(x, start, x, end, .8, .12)
+    rule(key_x, start + 21, last, start + 21, .45, .42)
+    label((left + key_x) / 2, start + 15, f'下期選號　{len(picks)} 碼', 11.5, 'SheetBold')
+    target = selection['target_date'].replace('-', '/')
+    if selection['provisional']:
+        target += '（暫算）'
+    label((left + key_x) / 2, start + 31, target, 10, 'SheetBold', DATE_AND_COUNT_GRAY)
+    label((key_x + first) / 2, start + 15, '球號', 10.5, 'SheetBold')
+    label((key_x + first) / 2, start + 34, '綜合分數', 10, 'SheetBold')
+    for i, pick in enumerate(picks):
+        if i:
+            rule(first + i * slot, start, first + i * slot, end)
+        x = first + (i + .5) * slot
+        label(x, start + 16, f"{pick['number']:02}", 14.5, 'Helvetica-Bold')
+        label(x, start + 34, pick['score'], 11, 'Helvetica-Bold', .2)
+    label(last + 10, start + 15, '加總五區對應欄位近 18 期的命中次數', 9.5, 'SheetBold', align='left')
+    label(last + 10, start + 30, '同分先比出現區數，再比近 18 期開出次數', 9, 'Sheet', .2, 'left')
 
     rebuilt = sum(p['rebuilt'] for p in periods)
     replayed = sum(p['replayed'] for p in periods)

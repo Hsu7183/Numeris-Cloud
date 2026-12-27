@@ -354,16 +354,17 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
                         bands=data['score_colors'])
             pages.append(pdf)
             titles.append(title)
-        from scripts.report_five_groups import load_periods, draw_sheet, panel_widths
+        from scripts.report_five_groups import load_periods, draw_sheet, five_group_stats
         periods, writing = load_periods(root, data, draws, sources, game=game)
+        stats = five_group_stats(periods, metadata, game)
         pdf = stage/'five-groups.pdf'
-        draw_sheet(pdf, periods, writing, game=game, scores=data['scores_by_draw_date'],
+        draw_sheet(pdf, periods, writing, game=game, stats=stats, scores=data['scores_by_draw_date'],
                    bands=data['score_colors'])
         pages.append(pdf)
         titles.append('五區球號對照表')
         data['five_groups'] = {
             'window': len(periods), 'start': periods[0]['day'], 'end': periods[-1]['day'],
-            'columns': panel_widths(periods, game),
+            **stats,
             'replayed_dates': [p['day'] for p in periods if p['replayed']],
             'rebuilt_omission_dates': [p['day'] for p in periods if p['rebuilt']],
         }

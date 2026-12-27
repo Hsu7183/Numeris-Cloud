@@ -241,7 +241,7 @@ def check_panel_grid(page, widths):
         start, top = map(float, ops[i-1][0])
         if x == start and x >= left and top - y > 400:
             lines.append(x)
-            if y == 18:
+            if y == 62:  # The selection strip sits below the five-zone grid.
                 boundaries.append(x)
     step = (right - left) / sum(widths)
     assert sorted(lines) == pytest.approx(
@@ -294,6 +294,8 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     fill, stroke, weight = '000000', 0, 1
     arcs = 0
     height = float(page.mediabox.height)
+    hits_y, totals_y = height - 99, height - 81
+    printed_numbers, printed_scores = [], []
     for args, op in page.get_contents().operations:
         if op == b'G':
             stroke = float(args[0])
@@ -315,13 +317,13 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
             if y < 91:
                 arcs = 0  # Ignore the example circle above the table.
         elif op == b'Tj':
-            if 91 < y < height - 55:
+            if 91 < y < hits_y:
                 if x < 72:
                     date_ink.append(fill)
                 elif size > 6:
                     printed.append((fill, arcs))
                     arcs = 0
-            elif height - 55 < y < height - 37:
+            elif hits_y < y < totals_y:
                 count_ink.append(fill)
 
     def visit(text, matrix, position, font, size):
@@ -329,10 +331,12 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
         if not value or position[4] < 72:
             return
         y = float(page.mediabox.height) - position[5]
-        if 91 < y < float(page.mediabox.height) - 55 and size > 6:
+        if 91 < y < hits_y and size > 6:
             values.append((int(value), 'Bold' in str(font['/BaseFont'])))
-        elif size == 9.5:
+        elif hits_y < y < totals_y and size == 9.5:
             by_column.append(int(value))
+        elif y > height - 57 and value.isdigit():
+            (printed_numbers if y < height - 36 else printed_scores).append(value)
         elif size == 10.5 and value.endswith('次'):
             totals.append(int(value.split()[0]))
         elif size == 5:
@@ -357,3 +361,53 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     assert by_column == [n for group in counts for n in group]
     assert totals == [sum(group) for group in counts]
     assert guides == [k + 1 for width in widths for k in range(width)] * 4
+    assert trend['five_groups']['column_hits'] == counts
+
+    # Independently score the actual upcoming sheet against the printed column totals.
+    from scripts.report_five_groups import original_groups
+    meta = json.loads((directory.parent / 'latest.json').read_bytes())
+    groups = original_groups(PdfReader(latest).pages[0].extract_text(), meta['cutoff'],
+                             meta['longest_omission']['items'], game)
+    candidates = []
+    for ball in set().union(*groups):
+        positions = [(j, group.index(ball)) for j, group in enumerate(groups) if ball in group]
+        points = sum(counts[j][k] for j, k in positions if k < widths[j])
+        drawn = sum(ball in period['actual'] for period in periods)
+        candidates.append((-points, -len(positions), -drawn, ball))
+    chosen = sorted(sorted(candidates)[:game.picks + 1], key=lambda x: x[3])
+    selection = trend['five_groups']['selection']
+    assert selection['target_date'] == meta['target_date']
+    assert selection['provisional'] == meta['provisional']
+    assert selection['picks'] == [dict(number=n, score=-p, zones=-z, drawn=-d)
+                                  for p, z, d, n in chosen]
+    assert '下期選號' in text and '綜合分數' in text
+    assert meta['target_date'].replace('-', '/') in text
+    assert printed_numbers == [f'{n:02}' for _, _, _, n in chosen]
+    assert printed_scores == [str(-p) for p, _, _, _ in chosen]
+
+
+def test_five_group_ties_and_roll_forward():
+    from scripts.report_five_groups import five_group_stats
+
+    # No hits in the starting window. 09 occurs in four zones, 08 wins
+    # the next tie on recent draws, and smaller numbers fill the remaining slots.
+    groups = [[39], [37], list(range(20, 30)), list(range(19, 30)), list(range(21, 30))]
+    periods = [dict(day=f'2026-12-{day:02}', actual=[8, 12, 13, 14, 15], groups=groups)
+               for day in range(1, 19)]
+    meta = {
+        'cutoff': {'draw_date': '2026-12-18'}, 'target_date': '2026-12-19',
+        'provisional': False, 'top_summary_numbers': {'sim': [9, 10], 'real': [11, 12]},
+        'stars': [dict(number=n) for n in range(1, 11)],
+        'longest_omission': {'items': [dict(number=n) for n in range(1, 12)]},
+        'figure_nine': {'sorted_numbers': list(range(1, 10))},
+    }
+    before = five_group_stats(periods, meta)['selection']
+    assert [p['number'] for p in before['picks']] == [1, 2, 3, 4, 8, 9]
+
+    # A hit on 37 in the first official column now scores 11 in the upcoming sheet.
+    periods = periods[1:] + [dict(day='2026-12-19', actual=[8, 12, 13, 14, 37], groups=groups)]
+    meta.update(cutoff={'draw_date': '2026-12-19'}, target_date='2026-12-21')
+    after = five_group_stats(periods, meta)['selection']
+    assert after['target_date'] == '2026-12-21'
+    assert [p['number'] for p in after['picks']] == [1, 2, 3, 8, 9, 11]
+    assert after['picks'][-1]['score'] == 1
