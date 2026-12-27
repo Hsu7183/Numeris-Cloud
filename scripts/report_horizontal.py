@@ -10,7 +10,8 @@ from reportlab.pdfgen.canvas import Canvas
 
 from scripts.build_five_groups_bundle import build_five_groups_bundle, build_four_page_bundle, SHEETS
 from scripts.report_five_groups import (
-    DAILY539, LOTTO649, ROOT, WINDOW, load_periods, panel_titles, panel_widths, register_fonts,
+    DAILY539, LOTTO649, ROOT, WINDOW, draw_panel_rates, load_periods, panel_titles,
+    panel_widths, register_fonts,
 )
 
 MIN_HITS = 4
@@ -43,7 +44,8 @@ def draw_horizontal(path, periods, trend, game):
     zone_hits = [sum(len(r['groups'][j]) for r in recorded) for j in range(5)]
     lotto = game == LOTTO649
     name, noun = ('大樂透', '主號') if lotto else ('今彩539', '獎號')
-    zones = panel_titles(panel_widths(periods, game)[3], short=True)
+    widths = panel_widths(periods, game)
+    zones = panel_titles(widths[3], short=True)
     thin = register_fonts()
     width, height = landscape(A4)
     left, right = 23, width - 23
@@ -128,32 +130,37 @@ def draw_horizontal(path, periods, trend, game):
     # Only total displayed draws. Merge the date, index and winning numbers
     # so each zone's figure sits directly beneath its circles.
     for x in [left, *edges[3:]]:
-        line(x, 452, x, 478, .8 if x in (left, right) else .5, .18)
-    line(left, 478, right, 478, .85, 0)
-    text((left+zone_left)/2, 469, f'各區命中合計（列入 {len(recorded)} 期）', 11.5, 'SheetBold')
+        line(x, 452, x, 473 if x == edges[-2] else 492, .8 if x in (left, right) else .5, .18)
+    line(left, 473, right, 473, .5, .18)
+    line(left, 492, right, 492, .85, 0)
+    text((left+zone_left)/2, 466.5, f'各區命中合計（列入 {len(recorded)} 期）', 11.5, 'SheetBold')
     totals = [*zone_hits, sum(r['count'] for r in recorded), sum(zone_hits)]
     for x, total in zip(centers[3:], totals, strict=True):
-        text(x, 469.5, total, 13, 'Helvetica-Bold')
+        text(x, 467, total, 13, 'Helvetica-Bold')
+    text((left+zone_left)/2, 486, '各區命中率（命中次數 ÷ 原表該區列出的球數）', 9.5, 'SheetBold')
+    selected = [periods[r['index'] - 1] for r in recorded]
+    draw_panel_rates(text, centers[3:8], 486, selected, widths, zone_hits)
+    text((zone_right+right)/2, 486, '空格不計', 9, 'Sheet', .22)
 
     # The complete chronological index also shows near misses and empty windows.
-    text(left, 497, f'每期命中的不同{noun}數', 11, 'SheetBold', align='left')
-    text(right, 497, f'圈起的期別命中 {MIN_HITS} 個以上，已列入上表', 9.5, align='right')
+    text(left, 509, f'每期命中的不同{noun}數', 11, 'SheetBold', align='left')
+    text(right, 509, f'圈起的期別命中 {MIN_HITS} 個以上，已列入上表', 9.5, align='right')
     slot = (right-left)/WINDOW
     for i, row in enumerate(rows):
         x = left + (i+.5)*slot
-        text(x, 514, row['date'].strftime('%m/%d'), 9.5, thin)
+        text(x, 524, row['date'].strftime('%m/%d'), 9.5, thin)
         include = row['count'] >= MIN_HITS
         if include:
             pdf.setStrokeGray(0)
             pdf.setLineWidth(.7)
-            pdf.circle(x, height-529, 9, stroke=1, fill=0)
-        text(x, 533, row['count'], 11, 'Helvetica-Bold' if include else 'Helvetica')
-    line(left, 546, right, 546, .9, 0)
+            pdf.circle(x, height-538, 9, stroke=1, fill=0)
+        text(x, 542, row['count'], 11, 'Helvetica-Bold' if include else 'Helvetica')
+    line(left, 554, right, 554, .9, 0)
     distribution = Counter(row['count'] for row in rows)
-    text(left, 566, '近 18 期分布', 10.5, 'SheetBold', align='left')
+    text(left, 572, '近 18 期分布', 10.5, 'SheetBold', align='left')
     for i, n in enumerate(range(game.picks, -1, -1)):
         x = left+96+(i+.5)*(right-left-96)/(game.picks+1)
-        text(x, 566, f'{n} 個　{distribution[n]} 期', 10, 'SheetBold' if n >= MIN_HITS else 'Sheet')
+        text(x, 572, f'{n} 個　{distribution[n]} 期', 10, 'SheetBold' if n >= MIN_HITS else 'Sheet')
     pdf.showPage()
     pdf.save()
 

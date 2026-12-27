@@ -294,7 +294,7 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     fill, stroke, weight = '000000', 0, 1
     arcs = 0
     height = float(page.mediabox.height)
-    hits_y, totals_y = height - 99, height - 81
+    hits_y, totals_y = height - 117, height - 99
     printed_numbers, printed_scores, prior_numbers, prior_ink = [], [], [], []
     prior_left = float(page.mediabox.width) - 18 - 288
     for args, op in page.get_contents().operations:

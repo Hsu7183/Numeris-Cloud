@@ -46,6 +46,17 @@ def panel_widths(periods, game):
                  for j, minimum in enumerate(LOTTO_WIDTHS))
 
 
+def draw_panel_rates(label, centers, y, periods, widths, hit_counts):
+    """Use the original sheet's populated cells for exactly the draws in this table."""
+    for j, (x, width, hits) in enumerate(zip(centers, widths, hit_counts, strict=True)):
+        listed = sum(len(period['groups'][j][:width]) for period in periods)
+        if not listed:
+            label(x, y, '—', 10.5, 'Helvetica')
+            continue
+        label(x - 3, y, f'{hits / listed:.1%}', 10.5, 'Helvetica-Bold', align='right')
+        label(x + 3, y - .3, f'({hits}/{listed})', 8.5, 'Helvetica', .22, align='left')
+
+
 def five_group_stats(periods, metadata, game=DAILY539):
     """Apply the 18 completed draws' column counts to the upcoming original sheet."""
     cutoff = metadata['cutoff']['draw_date']
@@ -290,7 +301,7 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
     days = [p['day'] for p in periods] + writing
     left, right = 18, width - 18
     top, header, body, bottom = 54, 76, 91, height - 62
-    totals_top, group_top = bottom - 37, bottom - 19
+    totals_top, group_top, rate_top = bottom - 55, bottom - 37, bottom - 18
     row_h = (totals_top - body) / len(days)
     weekday, x0 = left + 34, left + 54
     # Every numbered cell uses one shared width, including the hit totals.
@@ -374,7 +385,7 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
         else:
             rule(left, y, right, y)
     rule(left, totals_top, right, totals_top, 1.35, 0)
-    for y in (top, header, body, group_top, bottom):
+    for y in (top, header, body, group_top, rate_top, bottom):
         rule(left, y, right, y, .5 if y == header else 1, .12)
     for x in [left, *edges]:
         rule(x, top, x, bottom, 1, .08)
@@ -423,12 +434,16 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
 
     label((left + x0) / 2, totals_top + 12.3, '各欄命中', 9, 'SheetBold', DATE_AND_COUNT_GRAY)
     label((left + x0) / 2, group_top + 13, '各區合計', 9, 'SheetBold')
+    label((left + x0) / 2, rate_top + 12.5, '命中率', 9, 'SheetBold')
+    centers = [(a + b) / 2 for a, b in zip(edges, edges[1:])]
+    zone_hits = list(map(sum, hits))
     for j, counts in enumerate(hits):
         start = edges[j]
         for k, count in enumerate(counts):
             label(start + (k + .5) * step, totals_top + 12.4,
                   count, 9.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)
-        label((start + edges[j+1]) / 2, group_top + 13.2, f'{sum(counts)} 次', 10.5, 'SheetBold')
+        label(centers[j], group_top + 13.2, f'{zone_hits[j]} 次', 10.5, 'SheetBold')
+    draw_panel_rates(label, centers, rate_top + 12.5, periods, widths, zone_hits)
 
     # Two aligned rows below the totals. Keep the three dated writing rows empty.
     selection = stats['selection']

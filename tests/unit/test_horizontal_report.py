@@ -23,7 +23,7 @@ def printed_totals(page):
     for args, op in page.get_contents().operations:
         if op == b'Tm':
             x, y = float(args[4]), float(page.mediabox.height) - float(args[5])
-        elif op == b'Tj' and x > 246 and 452 < y < 478:
+        elif op == b'Tj' and x > 246 and 452 < y < 473:
             values.append(int(str(args[0])))
     return values
 
@@ -48,21 +48,29 @@ def test_horizontal_bundle_matches_source_circles(page_index, folder, game):
 
     source = PdfReader(directory / 'five-groups.pdf').pages[0]
     height = float(source.mediabox.height)
-    row_height = (height - 99 - 91) / 21
+    row_height = (height - 117 - 91) / 21
     widths = trend['five_groups']['columns']
     cell = (float(source.mediabox.width) - 18 - 72) / sum(widths)
     boundaries = [72 + n * cell for n in accumulate(widths[:-1])]
     printed = [[set() for _ in widths] for _ in rows]
+    # Count actual number cells. Ignore empty columns, guide digits, omission
+    # subscripts and the three write-in rows, even when panel widths vary.
+    listed = [[0] * len(widths) for _ in rows]
     curves = 0
     for args, op in source.get_contents().operations:
         if op == b'c':
             curves += 1
+        if op == b'Tf':
+            size = float(args[1])
         if op == b'Tm':
             x, y = float(args[4]), height - float(args[5])
-        if op == b'Tj' and curves:
-            if x >= 72 and 91 < y < 91 + 18 * row_height:
-                assert curves == 4
-                printed[int((y - 91) / row_height)][bisect_right(boundaries, x)].add(int(str(args[0])))
+        if op == b'Tj':
+            if x >= 72 and 91 < y < 91 + 18 * row_height and size > 6:
+                row, zone = int((y - 91) / row_height), bisect_right(boundaries, x)
+                listed[row][zone] += 1
+                if curves:
+                    assert curves == 4
+                    printed[row][zone].add(int(str(args[0])))
             curves = 0
     kept = []
     totals = [0] * 5
@@ -80,6 +88,14 @@ def test_horizontal_bundle_matches_source_circles(page_index, folder, game):
     assert f'{len(kept)/18:.1%}' in text
     assert '各區命中合計' in text and '4 個以上' in text
     assert printed_totals(page) == [*totals, distinct, sum(totals)]
+    for sheet, subset in ((source, rows), (page, kept)):
+        rates = []
+        for j in range(5):
+            hits = sum(len(printed[r['index']-1][j]) for r in subset)
+            entries = sum(listed[r['index']-1][j] for r in subset)
+            rates.append(f'{hits / entries:.1%}({hits}/{entries})' if entries else '—')
+        compact = ''.join(sheet.extract_text().split())
+        assert '命中率' in compact and ''.join(rates) in compact
     for r in rows:
         assert (str(r['issue']) in text) == (r in kept)
     # Each included draw gets one more ring on the date strip.
@@ -113,6 +129,10 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
     assert f'{matches/18:.1%}' in text
     assert sum(r['draw_no'] in text for r in draws) == matches
     assert printed_totals(page) == [matches * n for n in (4, 1, 1, 1, 1, 4, 8)]
+    if matches:
+        assert f'50.0%({matches}/{2*matches})' in ''.join(text.split())
+    else:
+        assert text.count('—') == 5 and '(0/0)' not in text
     assert ('特別號不計' in text) == (game == LOTTO649)
     operations = page.get_contents().operations
     assert not any(op in (b'rg', b'RG', b're') for _, op in operations)
