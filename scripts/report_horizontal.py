@@ -139,7 +139,7 @@ def draw_horizontal(path, periods, trend, game):
         text(x, 467, total, 13, 'Helvetica-Bold')
     text((left+zone_left)/2, 486, '各區命中率（命中次數 ÷ 原表該區列出的球數）', 9.5, 'SheetBold')
     selected = [periods[r['index'] - 1] for r in recorded]
-    draw_panel_rates(text, centers[3:8], 486, selected, widths, zone_hits)
+    draw_panel_rates(pdf, centers[3:8], height-486, selected, widths, zone_hits, thin)
     text((zone_right+right)/2, 486, '空格不計', 9, 'Sheet', .22)
 
     # The complete chronological index also shows near misses and empty windows.

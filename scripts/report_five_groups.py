@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 
 from pypdf import PdfReader
+from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -24,6 +25,7 @@ from scripts.report_trends import (
 ROOT = Path(__file__).resolve().parents[1]
 WINDOW = 18
 DATE_AND_COUNT_GRAY = .32
+RATE_RED = HexColor('#d41420')
 WIDTHS = (11, 12, 10, 11, 9)
 LOTTO_WIDTHS = (13, 14, 10, 14, 9)
 NAMES = ('隨機模擬資料', '官網真實資料', '星號對應球號', '最後遺漏 11 名', '每日圖形 9 碼')
@@ -46,15 +48,35 @@ def panel_widths(periods, game):
                  for j, minimum in enumerate(LOTTO_WIDTHS))
 
 
-def draw_panel_rates(label, centers, y, periods, widths, hit_counts):
-    """Use the original sheet's populated cells for exactly the draws in this table."""
-    for j, (x, width, hits) in enumerate(zip(centers, widths, hit_counts, strict=True)):
-        listed = sum(len(period['groups'][j][:width]) for period in periods)
-        if not listed:
-            label(x, y, '—', 10.5, 'Helvetica')
+def draw_panel_rates(pdf, centers, baseline, periods, widths, hit_counts, light_font):
+    """Compare unrounded rates within this sheet, excluding empty panels."""
+    listed = [sum(len(p['groups'][j][:width]) for p in periods)
+              for j, width in enumerate(widths)]
+    rates = [hits / n if n else None for hits, n in zip(hit_counts, listed, strict=True)]
+    best = max((r for r in rates if r is not None), default=None)
+    pdf.saveState()
+    for x, hits, n, rate in zip(centers, hit_counts, listed, rates, strict=True):
+        pdf.setFillGray(0)
+        if rate is None:
+            pdf.setFont('Helvetica', 10.5)
+            pdf.drawCentredString(x, baseline, '—')
             continue
-        label(x - 3, y, f'{hits / listed:.1%}', 10.5, 'Helvetica-Bold', align='right')
-        label(x + 3, y - .3, f'({hits}/{listed})', 8.5, 'Helvetica', .22, align='left')
+        value = f'{rate:.1%}'
+        font = light_font if rate == best else 'Helvetica-Bold'
+        pdf.setFont(font, 10.5)
+        if rate == best:
+            # Fit the oval to the percentage alone. Leave the fraction outside.
+            width = pdfmetrics.stringWidth(value, font, 10.5)
+            pdf.setFillColor(RATE_RED)
+            pdf.setStrokeColor(RATE_RED)
+            pdf.setLineWidth(.55)
+            pdf.ellipse(x - 3 - width - 4.5, baseline - 3.8,
+                        x + 1.5, baseline + 11.3, stroke=1, fill=0)
+        pdf.drawRightString(x - 3, baseline, value)
+        pdf.setFillGray(.22)
+        pdf.setFont('Helvetica', 8.5)
+        pdf.drawString(x + 3, baseline + .3, f'({hits}/{n})')
+    pdf.restoreState()
 
 
 def five_group_stats(periods, metadata, game=DAILY539):
@@ -443,7 +465,7 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
             label(start + (k + .5) * step, totals_top + 12.4,
                   count, 9.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)
         label(centers[j], group_top + 13.2, f'{zone_hits[j]} 次', 10.5, 'SheetBold')
-    draw_panel_rates(label, centers, rate_top + 12.5, periods, widths, zone_hits)
+    draw_panel_rates(c, centers, height - rate_top - 12.5, periods, widths, zone_hits, light_font)
 
     # Two aligned rows below the totals. Keep the three dated writing rows empty.
     selection = stats['selection']

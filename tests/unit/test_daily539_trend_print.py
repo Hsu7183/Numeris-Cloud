@@ -301,10 +301,15 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
         if op == b'G':
             stroke = float(args[0])
         elif op == b'RG':
-            raise AssertionError('The outline must stay black')
+            stroke = ''.join(f'{round(float(v)*255):02x}' for v in args)
+            assert stroke == 'd41420'
         elif op == b'w':
             weight = float(args[0])
         elif op == b'c':
+            if stroke == 'd41420':
+                # Red ovals belong only to the rate row, never to any ball.
+                assert weight == .55 and 62 < float(args[5]) < 80
+                continue
             assert stroke == 0 and weight == .5
             arcs += 1
         elif op == b'rg':

@@ -28,6 +28,48 @@ def printed_totals(page):
     return values
 
 
+def check_rate_highlights(page, ratios):
+    """Match each light red percentage to its own thin red oval."""
+    best = max((r for r in ratios if r is not None), default=None)
+    expected = [r == best for r in ratios if r is not None]
+    actual = []
+    red_fill = red_stroke = False
+    arcs = []
+    for args, op in page.get_contents().operations:
+        if op in (b'rg', b'RG'):
+            color = ''.join(f'{round(float(v)*255):02x}' for v in args)
+            if op == b'RG':
+                assert color == 'd41420'
+                red_stroke = True
+            else:
+                red_fill = color == 'd41420'
+        elif op == b'G':
+            red_stroke = False
+        elif op == b'g':
+            red_fill = False
+        elif op == b'w':
+            weight = float(args[0])
+        elif op == b'c' and red_stroke:
+            assert weight == .55
+            arcs.append((float(args[4]), float(args[5])))
+        elif op == b'Tf':
+            font = str(page['/Resources']['/Font'][args[0]].get_object()['/BaseFont'])
+        elif op == b'Tm':
+            x, y = float(args[4]), float(args[5])
+        elif op == b'Tj':
+            percentage = str(args[0]).endswith('%') and y < 120
+            if percentage:
+                actual.append(red_fill)
+                assert ('Bold' not in font) == red_fill
+            if red_fill or arcs:
+                assert red_fill and percentage and len(arcs) == 4
+                assert min(a for a, _ in arcs) < x < max(a for a, _ in arcs)
+                assert min(b for _, b in arcs) < y < max(b for _, b in arcs)
+                arcs = []
+    assert not arcs and actual == expected
+    return sum(actual)
+
+
 @pytest.mark.parametrize('page_index,folder,game', [(0, 'daily539', DAILY539), (1, 'lotto649', LOTTO649)])
 def test_horizontal_bundle_matches_source_circles(page_index, folder, game):
     path = REPORTS / 'five-groups-horizontal.pdf'
@@ -89,18 +131,20 @@ def test_horizontal_bundle_matches_source_circles(page_index, folder, game):
     assert '各區命中合計' in text and '4 個以上' in text
     assert printed_totals(page) == [*totals, distinct, sum(totals)]
     for sheet, subset in ((source, rows), (page, kept)):
-        rates = []
+        rates, ratios = [], []
         for j in range(5):
             hits = sum(len(printed[r['index']-1][j]) for r in subset)
             entries = sum(listed[r['index']-1][j] for r in subset)
             rates.append(f'{hits / entries:.1%}({hits}/{entries})' if entries else '—')
+            ratios.append(hits / entries if entries else None)
         compact = ''.join(sheet.extract_text().split())
         assert '命中率' in compact and ''.join(rates) in compact
+        highlights = check_rate_highlights(sheet, ratios)
     for r in rows:
         assert (str(r['issue']) in text) == (r in kept)
     # Each included draw gets one more ring on the date strip.
     curves = sum(op == b'c' for _, op in page.get_contents().operations)
-    assert curves == 4 * (sum(totals) + len(kept))
+    assert curves == 4 * (sum(totals) + len(kept) + highlights)
 
 
 @pytest.mark.parametrize('game', [DAILY539, LOTTO649])
@@ -135,7 +179,10 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
         assert text.count('—') == 5 and '(0/0)' not in text
     assert ('特別號不計' in text) == (game == LOTTO649)
     operations = page.get_contents().operations
-    assert not any(op in (b'rg', b'RG', b're') for _, op in operations)
+    highlights = check_rate_highlights(page, [1, .5, 1, 1, 1] if matches else [None]*5)
+    assert highlights == (4 if matches else 0)
+    assert not any(op == b're' for _, op in operations)
+    assert sum(op in (b'rg', b'RG') for _, op in operations) == 2 * highlights
     if matches:
         assert any(op == b'g' and .7 < float(args[0]) < .9 for args, op in operations)
         # Even a single qualifying draw has the date at far left and one row
