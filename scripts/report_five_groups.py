@@ -1,7 +1,8 @@
-"""Five equal panels of pre-draw selections for the two daily print bundles."""
+"""Five panels of pre-draw selections for the two daily print bundles."""
 from __future__ import annotations
 
 from datetime import date
+from itertools import accumulate
 import json
 import os
 from pathlib import Path
@@ -172,7 +173,12 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     totals_top, group_top = bottom - 37, bottom - 19
     row_h = (totals_top - body) / len(days)
     weekday, x0 = left + 34, left + 54
-    group_w = (right - x0) / len(widths)
+    # Lotto allocates equal space to each numbered cell. Daily 539 keeps
+    # equal panel widths. Use the same grid for labels, rules, hits and totals.
+    weights = widths if game == LOTTO649 else (1,) * len(widths)
+    unit = (right - x0) / sum(weights)
+    edges = [x0 + unit * k for k in accumulate(weights, initial=0)]
+    steps = [unit * weight / n for weight, n in zip(weights, widths)]
     title = '五區球號對照表'
     c = canvas.Canvas(str(path), pagesize=(width, height), pageCompression=1)
     c.setTitle(lottery + '｜' + title + '｜' + periods[-1]['day'])
@@ -218,11 +224,11 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     label((weekday + x0) / 2, header + 10.5, '星期', 8, 'SheetBold', DATE_AND_COUNT_GRAY)
     rule(weekday, header, weekday, totals_top, .45, .38)
     sim_note = '逐期重算 18 期' if game == LOTTO649 else ''
-    subtitles = (sim_note, '', '依球號由小到大', '漏期標右下', '')
+    order_note = '由小到大' if game == LOTTO649 else '依球號由小到大'
+    subtitles = (sim_note, '', order_note, '漏期標右下', '')
     for j, (name, n) in enumerate(zip(names, widths)):
-        start = x0 + j * group_w
-        step = group_w / n
-        center = start + group_w / 2
+        start, step = edges[j], steps[j]
+        center = (start + edges[j+1]) / 2
         if subtitles[j]:
             # Keep the instructions on the same line as their panel title.
             sub = subtitles[j]
@@ -250,7 +256,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     rule(left, totals_top, right, totals_top, 1.35, 0)
     for y in (top, header, body, group_top, bottom):
         rule(left, y, right, y, .5 if y == header else 1, .12)
-    for x in [left] + [x0 + j * group_w for j in range(len(widths) + 1)]:
+    for x in [left, *edges]:
         rule(x, top, x, bottom, 1, .08)
 
     hits = [[0] * n for n in widths]
@@ -266,8 +272,7 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
               9.5, 'SheetBold', DATE_AND_COUNT_GRAY)
         p = periods[i] if i < WINDOW else None
         for j, n in enumerate(widths):
-            start = x0 + group_w * j
-            step = group_w / n
+            start, step = edges[j], steps[j]
             values = p['groups'][j] if p else []
             for k in range(n):
                 x = start + k * step
@@ -301,11 +306,11 @@ def draw_sheet(path, periods, writing, *, scores, bands, game=DAILY539):
     label((left + x0) / 2, totals_top + 12.3, '各欄命中', 9, 'SheetBold', DATE_AND_COUNT_GRAY)
     label((left + x0) / 2, group_top + 13, '各區合計', 9, 'SheetBold')
     for j, counts in enumerate(hits):
-        start = x0 + group_w * j
+        start, step = edges[j], steps[j]
         for k, count in enumerate(counts):
-            label(start + (k + .5) * group_w / len(counts), totals_top + 12.4,
+            label(start + (k + .5) * step, totals_top + 12.4,
                   count, 9.5, 'Helvetica-Bold', DATE_AND_COUNT_GRAY)
-        label(start + group_w / 2, group_top + 13.2, f'{sum(counts)} 次', 10.5, 'SheetBold')
+        label((start + edges[j+1]) / 2, group_top + 13.2, f'{sum(counts)} 次', 10.5, 'SheetBold')
 
     rebuilt = sum(p['rebuilt'] for p in periods)
     replayed = sum(p['replayed'] for p in periods)

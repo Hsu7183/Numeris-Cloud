@@ -1,6 +1,7 @@
 """Check the print outputs against the hit data, including the bundled copies."""
 import json
 from datetime import date
+from itertools import accumulate
 from pathlib import Path
 
 import pytest
@@ -228,6 +229,30 @@ def check_prints(directory, balls, picks):
             check_table(page, rows, balls, picks, scores)
 
 
+def check_panel_grid(page, widths, game):
+    """Check the printed column lines and full-height group boundaries."""
+    left, right = 72, float(page.mediabox.width) - 18
+    boundaries, lines = [], []
+    ops = page.get_contents().operations
+    for i, (args, op) in enumerate(ops):
+        if op != b'l' or ops[i-1][1] != b'm':
+            continue
+        x, y = map(float, args)
+        start, top = map(float, ops[i-1][0])
+        if x == start and x >= left and top - y > 400:
+            lines.append(x)
+            if y == 18:
+                boundaries.append(x)
+    if game == LOTTO649:
+        step = (right - left) / sum(widths)
+        assert sorted(lines) == pytest.approx(
+            [left + i * step for i in range(sum(widths) + 1)], abs=.001)
+        expected = [left + i * step for i in accumulate(widths, initial=0)]
+    else:
+        expected = [left + (right - left) * i / 5 for i in range(6)]
+    assert sorted(boundaries) == pytest.approx(expected, abs=.001)
+
+
 @pytest.mark.parametrize('game,folder', [(DAILY539, 'daily539'), (LOTTO649, 'lotto649')])
 def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     from scripts.report_five_groups import load_periods, panel_widths
@@ -262,6 +287,7 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     single = PdfReader(directory / 'five-groups.pdf')
     assert len(single.pages) == 1
     assert page.get_contents().get_data() == single.pages[0].get_contents().get_data()
+    check_panel_grid(page, widths, game)
     assert (directory / 'five-groups.png').is_file()
     values, by_column, totals, guides = [], [], [], []
     # Capture ink where the PDF paints each number, including black text
