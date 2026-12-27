@@ -1,7 +1,7 @@
 {
   "report_date": "2026-12-27",
   "cutoff": "2026-12-26",
-  "generated_at": "2026-12-27T04:44:20.382794+00:00",
+  "generated_at": "2026-12-27T04:54:00.687969+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
@@ -4380,6 +4380,13 @@
     "window": 18,
     "start": "2026-12-07",
     "end": "2026-12-26",
+    "columns": [
+      11,
+      12,
+      10,
+      11,
+      9
+    ],
     "replayed_dates": [],
     "rebuilt_omission_dates": [
       "2026-12-07",
