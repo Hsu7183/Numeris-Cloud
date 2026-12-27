@@ -28,6 +28,29 @@ def printed_totals(page):
     return values
 
 
+def check_ball_colors(page, kept, trend):
+    """Each winner and its five zone copies use that draw's score or the miss gray."""
+    expected = []
+    for row in kept:
+        scores = trend['scores_by_draw_date'][row['date'].isoformat()]
+        for ball in row['numbers']:
+            score = scores[ball - 1]
+            ink = next(b['foreground'] for b in trend['score_colors'] if score >= b['minimum'])
+            expected.append((ball, ink))
+            expected.extend((ball, ink if ball in group else .79) for group in row['groups'])
+    actual = []
+    for args, op in page.get_contents().operations:
+        if op == b'rg':
+            color = '#' + ''.join(f'{round(float(v)*255):02x}' for v in args)
+        elif op == b'g':
+            color = float(args[0])
+        elif op == b'Tm':
+            x, y = float(args[4]), float(page.mediabox.height) - float(args[5])
+        elif op == b'Tj' and 130 < x < 749 and 137 < y < 452 and str(args[0]).isdigit():
+            actual.append((int(str(args[0])), color))
+    assert actual == expected
+
+
 def check_rate_highlights(page, ratios):
     """Match each light red percentage to its own thin red oval."""
     best = max((r for r in ratios if r is not None), default=None)
@@ -130,6 +153,7 @@ def test_horizontal_bundle_matches_source_circles(page_index, folder, game):
     assert f'{len(kept)/18:.1%}' in text
     assert '各區命中合計' in text and '4 個以上' in text
     assert printed_totals(page) == [*totals, distinct, sum(totals)]
+    check_ball_colors(page, kept, trend)
     for sheet, subset in ((source, rows), (page, kept)):
         rates, ratios = [], []
         for j in range(5):
@@ -159,7 +183,12 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
         periods.append(dict(day=day, actual=main, groups=[group, [1, 49], [1], [1], [1]]))
         draws.append(dict(date=day, draw_no=str(115000101 + i), actual_numbers=main,
                           special_numbers=[49]))
-    trend = dict(cutoff=day, counts={'rows': draws})
+    bands = [dict(minimum=n, label=str(n), foreground=color) for n, color in enumerate(
+        ['#000000', '#145ab4', '#a85a00', '#c42938', '#7c2bbd'])]
+    scores = {draw['date']: [(n + i) % 5 for n in range(game.balls)]
+              for i, draw in enumerate(draws)}
+    trend = dict(cutoff=day, counts={'rows': draws},
+                 score_colors=bands[::-1], scores_by_draw_date=scores)
     rows = horizontal_rows(periods, trend, game)
     assert sum(r['count'] >= 4 for r in rows) == matches
     assert all(49 not in set().union(*r['groups']) for r in rows)
@@ -182,7 +211,8 @@ def test_rolling_layout_and_excluded_bonus(tmp_path, game, matches):
     highlights = check_rate_highlights(page, [1, .5, 1, 1, 1] if matches else [None]*5)
     assert highlights == (4 if matches else 0)
     assert not any(op == b're' for _, op in operations)
-    assert sum(op in (b'rg', b'RG') for _, op in operations) == 2 * highlights
+    assert sum(op == b'RG' for _, op in operations) == highlights
+    check_ball_colors(page, rows[:matches], trend)
     if matches:
         assert any(op == b'g' and .7 < float(args[0]) < .9 for args, op in operations)
         # Even a single qualifying draw has the date at far left and one row

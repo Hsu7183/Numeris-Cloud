@@ -12,6 +12,7 @@ from scripts.build_five_groups_bundle import (
     SHEETS, build_five_groups_bundle, build_four_page_bundle, build_ten_page_bundle,
 )
 from scripts.report_font import register_report_font
+from scripts.report_trends import hit_color, score_palette
 from scripts.report_five_groups import (
     DAILY539, LOTTO649, ROOT, WINDOW, draw_panel_rates, load_periods, panel_titles,
     panel_widths,
@@ -49,6 +50,8 @@ def draw_horizontal(path, periods, trend, game):
     name, noun = ('大樂透', '主號') if lotto else ('今彩539', '獎號')
     widths = panel_widths(periods, game)
     zones = panel_titles(widths[3], short=True)
+    palette = score_palette(trend['score_colors'])
+    scores = trend['scores_by_draw_date']
     thin = register_report_font()
     width, height = landscape(A4)
     left, right = 23, width - 23
@@ -56,8 +59,11 @@ def draw_horizontal(path, periods, trend, game):
     pdf.setTitle(f"{name}｜五區橫向核對紀錄｜{trend['cutoff']}")
     pdf.setAuthor('Numeris')
 
-    def text(x, y, value, size=10, gray=0, align='center'):
-        pdf.setFillGray(gray)
+    def text(x, y, value, size=10, gray=0, align='center', *, color=None):
+        if color is None:
+            pdf.setFillGray(gray)
+        else:
+            pdf.setFillColor(color)
         pdf.setFont(thin, size)
         draw = {'left': pdf.drawString, 'center': pdf.drawCentredString, 'right': pdf.drawRightString}
         draw[align](x, height - y, str(value))
@@ -67,12 +73,12 @@ def draw_horizontal(path, periods, trend, game):
         pdf.setLineWidth(weight)
         pdf.line(x1, height - y1, x2, height - y2)
 
-    def mark(x, y, number, hit, size, radius):
+    def mark(x, y, number, hit, size, radius, color):
         if hit:
             pdf.setStrokeGray(0)
             pdf.setLineWidth(.55)
             pdf.circle(x, height - y, radius, stroke=1, fill=0)
-        text(x, y + .35 * size, f'{number:02}', size, 0 if hit else .79)
+        text(x, y + .35 * size, f'{number:02}', size, .79, color=color if hit else None)
 
     def grid(edges, top, bottom, labels, head=27):
         for i, x in enumerate(edges):
@@ -85,13 +91,15 @@ def draw_horizontal(path, periods, trend, game):
     text(left, 35, name, 18, align='left')
     line(left+87, 19, left+87, 37, .8, 0)
     text(left+101, 35, '五區橫向核對紀錄', 17, align='left')
+    for i, (_, label, color) in enumerate(palette):
+        text(left+310+i*52, 34, label, 10, color=color)
     span = f"{rows[0]['date']:%Y/%m/%d}   –   {rows[-1]['date']:%Y/%m/%d}"
     text(right-65, 34, span, 12, align='right')
     text(right, 34, '近 18 期', 11, align='right')
     line(left, 49, right, 49, 1, 0)
     text(left, 73, f'五區合計命中 {MIN_HITS} 個以上不同{noun}的期別', 14, align='left')
     text(right, 74, f'{len(recorded)} 期  /  {WINDOW} 期     {len(recorded)/WINDOW:.1%}', 16, align='right')
-    note = '黑圈表示該區命中，淡灰浮水印表示該區未命中。'
+    note = '球號按當期相鄰分數分色，黑圈表示命中，淺灰字表示未命中。'
     text(left, 94, note + ('特別號不計。' if lotto else ''), 10, align='left')
     text(right, 94, '同一號碼跨區出現，命中數只算一次，圈數按各區分別累計。', 9.5, align='right')
 
@@ -120,11 +128,13 @@ def draw_horizontal(path, periods, trend, game):
         text(centers[0]+17, y-1, weekday, 7.5 if compact else 9)
         text(centers[0], y+(6.7 if compact else 11), r['issue'], 7 if compact else 9)
         text(centers[1], y+3.5, r['index'], 10.5)
+        day_scores = scores[r['date'].isoformat()]
         for k, ball in enumerate(r['numbers']):
+            color = hit_color(palette, day_scores[ball - 1])
             part = (k+.5)/game.picks
-            text(edges[2]+part*(edges[3]-edges[2]), y+3.7, f'{ball:02}', 11)
+            text(edges[2]+part*(edges[3]-edges[2]), y+3.7, f'{ball:02}', 11, color=color)
             for j, group in enumerate(r['groups'], 3):
-                mark(edges[j]+part*(edges[j+1]-edges[j]), y, ball, ball in group, size, radius)
+                mark(edges[j]+part*(edges[j+1]-edges[j]), y, ball, ball in group, size, radius, color)
         text(centers[-2], y+3.8, r['count'], 11)
         text(centers[-1], y+3.8, r['circles'], 11)
 
