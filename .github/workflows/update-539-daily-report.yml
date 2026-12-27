@@ -68,6 +68,7 @@ jobs:
           git add -- docs/reports/five-groups.pdf docs/reports/five-groups.json
           git add -- docs/reports/five-groups-horizontal.pdf docs/reports/five-groups-horizontal.json
           git add -- docs/reports/five-groups-all.pdf docs/reports/five-groups-all.json
+          git add -- docs/reports/all-reports.pdf docs/reports/all-reports.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(report): refresh daily 539 A4 report"
             git pull --rebase origin main

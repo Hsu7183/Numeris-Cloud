@@ -17,6 +17,7 @@ async function setPrintLinks(file, datesSelector, pages = ['1', '2']) {
   }
 }
 
+setPrintLinks('all-reports', '[data-all-reports-dates]', ['1–5', '6–10']);
 setPrintLinks('five-groups-all', '[data-five-groups-all-dates]', ['1–2', '3–4']);
 setPrintLinks('five-groups', '[data-five-groups-dates]');
 setPrintLinks('five-groups-horizontal', '[data-horizontal-dates]');

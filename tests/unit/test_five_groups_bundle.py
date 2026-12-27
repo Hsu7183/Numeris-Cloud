@@ -8,10 +8,74 @@ from pypdf import PdfReader
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfgen.canvas import Canvas
 
-from scripts.build_five_groups_bundle import build_five_groups_bundle, build_four_page_bundle
+from scripts.build_five_groups_bundle import (
+    build_five_groups_bundle, build_four_page_bundle, build_ten_page_bundle,
+)
 
 
 REPORTS = Path(__file__).resolve().parents[2] / 'docs' / 'reports'
+
+
+def test_ten_page_bundle_matches_individual_draw_reports():
+    path = REPORTS / 'all-reports.pdf'
+    manifest = json.loads(path.with_suffix('.json').read_bytes())
+    assert manifest['version'] == sha256(path.read_bytes()).hexdigest()[:16]
+    book = PdfReader(path)
+    assert len(book.pages) == len(book.outline) == 10
+    files = ('latest.pdf', 'trends/frequency.pdf', 'trends/counts.pdf',
+             'trends/five-groups.pdf', 'trends/five-groups-horizontal.pdf')
+    for game, folder in enumerate(('daily539', 'lotto649')):
+        directory = REPORTS / folder
+        cutoff = json.loads((directory / 'latest.json').read_bytes())['cutoff']['draw_date']
+        assert manifest['cutoffs'][folder] == cutoff
+        for j, filename in enumerate(files):
+            i = game * 5 + j
+            single = PdfReader(directory / filename)
+            assert len(single.pages) == 1
+            assert book.pages[i].get_contents().get_data() == single.pages[0].get_contents().get_data()
+            assert book.get_destination_page_number(book.outline[i]) == i
+            assert cutoff in book.outline[i].title
+            assert (round(book.pages[i].mediabox.width), round(book.pages[i].mediabox.height)) == (842, 595)
+
+
+def test_ten_page_refresh_is_independent_and_keeps_last_good_file(tmp_path):
+    def sheets(folder, name, day, count=4):
+        directory = tmp_path / 'docs/reports' / folder / 'trends'
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / 'latest.json').write_text(json.dumps({
+            'cutoff': day, 'five_groups': {'end': day},
+        }), encoding='utf-8')
+        for filename, title, pages in (
+            ('latest-with-trends.pdf', f'{name} 總表、頻漏、次數、五區球號對照表｜最新開獎日 {day}', count),
+            ('five-groups-horizontal.pdf', f'{name}｜五區橫向核對紀錄｜{day}', 1),
+        ):
+            pdf = Canvas(str(directory / filename), pagesize=landscape(A4))
+            pdf.setTitle(title)
+            for n in range(pages):
+                pdf.drawString(20, 200, f'{day} {n if pages > 1 else 4}')
+                pdf.showPage()
+            pdf.save()
+
+    def refresh(first, second):
+        path = build_ten_page_bundle(tmp_path)
+        book = PdfReader(path)
+        assert [p.extract_text().strip() for p in book.pages] == [
+            f'{day} {i}' for day in (first, second) for i in range(5)]
+        return path
+
+    sheets('daily539', '今彩539', '2026-12-26')
+    sheets('lotto649', '大樂透', '2026-12-25')
+    refresh('2026-12-26', '2026-12-25')
+    sheets('daily539', '今彩539', '2026-12-28')
+    refresh('2026-12-28', '2026-12-25')
+    sheets('lotto649', '大樂透', '2026-12-29')
+    path = refresh('2026-12-28', '2026-12-29')
+    manifest = path.with_suffix('.json')
+    good = path.read_bytes(), manifest.read_bytes()
+    sheets('daily539', '今彩539', '2026-12-30', count=3)
+    with pytest.raises(ValueError, match='latest-with-trends.pdf'):
+        build_ten_page_bundle(tmp_path)
+    assert (path.read_bytes(), manifest.read_bytes()) == good
 
 
 def test_four_page_print_order_and_independent_dates():

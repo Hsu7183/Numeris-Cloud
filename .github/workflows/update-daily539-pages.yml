@@ -93,6 +93,7 @@ jobs:
           git add -- docs/reports/five-groups.pdf docs/reports/five-groups.json
           git add -- docs/reports/five-groups-horizontal.pdf docs/reports/five-groups-horizontal.json
           git add -- docs/reports/five-groups-all.pdf docs/reports/five-groups-all.json
+          git add -- docs/reports/all-reports.pdf docs/reports/all-reports.json
           git diff --cached --quiet && exit 0
           git commit -m "chore(data): update Daily 539 statistics"
           git pull --rebase --autostash origin main
