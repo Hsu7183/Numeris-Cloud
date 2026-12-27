@@ -12,59 +12,69 @@ from scripts.report_trends import DAILY539, LOTTO649, original_rankings, trend_d
 TRENDS = Path(__file__).resolve().parents[2] / "docs/reports/daily539/trends"
 
 
-def check_table(page, rows, balls, picks):
-    height = float(page.mediabox.height)
-    width = (float(page.mediabox.width) - 108) / balls
-    gray = 0
+def check_table(page, rows, balls, picks, score_history):
+    height, width = float(page.mediabox.height), float(page.mediabox.width)
+    bottom = height - 36
+    step = (width - 18 - 76) / balls
+    row_height = (bottom - 71) / 33
+    palette = ['000000', '145ab4', 'a85a00', 'c42938', '7c2bbd']
     guide = False
-    marks, hits = {}, {}
-    # The three handwriting rows follow the last draw, above the totals.
-    last_draw_bottom = 83 + (30 + 1) * 13.5
-    grid_bottom = last_draw_bottom + 3 * 13.5
-    writing_lines, dividers, dated_rows = set(), set(), set()
-    for args, op in page.get_contents().operations:
-        if op == b"BMC":
-            guide = args[0] == "/Artifact"
-        elif op == b"EMC":
+    marks, values, totals = {}, {}, []
+    circles = set()
+    fill = '000000'
+    stroke, weight = 0, 1
+    ops = page.get_contents().operations
+    for i, (args, op) in enumerate(ops):
+        if op == b'BMC':
+            guide = args[0] == '/Artifact'
+        elif op == b'EMC':
             guide = False
-        elif op == b"g":
-            gray = float(args[0])
-        elif op in (b"rg", b"k"):
-            raise AssertionError("Trend text must use grayscale")
-        elif op == b"m":
-            x1, y1 = float(args[0]), round(height - float(args[1]), 2)
-        elif op == b"l":
-            x2, y2 = float(args[0]), round(height - float(args[1]), 2)
-            if x1 == x2 and y1 <= last_draw_bottom and y2 == grid_bottom:
-                dividers.add(x1)
-            if y1 == y2 and y1 >= last_draw_bottom and x2 - x1 > 800:
-                writing_lines.add(y1)
-        elif op == b"re":
-            assert round(height - float(args[1]), 2) == last_draw_bottom
-        elif op == b"Tm":
-            x, y = float(args[4]), height - float(args[5])
-        elif op == b"Tj":
-            if last_draw_bottom < y < grid_bottom and not guide:
-                assert 18 < x < 90  # Write-in cells never contain a printed hit.
-                dated_rows.add(round(y - last_draw_bottom, 2))
-            if guide:
-                assert .65 <= gray <= .85
-            else:
-                assert gray == 0
-            if x <= 90 or not 96.5 < y < grid_bottom:
+        elif op == b'G':
+            stroke = float(args[0])
+        elif op == b'RG':
+            raise AssertionError('The outline must stay black')
+        elif op == b'w':
+            weight = float(args[0])
+        elif op == b'rg':
+            fill = ''.join(f'{round(float(v)*255):02x}' for v in args)
+        elif op == b'g':
+            fill = f'{round(float(args[0])*255):02x}' * 3
+        elif op == b'm' and ops[i+1][1] == b'c':
+            assert stroke == 0 and weight == .5
+            x, y = float(ops[i+1][0][4]), height-float(args[1])
+            if y > 71:
+                key = int((y-71)/row_height), int((x-76)/step)
+                assert key not in circles
+                circles.add(key)
+        elif op == b'Tm':
+            x, y = float(args[4]), height-float(args[5])
+        elif op == b'Tj' and x >= 76 and y >= 71:
+            if y >= bottom:
+                totals.append(int(args[0]))
                 continue
-            key = (int((y - 83) // 13.5), int((x - 90) // width) + 1)
-            target = marks if guide else hits
-            assert key not in target
-            target[key] = str(args[0])
-    assert writing_lines == {last_draw_bottom + i * 13.5 for i in range(4)}
-    assert dated_rows == {9 + i * 13.5 for i in range(3)}
-    assert len(dividers) == balls + 2  # Date column, ranked columns and outside edges.
-    guides = (10, 15, 20, 33)
-    assert marks == {(r, col): f"{col:02}" for r in guides for col in range(1, balls+1)}
-    assert len(hits) == picks * 30
-    assert hits == {(i, j): str(value) for i, row in enumerate(rows, 1)
-                    for j, value in enumerate(row["cells"], 1) if value}
+            key = int((y-71)/row_height), int((x-76)/step)
+            if guide:
+                assert fill == 'bdbdbd'
+                marks[key] = str(args[0])
+            else:
+                assert key not in values
+                values[key] = (str(args[0]), fill)
+    assert marks == {(i-1, k): f'{k+1:02}' for i in (5, 10, 15, 20, 25, 30, 33) for k in range(balls)}
+    expected, hits = {}, set()
+    for i, row in enumerate(rows):
+        ranking = row['ranked_numbers']
+        assert sorted(ranking) == list(range(1, balls+1))
+        scores = score_history[row['date']]
+        for k, ball in enumerate(ranking):
+            hit = ball in row['actual_numbers']
+            if hit:
+                hits.add((i, k))
+            color = palette[min(4, int(scores[ball-1]))] if hit else '000000'
+            expected[i, k] = (f'{ball:02}', color)
+        assert [ranking[pos-1] for pos in row['positions_by_ball']] == row['actual_numbers']
+    assert values == expected
+    assert circles == hits and len(hits) == 30 * picks
+    assert totals == [sum((i, k) in hits for i in range(30)) for k in range(balls)]
 
 
 def test_three_write_in_dates_follow_the_game_across_weekends_and_new_year():
@@ -123,11 +133,11 @@ def test_ranking_strips_print_units_only_in_leftmost_cell(game, folder):
             ]
 
 
-def test_black_hits_and_watermarks_in_individual_and_combined_pdfs():
+def test_scored_hits_and_watermarks_in_individual_and_combined_pdfs():
     check_prints(TRENDS, 39, 5)
 
 
-def test_lotto_black_hits_and_watermarks_in_individual_and_combined_pdfs():
+def test_lotto_scored_hits_and_watermarks_in_individual_and_combined_pdfs():
     check_prints(TRENDS.parents[1] / "lotto649/trends", 49, 6)
 
 
@@ -147,7 +157,7 @@ def test_omission_watermarks_on_each_first_page(folder, count):
             elif op == b"EMC":
                 marked = False
             elif marked and op == b"g":
-                assert .65 <= float(args[0]) <= .8
+                assert .75 <= float(args[0]) <= .8
             elif marked and op == b"Tf":
                 assert float(args[1]) == 5
             elif marked and op == b"Tm":
@@ -169,6 +179,11 @@ def check_prints(directory, balls, picks):
     header = bundle.pages[0].extract_text()
     assert "最新開獎日 " + data["cutoff"] in header
     assert "製表日 " + data["report_date"] in header
+    snapshots = json.loads((directory / 'rank-snapshots.json').read_bytes())
+    latest = json.loads((directory.parent / 'latest.json').read_bytes())
+    scores = data['scores_by_draw_date']
+    assert sorted(scores) == [r['draw_date'] for r in draws]
+    assert scores[data['cutoff']] == [x['score'] for x in sorted(latest['ranking'], key=lambda v: v['number'])]
     for i, name in enumerate(("frequency", "counts"), 1):
         rows = data[name]["rows"]
         assert [(row["date"], row["draw_no"]) for row in rows] == [
@@ -182,22 +197,23 @@ def check_prints(directory, balls, picks):
             label = day[-2:]
             if not index or day[:7] != days[index-1][:7]:
                 label = day[5:7] + "/" + label
-            if index >= 30:
-                label += f"（{'一二三四五六日'[date.fromisoformat(day).weekday()]}）"
-            elif day in data[name]["reconstructed_rows"]:
-                label += "*"
-            expected.append(label)
+            if index < 30:
+                row = rows[index]
+                assert row['ranked_numbers'] == snapshots[row['source_cutoff']][name]
+                if day in data[name]['reconstructed_rows']:
+                    label += '*'
+            expected.extend([label, '一二三四五六日'[date.fromisoformat(day).weekday()]])
         for page in (single.pages[0], bundle.pages[i]):
             dates = []
 
             def collect_date(text, matrix, position, font, size):
                 x, y = position[4], float(page.mediabox.height) - position[5]
-                if text.strip() and 18 < x < 90 and 96.5 < y < 542:
+                if text.strip() and 18 < x < 76 and 71 < y < float(page.mediabox.height) - 36:
                     dates.append(text.strip())
 
             page.extract_text(visitor_text=collect_date)
             assert dates == expected
-            check_table(page, rows, balls, picks)
+            check_table(page, rows, balls, picks, scores)
 
 
 @pytest.mark.parametrize('game,folder', [(DAILY539, 'daily539'), (LOTTO649, 'lotto649')])

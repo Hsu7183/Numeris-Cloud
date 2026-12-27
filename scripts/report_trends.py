@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 import json
-import os
+import subprocess
 import re
 import shutil
 import tempfile
@@ -120,6 +120,7 @@ def hit_rows(draws, sources, kind, limit=30, *, game=DAILY539):
         rows.append({'date': draw['draw_date'], 'draw_no': draw['draw_no'],
                      'positions_by_ball': [ranking.index(n)+1 for n in draw['numbers']] if ranking else [],
                      'actual_numbers': draw['numbers'], 'source_cutoff': previous['draw_date'],
+                     'ranked_numbers': list(ranking) if ranking else [],
                      'source_pdf': source.get('source_pdf') if source else None,
                      'report_date': source.get('report_date') if source else None,
                      'note': source.get(kind + '_note', '') if source else '',
@@ -146,7 +147,7 @@ def validate_history(history, cutoff, required=48):
             raise ValueError(f"Draw sequence gap before {draw['draw_no']}")
 
 
-WATERMARK_ROWS = (10, 15, 20, 33)  # Row 33 is the last blank writing row.
+WATERMARK_ROWS = (5, 10, 15, 20, 25, 30, 33)  # Row 33 is the last blank writing row.
 
 
 def write_in_dates(cutoff, game, target_date=None):
@@ -178,106 +179,137 @@ def trend_date_labels(draw_days, writing_days):
     return labels
 
 
-def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days):
+def score_history(draws, metadata, game):
+    """Rank before the draw, then color using 200 draws through the scored day."""
+    history = sorted(draws, key=lambda row: row['draw_date'])[-229:]
+    validate_history(history, metadata['cutoff']['draw_date'], required=229)
+    scores = json.loads(subprocess.check_output(
+        ['node', str(Path(__file__).with_name('report_score_history.cjs'))],
+        input=json.dumps(dict(balls=game.balls, draws=history[::-1])).encode('utf-8'),
+    ))
+    current = [r['score'] for r in sorted(metadata['ranking'], key=lambda r: r['number'])]
+    if scores[history[-1]['draw_date']] != current or len(scores) != 30:
+        raise ValueError('Adjacent scores disagree with the daily report')
+    return scores
+
+
+def paint_table(path, title, table, report_date, game=DAILY539, *, writing_days, scores, bands):
     from reportlab.pdfgen import canvas
     from reportlab.lib.pagesizes import A4, landscape
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.ttfonts import TTFont
-    font = next((p for p in [os.environ.get('NUMERIS_REPORT_FONT', ''),
-                            'C:/Windows/Fonts/msjh.ttc',
-                            '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'] if p and Path(p).is_file()), None)
-    if not font:
-        raise RuntimeError('A CJK font is required')
-    if 'TrendCJK' not in pdfmetrics.getRegisteredFontNames():
-        pdfmetrics.registerFont(TTFont('TrendCJK', font, subfontIndex=0))
+    from reportlab.lib.colors import HexColor
+    from scripts.report_five_groups import register_fonts
+
+    light = register_fonts()
     width, height = landscape(A4)
     c = canvas.Canvas(str(path), pagesize=(width, height))
     label = '今彩539' if game == DAILY539 else game.name
-    c.setTitle(label + ' ' + title + ' 近30期｜最新開獎日 ' + table['rows'][-1]['date'])
+    rows = table['rows']
+    c.setTitle(f"{label}｜{title}趨勢表｜近30期｜{rows[-1]['date']}")
+    c.setAuthor('Numeris')
+    left, right, date_right, x0 = 18, width - 18, 56, 76
+    top, body, bottom = 54, 71, height - 18
+    totals_top = bottom - 18
+    days = [row['date'] for row in rows] + writing_days
+    row_h = (totals_top - body) / len(days)
+    step = (right - x0) / game.balls
+    palette = [(band['minimum'], band['label'], HexColor(band['foreground'])) for band in bands]
 
-    def text(x, y, value, size=8, center=False):
-        c.setFillGray(0); c.setFont('TrendCJK', size)
-        (c.drawCentredString if center else c.drawString)(x, height - y, str(value))
+    def text(x, y, value, size, font='Sheet', align='center', color=None):
+        if color is None:
+            c.setFillGray(0)
+        else:
+            c.setFillColor(color)
+        c.setFont(font, size)
+        method = {'left': c.drawString, 'center': c.drawCentredString, 'right': c.drawRightString}
+        method[align](x, height - y, str(value))
 
-    rows = table['rows']; left=18; date_width=72; top=83; row_height=13.5
-    cell_width=(width - left*2 - date_width)/game.balls
-    # Leave the real draw rows and their running counts untouched.
-    writing_rows = len(writing_days)
-    dates = trend_date_labels([row['date'] for row in rows], writing_days)
-    last_draw_bottom = top + (len(rows) + 1) * row_height
-    bottom = last_draw_bottom + writing_rows * row_height
-    text(left, 28, game.name + ' 趨勢圖｜' + title, 17)
-    text(left, 45, f"近 {len(rows)} 期開獎日 {rows[0]['date']} ～ {rows[-1]['date']}｜製表日 {report_date}", 9)
-    rule = '當期5個獎號' if game == DAILY539 else '當期6個主號（不含特別號）'
-    text(left, 61, f'欄位01～{game.balls}＝前一期原表的排名位置；{rule}對應的位置，每中一次累加1。', 8.5)
-    text(left, 75, f'日期由舊到新，近 30 期從第一列開始累計。粗框下方為預計開獎日，供手寫記錄下 {writing_rows} 期，不計入統計。', 8.5)
+    def line(x1, y1, x2, y2, weight=.35, gray=.52):
+        c.setStrokeGray(gray)
+        c.setLineWidth(weight)
+        c.line(x1, height - y1, x2, height - y2)
+
+    def ring(x, y, r):
+        c.setStrokeGray(0)
+        c.setLineWidth(.5)
+        c.circle(x, height - y, r, stroke=1, fill=0)
+
+    text(left, 28, label, 17, 'SheetBold', 'left')
+    line(left + 78, 14, left + 78, 30, 1, .35)
+    text(left + 90, 28, title + '趨勢表', 16, 'SheetBold', 'left')
+    span = f"{days[0]}   –   {rows[-1]['date']}".replace('-', '/')
+    text(right - 154, 27, span, 10.5, 'Helvetica-Bold', 'right')
+    line(right - 141, 17, right - 141, 28, .7, .4)
+    text(right, 27, '近 30 期開獎紀錄  ＋  3 期手寫', 10, 'SheetBold', 'right')
+    ring(left + 4.5, 41.5, 4.1)
+    hit_key = '當期 5 個獎號' if game == DAILY539 else '當期 6 個主號，特別號不計'
+    note = f'{hit_key}　｜　依開獎前原表排名，僅命中球號按開獎後分數上色　｜　淺灰數字為名次'
+    if table['reconstructed_rows']:
+        note += '　＊為回推'
+    text(left + 14, 44.5, note, 8.5, 'Sheet', 'left')
+    text(right - 212, 44.5, '相鄰／星號分色', 8.5, 'SheetBold', 'right')
+    for idx, (_, name, color) in enumerate(palette):
+        text(right - 184 + idx * 43, 44.5, name, 8.5, 'SheetBold', color=color)
+
+    text((left + date_right)/2, top + 11.6, '日期', 8.5, 'SheetBold')
+    text((date_right + x0)/2, top + 11.6, '星期', 8.2, 'SheetBold')
+    text((left + x0)/2, totals_top + 12.2, '各欄命中', 9, 'SheetBold')
+    line(left, top, left, bottom, 1, .08)
+    line(date_right, top, date_right, totals_top, .55, .3)
     for col in range(game.balls + 1):
-        x=left+date_width+col*cell_width
-        c.setLineWidth(.7 if col%5==0 else .25);c.line(x,height-top,x,height-bottom)
-    c.setLineWidth(.7);c.line(left,height-top,left,height-bottom)
-    for row in range(len(rows)+writing_rows+2):
-        y=height-top-row*row_height;c.setLineWidth(.3);c.line(left,y,width-left,y)
-    text(left+date_width/2,top+9,'開獎日期',8,center=True)
-    for col in range(game.balls):
-        text(left+date_width+(col+.5)*cell_width,top+9,f'{col+1:02}',8.5,center=True)
-    def draw_guides(row_top):
-        # Keep decorative column labels separate from scored cells.
-        c.saveState()
-        c.addLiteral('/Artifact BMC')
-        c.setFillGray(.74)
-        c.setFont('Helvetica', 6.5 if game == DAILY539 else 5.5)
-        for col in range(game.balls):
-            x = left + date_width + col * cell_width
-            c.drawString(x + 1, height - row_top - 6, f'{col+1:02}')
-        c.addLiteral('EMC')
-        c.restoreState()
+        x = x0 + col * step
+        if col in (0, game.balls):
+            line(x, top, x, bottom, 1, .08)
+        elif col % 5 == 0:
+            line(x, top, x, bottom, .7, .2)
+        else:
+            line(x, top, x, bottom)
+        if col < game.balls:
+            text(x + step/2, top + 11.6, f'{col+1:02}', 8.7, 'Helvetica-Bold')
+            text(x + step/2, totals_top + 12.4, table['totals'][col], 9.5, 'Helvetica-Bold')
+    for y in (top, body, totals_top, bottom):
+        line(left, y, right, y, 1.05, .08)
 
-    for index,row in enumerate(rows, start=1):
-        row_top = top + index * row_height
-        y = row_top + 9
-        guide = index in WATERMARK_ROWS
+    dates = trend_date_labels([r['date'] for r in rows], writing_days)
+    for i, day in enumerate(days):
+        y = body + i * row_h
+        if i == len(rows):
+            line(left, y, right, y, 1.4, 0)
+        elif i and i % 5 == 0:
+            line(left, y, right, y, .75, .22)
+        elif i:
+            line(left, y, right, y)
+        guide = i + 1 in WATERMARK_ROWS
         if guide:
-            draw_guides(row_top)
-        marker='*' if row['date'] in table['reconstructed_rows'] else ''
-        text(left+date_width/2,y,dates[index-1]+marker,8,center=True)
-        for col,value in enumerate(row['cells']):
-            if not value:
-                continue
-            x = left + date_width + col * cell_width
-            if guide:
-                # Keep even two-digit totals clear of the upper-left guide.
-                space = 9 if game == DAILY539 else 6.5
-                size = min(9, space / pdfmetrics.stringWidth(str(value), 'TrendCJK', 1))
-                text(x + cell_width - (space/2 + .7), row_top + 11, value, size, center=True)
-            else:
-                text(x + cell_width / 2, y, value, 9, center=True)
-    c.setStrokeGray(0);c.setLineWidth(1)
-    c.rect(left,height-last_draw_bottom,width-left*2,row_height,fill=0,stroke=1)
-    for index, label in enumerate(dates[len(rows):]):
-        row_top = last_draw_bottom + index * row_height
-        if len(rows) + index + 1 in WATERMARK_ROWS:
-            draw_guides(row_top)
-        text(left+date_width/2, row_top+9, label, 8, center=True)
-    # Fit the notes on two lines below the writing space on landscape A4.
-    totals_y, summary_y, note_y = 12, 24, 36
-    text(left,bottom+totals_y,'近30期累計',8)
-    for col,value in enumerate(table['totals']):
-        text(left+date_width+(col+.5)*cell_width,bottom+totals_y,value,7.5,center=True)
-    rebuilt = len(table['reconstructed_rows'])
-    text(left,bottom+summary_y,f"共 {len(rows)} 期，每期 {game.picks} 格，合計 {sum(table['totals'])} 格。原表直接讀取 {len(rows)-rebuilt} 期，回推 {rebuilt} 期。",8)
-    guide_label = '、'.join(map(str, WATERMARK_ROWS))
-    text(left+280,bottom+summary_y,f'黑字為近 30 期內該排名位置的累計命中次數。第 {guide_label} 列的淺灰色 01～{game.balls} 為排名位置，不計入命中。',7.5)
-    if title == '頻漏':
-        exceptions = [row['date'][5:].replace('-', '/') for row in rows if '先比漏期' in row['note']]
-        note = '依前 18 期計算，先比頻率、再比漏期。'
-        if exceptions:
-            note += '、'.join(exceptions) + ' 沿用當時原表，先比漏期、再比頻率。'
-    elif game == LOTTO649:
-        note = '按全表球號出現次數由多到少，同次數按球號升序。回推只用開獎前資料，缺少同期 AI 快報時略過該項，詳見逐期核對。'
-    else:
-        note = '按原表球號出現次數由多到少，同次數按球號升序。回推使用舊表逐格計數或依當期資料重建，詳見網頁逐期核對。'
-    text(left,bottom+note_y,('* 代表回推。' if rebuilt else '') + note,7.5)
-    c.showPage();c.save()
+            c.saveState()
+            c.addLiteral('/Artifact BMC')
+            c.setFillGray(.74)
+            c.setFont('Helvetica-Bold', 4.7 if game == DAILY539 else 4.2)
+            for col in range(game.balls):
+                c.drawString(x0 + col * step + .8, height - y - 4.4, f'{col+1:02}')
+            c.addLiteral('EMC')
+            c.restoreState()
+        marker = '*' if day in table['reconstructed_rows'] else ''
+        text((left + date_right)/2, y + row_h/2 + 3, dates[i].split('（')[0] + marker,
+             8.7, 'Helvetica-Bold')
+        text((date_right + x0)/2, y + row_h/2 + 3, '一二三四五六日'[date.fromisoformat(day).weekday()],
+             8.5, 'SheetBold')
+        if i >= len(rows):
+            continue
+        row = rows[i]
+        for col, ball in enumerate(row['ranked_numbers']):
+            color = None
+            hit = ball in row['actual_numbers']
+            cx = x0 + (col + .5) * step + (1.45 if guide else 0)
+            cy = y + row_h/2 + (.95 if guide else 0)
+            if hit:
+                score = scores[day][ball - 1]
+                color = next(rgb for cutoff, _, rgb in palette if score >= cutoff)
+                ring(cx, cy, 5.35 if guide else 5.95)
+            size = (7.8 if hit else 8.1) if guide else (8.5 if hit else 9.1)
+            text(cx, cy + size * .35, f'{ball:02}', size,
+                 'Helvetica-Bold' if hit else light, color=color)
+    c.showPage()
+    c.save()
 
 
 def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, original_pdf=None):
@@ -287,6 +319,8 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
           'generated_at':datetime.now(timezone.utc).isoformat(),
           'window':30,'columns':'ranking_position','count_scope':'displayed_30_draws',
           'frequency':hit_rows(draws,sources,'frequency',game=game),'counts':hit_rows(draws,sources,'counts',game=game)}
+    data['scores_by_draw_date'] = score_history(draws, metadata, game)
+    data['score_colors'] = metadata['score_colors']
     data['write_in_dates'] = write_in_dates(data['cutoff'], game, metadata.get('target_date'))
     if game == LOTTO649:
         data.update(game_code=game.code, ball_count=49, main_number_count=6,
@@ -307,7 +341,8 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
         for kind,title in [('frequency','頻漏'),('counts','次數')]:
             pdf=stage/(kind+'.pdf')
             paint_table(pdf, title, data[kind], metadata['report_date'], game,
-                        writing_days=data['write_in_dates'])
+                        writing_days=data['write_in_dates'], scores=data['scores_by_draw_date'],
+                        bands=data['score_colors'])
             pages.append(pdf)
             titles.append(title)
         from scripts.report_five_groups import load_periods, draw_sheet, panel_widths

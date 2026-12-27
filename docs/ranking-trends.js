@@ -42,7 +42,7 @@ function setTrendDownloads(report, data, version) {
       const table = data[kind];
       const total = table.totals.reduce((a,b) => a+b,0);
       return (kind === 'frequency' ? '頻漏' : '次數') + ' ' + table.verified_rows + ' 期，共 ' +
-        total + ' 格，其中 ' + table.reconstructed_rows.length + ' 期回推';
+        total + ' 個命中球號，其中 ' + table.reconstructed_rows.length + ' 期回推';
     }).join('。') + '。';
     const coverage = el('brief-coverage');
     if (coverage) {

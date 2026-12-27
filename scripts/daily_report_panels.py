@@ -15,7 +15,7 @@ def draw_omission_panel(canvas, page_height, items, *, x, y, width, txt, rect, s
         txt(left + cellw / 2, top + 4.8, f'{number:02}', 8, score_style(number)[0])
         canvas.saveState()
         canvas.addLiteral('/Artifact BMC')
-        canvas.setFillGray(.68)
+        canvas.setFillGray(.78)
         canvas.setFont('CJK', 5)
         canvas.drawRightString(left + cellw - 1.6, page_height - (top + cellh - 1.4),
                                f"漏{item['gap']}")

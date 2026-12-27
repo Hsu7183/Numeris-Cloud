@@ -179,7 +179,7 @@ def draw_sheet(path, periods, writing, *, game=DAILY539):
         c.line(x1, height - y1, x2, height - y2)
 
     def ring(x, y, radius):
-        c.setLineWidth(.8)
+        c.setLineWidth(.5)
         c.setStrokeGray(0)
         c.circle(x, height - y, radius, fill=0, stroke=1)
 
@@ -259,8 +259,8 @@ def draw_sheet(path, periods, writing, *, game=DAILY539):
                     continue
                 number = values[k]
                 if j == 3:
-                    label(x + step - 1, y + row_h - 1.35, p['gaps'][k], 5.6, 'Helvetica-Bold',
-                          .32, 'right')
+                    label(x + step - 1, y + row_h - 1.35, p['gaps'][k], 5.6, 'Helvetica',
+                          .62, 'right')
                 hit = number in p['actual']
                 cx = x + step / 2
                 cy = y + row_h / 2 + (1.8 if guide else 0) - (2.0 if j == 3 else 0)
