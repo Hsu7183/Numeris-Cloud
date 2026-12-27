@@ -354,9 +354,15 @@ def export_trends(root, metadata, directory, draws, sources, *, game=DAILY539, o
                         bands=data['score_colors'])
             pages.append(pdf)
             titles.append(title)
-        from scripts.report_five_groups import load_periods, draw_sheet, five_group_stats
+        from scripts.report_five_groups import (
+            load_periods, draw_sheet, five_group_stats, selection_history, previous_selection,
+        )
         periods, writing = load_periods(root, data, draws, sources, game=game)
         stats = five_group_stats(periods, metadata, game)
+        history = selection_history(directory, game, draws, stats['selection'])
+        stats['previous_selection'] = previous_selection(root, game, history, data, draws, sources, periods)
+        (stage/'selection-history.json').write_text(
+            json.dumps(history, ensure_ascii=False, indent=2, sort_keys=True)+'\n', encoding='utf-8')
         pdf = stage/'five-groups.pdf'
         draw_sheet(pdf, periods, writing, game=game, stats=stats, scores=data['scores_by_draw_date'],
                    bands=data['score_colors'])

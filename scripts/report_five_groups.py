@@ -16,7 +16,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from scripts.daily539_report_data import longest_omission
-from scripts.daily649_trends import simulate_by_cutoff
+from scripts.daily649_trends import replay_five_groups, simulate_by_cutoff
 from scripts.report_trends import (
     DAILY539, LOTTO649, hit_color, score_palette, validate_history, write_in_dates,
 )
@@ -43,15 +43,6 @@ def five_group_stats(periods, metadata, game=DAILY539):
     if (len(periods) != WINDOW or periods[-1]['day'] != cutoff
             or metadata['target_date'] <= cutoff):
         raise ValueError('五區選號的統計期數或開獎日期不符')
-    widths = panel_widths(periods, game)
-    hits = [[0] * width for width in widths]
-    drawn = Counter()
-    for period in periods:
-        drawn.update(period['actual'])
-        for j, group in enumerate(period['groups']):
-            for k, ball in enumerate(group[:widths[j]]):
-                hits[j][k] += int(ball in period['actual'])
-
     # Match the five printed orders, including omission rank rather than ball order.
     groups = [
         metadata['top_summary_numbers']['sim'],
@@ -60,6 +51,23 @@ def five_group_stats(periods, metadata, game=DAILY539):
         [item['number'] for item in metadata['longest_omission']['items']],
         metadata['figure_nine']['sorted_numbers'],
     ]
+    widths, hits, picks = score_groups(periods, groups, game)
+    return {
+        'columns': widths, 'column_hits': hits,
+        'selection': {'target_date': metadata['target_date'],
+                      'provisional': metadata['provisional'], 'picks': picks},
+    }
+
+
+def score_groups(periods, groups, game):
+    widths = panel_widths(periods, game)
+    hits = [[0] * width for width in widths]
+    drawn = Counter()
+    for period in periods:
+        drawn.update(period['actual'])
+        for j, group in enumerate(period['groups']):
+            for k, ball in enumerate(group[:widths[j]]):
+                hits[j][k] += int(ball in period['actual'])
     candidates = {}
     for j, group in enumerate(groups):
         if (not group or len(group) != len(set(group))
@@ -75,11 +83,68 @@ def five_group_stats(periods, metadata, game=DAILY539):
     ranked = sorted(candidates.values(), key=lambda x: (
         -x['score'], -x['zones'], -x['drawn'], x['number']))
     picks = sorted(ranked[:game.picks + 1], key=lambda x: x['number'])
-    return {
-        'columns': widths, 'column_hits': hits,
-        'selection': {'target_date': metadata['target_date'],
-                      'provisional': metadata['provisional'], 'picks': picks},
-    }
+    return widths, hits, picks
+
+
+def selection_history(directory, game, draws, selection):
+    """Keep actual pre-draw selections by game and target date, even after reprints."""
+    path = directory / 'selection-history.json'
+    history = json.loads(path.read_bytes()) if path.exists() else {'game_code': game.code, 'draws': {}}
+    if history['game_code'] != game.code:
+        raise ValueError('選號紀錄的彩種不符')
+    records = history['draws']
+    cutoff = max(draw['draw_date'] for draw in draws)
+
+    def record(pending, source):
+        day = pending['target_date']
+        numbers = [p['number'] for p in pending['picks']]
+        if (day <= source or len(numbers) != game.picks + 1 or
+                len(set(numbers)) != len(numbers) or not all(1 <= n <= game.balls for n in numbers)):
+            raise ValueError(f'{day} 選號日期或球號不符')
+        if day in records and ('hit_count' in records[day] or day <= cutoff):
+            return
+        records[day] = {'source_cutoff': source, 'numbers': numbers}
+
+    # Import the last issued sheet on upgrade, before latest.json gets replaced.
+    latest = directory / 'latest.json'
+    if latest.exists():
+        old = json.loads(latest.read_bytes())
+        previous = old.get('five_groups', {}).get('selection')
+        if previous and previous['target_date'] not in records:
+            record(previous, old['cutoff'])
+    record(selection, cutoff)
+    for draw in draws:
+        row = records.get(draw['draw_date'])
+        if row is not None:
+            # Only main numbers belong in the intersection, never the bonus ball.
+            hits = [n for n in row['numbers'] if n in draw['numbers']]
+            row.update(draw_no=draw['draw_no'], hits=hits, hit_count=len(hits))
+    return history
+
+
+def previous_selection(root, game, history, trend, draws, sources, periods):
+    """Never mix a reconstruction with the record of issued selections."""
+    day = trend['cutoff']
+    saved = history['draws'].get(day)
+    if saved is not None:
+        return dict(saved, date=day, origin='saved')
+
+    # On first use or after a missed issue, roll the entire window back one draw.
+    # The target's actual numbers enter only after ranking the pre-draw groups.
+    prior = sorted((r for r in draws if r['draw_date'] < day), key=lambda r: r['draw_date'])
+    rows = trend['counts']['rows'][:-1]
+    prior_trend = dict(trend, cutoff=prior[-1]['draw_date'], counts={'rows': rows}, write_in_dates=[])
+    oldest = rows[-WINDOW]
+    source = oldest['source_cutoff']
+    if game == LOTTO649 and not oldest['source_pdf'] and not sources[source].get('five_groups'):
+        groups = replay_five_groups(root, prior[:-WINDOW], oldest['date'])
+        sources = {**sources, source: dict(sources[source], five_groups=groups)}
+    before, _ = load_periods(root, prior_trend, prior, sources, game=game)
+    _, _, picks = score_groups(before, periods[-1]['groups'], game)
+    numbers = [p['number'] for p in picks]
+    hits = [n for n in numbers if n in periods[-1]['actual']]
+    return dict(date=day, origin='replay', source_cutoff=prior[-1]['draw_date'],
+                numbers=numbers, hits=hits, hit_count=len(hits))
 
 
 def original_groups(text, previous, gaps, game=DAILY539):
@@ -358,7 +423,7 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
     selection = stats['selection']
     picks = selection['picks']
     start, end = bottom + 5, height - 18
-    key_x, first, last = left + 123, left + 185, right - 242
+    key_x, first, last = left + 123, left + 185, right - 288
     slot = (last - first) / len(picks)
     for y in (start, end):
         rule(left, y, right, y, .9, .12)
@@ -378,8 +443,21 @@ def draw_sheet(path, periods, writing, *, stats, scores, bands, game=DAILY539):
         x = first + (i + .5) * slot
         label(x, start + 16, f"{pick['number']:02}", 14.5, 'Helvetica-Bold')
         label(x, start + 34, pick['score'], 11, 'Helvetica-Bold', .2)
-    label(last + 10, start + 15, '加總五區對應欄位近 18 期的命中次數', 9.5, 'SheetBold', align='left')
-    label(last + 10, start + 30, '同分先比出現區數，再比近 18 期開出次數', 9, 'Sheet', .2, 'left')
+    previous = stats['previous_selection']
+    heading = '上期自動選號' if previous['origin'] == 'saved' else '上期回推試算'
+    label(last + 9, start + 13, heading, 10, 'SheetBold', align='left')
+    label(last + 80, start + 13, previous['date'].replace('-', '/'), 10,
+          'Helvetica-Bold', DATE_AND_COUNT_GRAY, 'left')
+    label(right - 9, start + 13, f"命中 {previous['hit_count']} 個", 11.5, 'SheetBold', align='right')
+    for i, number in enumerate(previous['numbers']):
+        x = last + (i + .5) * (right - last) / len(previous['numbers'])
+        y = start + 26.5
+        if number in previous['hits']:
+            ring(x, y, 9.2)
+            label(x, y + 4, f'{number:02}', 12, 'Helvetica-Bold',
+                  color=hit_color(palette, scores[previous['date']][number - 1]))
+        else:
+            label(x, y + 4, f'{number:02}', 12, light_font)
 
     rebuilt = sum(p['rebuilt'] for p in periods)
     replayed = sum(p['replayed'] for p in periods)

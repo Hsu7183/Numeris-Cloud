@@ -295,7 +295,8 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     arcs = 0
     height = float(page.mediabox.height)
     hits_y, totals_y = height - 99, height - 81
-    printed_numbers, printed_scores = [], []
+    printed_numbers, printed_scores, prior_numbers, prior_ink = [], [], [], []
+    prior_left = float(page.mediabox.width) - 18 - 288
     for args, op in page.get_contents().operations:
         if op == b'G':
             stroke = float(args[0])
@@ -325,6 +326,9 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
                     arcs = 0
             elif hits_y < y < totals_y:
                 count_ink.append(fill)
+            elif y > height - 57 and x > prior_left and size == 12:
+                prior_ink.append((fill, arcs))
+                arcs = 0
 
     def visit(text, matrix, position, font, size):
         value = text.strip()
@@ -335,6 +339,8 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
             values.append((int(value), 'Bold' in str(font['/BaseFont'])))
         elif hits_y < y < totals_y and size == 9.5:
             by_column.append(int(value))
+        elif y > height - 57 and position[4] > prior_left and size == 12:
+            prior_numbers.append(value)
         elif y > height - 57 and value.isdigit():
             (printed_numbers if y < height - 36 else printed_scores).append(value)
         elif size == 10.5 and value.endswith('次'):
@@ -384,6 +390,59 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     assert meta['target_date'].replace('-', '/') in text
     assert printed_numbers == [f'{n:02}' for _, _, _, n in chosen]
     assert printed_scores == [str(-p) for p, _, _, _ in chosen]
+    history = json.loads((directory / 'selection-history.json').read_bytes())
+    assert history['game_code'] == game.code
+    pending = history['draws'][selection['target_date']]
+    assert pending == dict(source_cutoff=trend['cutoff'], numbers=list(map(int, printed_numbers)))
+    previous = trend['five_groups']['previous_selection']
+    assert previous['date'] == periods[-1]['day'] == trend['cutoff']
+    assert previous['source_cutoff'] < previous['date']
+    if previous['origin'] == 'saved':
+        assert '上期自動選號' in text
+        assert history['draws'][trend['cutoff']]['numbers'] == previous['numbers']
+    else:
+        assert '上期回推試算' in text and previous['origin'] == 'replay'
+        assert trend['cutoff'] not in history['draws']
+    assert len(set(prior_numbers)) == len(prior_numbers) == game.picks + 1
+    assert prior_numbers == [f'{n:02}' for n in previous['numbers']]
+    hits = [n for n in previous['numbers'] if n in periods[-1]['actual']]
+    assert hits == previous['hits'] and len(hits) == previous['hit_count']
+    assert f'命中 {len(hits)} 個' in text
+    closing = trend['scores_by_draw_date'][trend['cutoff']]
+    assert prior_ink == [(PALETTE[min(4, int(closing[n-1]))], 4) if n in hits else ('000000', 0)
+                         for n in previous['numbers']]
+
+
+@pytest.mark.parametrize('game,hits', [(DAILY539, []), (LOTTO649, [1, 2])])
+def test_pre_draw_selections_survive_new_results_and_reprints(tmp_path, game, hits):
+    from scripts.report_five_groups import selection_history, previous_selection
+
+    def pick(day, first):
+        return dict(target_date=day, picks=[dict(number=n) for n in range(first, first + game.picks + 1)])
+
+    target = '2026-12-29'
+    upcoming = '2027-01-01'
+    path = tmp_path / 'selection-history.json'
+    prior = {'cutoff': '2026-12-25', 'five_groups': {'selection': pick(target, 1)}}
+    (tmp_path / 'latest.json').write_text(json.dumps(prior))
+    draw = dict(draw_date=target, draw_no='115000118',
+                numbers=hits + list(range(11, 11 + game.picks - len(hits))))
+    if game == LOTTO649:
+        draw['special_numbers'] = [3]
+    history = selection_history(tmp_path, game, [draw], pick(upcoming, 11))
+    path.write_text(json.dumps(history))
+    # A reprint can change next week's picks, but must not rescore them against this draw.
+    (tmp_path / 'latest.json').write_text(json.dumps({'cutoff': target,
+                                                    'five_groups': {'selection': pick(upcoming, 11)}}))
+    again = selection_history(tmp_path, game, [draw], pick(upcoming, 20))
+    assert again['draws'][target] == history['draws'][target]
+    assert again['draws'][upcoming]['numbers'][0] == 20
+    assert 'hit_count' not in again['draws'][upcoming]
+    checked = previous_selection(tmp_path, game, again, {'cutoff': target}, [draw], {}, [])
+    assert checked['origin'] == 'saved'
+    assert checked['numbers'] == list(range(1, game.picks + 2))
+    assert checked['hits'] == hits and checked['hit_count'] == len(hits)
+    assert checked['date'] == target
 
 
 def test_five_group_ties_and_roll_forward():
