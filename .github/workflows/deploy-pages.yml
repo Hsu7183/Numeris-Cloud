@@ -25,6 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A report job may have committed newer PDFs while this deploy
+          # waited for the shared Pages slot. Publish the current branch tip.
+          ref: ${{ github.ref }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:
