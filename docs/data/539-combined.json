@@ -1,6 +1,6 @@
 {
-  "latest_draw_no": "115000312",
-  "date": "2026-12-26",
+  "latest_draw_no": "115000313",
+  "date": "2026-12-28",
   "reference": {
     "source_url": "https://www.pilio.idv.tw/lto539/sqlaibrief.asp",
     "source_date": "2026-10-31",
@@ -40,20 +40,20 @@
     "method_note": "依原文逐類核對，每項明確提及類別加0.1分，同類不重複。冷門、久未開、拖牌及配對不加分。僅套用同截止日、同文章雜湊。"
   },
   "brief_applied": false,
-  "brief_source_date": "2026-12-26",
+  "brief_source_date": "2026-12-28",
   "brief_note": "尚無同截止日且已核對文章的快報分類；AI加分為0，官方排名與未開因素照常更新。",
   "ranking": [
     {
-      "number": 2,
-      "score": 3.0,
+      "number": 11,
+      "score": 4.2,
       "tags": [],
       "bonus": 0.0,
-      "overdue_count": 8,
-      "overdue_bonus": 0.8,
-      "combined": 3.8
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 4.2
     },
     {
-      "number": 23,
+      "number": 27,
       "score": 3.1,
       "tags": [],
       "bonus": 0.0,
@@ -62,7 +62,7 @@
       "combined": 3.1
     },
     {
-      "number": 10,
+      "number": 25,
       "score": 3.0,
       "tags": [],
       "bonus": 0.0,
@@ -71,34 +71,34 @@
       "combined": 3.0
     },
     {
-      "number": 12,
-      "score": 3.0,
+      "number": 2,
+      "score": 2.0,
       "tags": [],
       "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 3.0
+      "overdue_count": 8,
+      "overdue_bonus": 0.8,
+      "combined": 2.8
     },
     {
-      "number": 28,
-      "score": 3.0,
+      "number": 5,
+      "score": 2.0,
       "tags": [],
       "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 3.0
+      "overdue_count": 2,
+      "overdue_bonus": 0.2,
+      "combined": 2.2
     },
     {
-      "number": 32,
-      "score": 3.0,
+      "number": 3,
+      "score": 2.0,
       "tags": [],
       "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 3.0
+      "overdue_count": 1,
+      "overdue_bonus": 0.1,
+      "combined": 2.1
     },
     {
-      "number": 6,
+      "number": 19,
       "score": 2.1,
       "tags": [],
       "bonus": 0.0,
@@ -107,7 +107,34 @@
       "combined": 2.1
     },
     {
-      "number": 19,
+      "number": 9,
+      "score": 2.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 2.0
+    },
+    {
+      "number": 15,
+      "score": 2.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 2.0
+    },
+    {
+      "number": 16,
+      "score": 2.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 2.0
+    },
+    {
+      "number": 20,
       "score": 2.0,
       "tags": [],
       "bonus": 0.0,
@@ -125,7 +152,16 @@
       "combined": 2.0
     },
     {
-      "number": 29,
+      "number": 23,
+      "score": 2.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 2.0
+    },
+    {
+      "number": 26,
       "score": 2.0,
       "tags": [],
       "bonus": 0.0,
@@ -143,7 +179,7 @@
       "combined": 2.0
     },
     {
-      "number": 38,
+      "number": 39,
       "score": 2.0,
       "tags": [],
       "bonus": 0.0,
@@ -152,13 +188,22 @@
       "combined": 2.0
     },
     {
-      "number": 39,
-      "score": 2.0,
+      "number": 1,
+      "score": 1.0,
       "tags": [],
       "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 2.0
+      "overdue_count": 8,
+      "overdue_bonus": 0.8,
+      "combined": 1.8
+    },
+    {
+      "number": 13,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 7,
+      "overdue_bonus": 0.7,
+      "combined": 1.7
     },
     {
       "number": 18,
@@ -170,7 +215,25 @@
       "combined": 1.7
     },
     {
-      "number": 15,
+      "number": 31,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 6,
+      "overdue_bonus": 0.6,
+      "combined": 1.6
+    },
+    {
+      "number": 8,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 1,
+      "overdue_bonus": 0.1,
+      "combined": 1.1
+    },
+    {
+      "number": 36,
       "score": 1.1,
       "tags": [],
       "bonus": 0.0,
@@ -179,133 +242,79 @@
       "combined": 1.1
     },
     {
-      "number": 4,
+      "number": 6,
       "score": 1.0,
       "tags": [],
       "bonus": 0.0,
       "overdue_count": 0,
       "overdue_bonus": 0.0,
       "combined": 1.0
-    },
-    {
-      "number": 9,
-      "score": 1.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 1.0
-    },
-    {
-      "number": 11,
-      "score": 1.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 1.0
-    },
-    {
-      "number": 16,
-      "score": 1.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 1.0
-    },
-    {
-      "number": 20,
-      "score": 1.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 1.0
-    },
-    {
-      "number": 25,
-      "score": 1.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 1.0
-    },
-    {
-      "number": 26,
-      "score": 1.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 1.0
-    },
-    {
-      "number": 27,
-      "score": 1.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 1.0
-    },
-    {
-      "number": 1,
-      "score": 0.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 8,
-      "overdue_bonus": 0.8,
-      "combined": 0.8
-    },
-    {
-      "number": 13,
-      "score": 0.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 7,
-      "overdue_bonus": 0.7,
-      "combined": 0.7
-    },
-    {
-      "number": 31,
-      "score": 0.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 7,
-      "overdue_bonus": 0.7,
-      "combined": 0.7
-    },
-    {
-      "number": 3,
-      "score": 0.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 1,
-      "overdue_bonus": 0.1,
-      "combined": 0.1
-    },
-    {
-      "number": 5,
-      "score": 0.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 1,
-      "overdue_bonus": 0.1,
-      "combined": 0.1
-    },
-    {
-      "number": 8,
-      "score": 0.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 1,
-      "overdue_bonus": 0.1,
-      "combined": 0.1
     },
     {
       "number": 7,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 1.0
+    },
+    {
+      "number": 14,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 1.0
+    },
+    {
+      "number": 22,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 1.0
+    },
+    {
+      "number": 24,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 1.0
+    },
+    {
+      "number": 30,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 1.0
+    },
+    {
+      "number": 34,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 1.0
+    },
+    {
+      "number": 37,
+      "score": 1.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 1.0
+    },
+    {
+      "number": 4,
       "score": 0.0,
       "tags": [],
       "bonus": 0.0,
@@ -314,7 +323,16 @@
       "combined": 0.0
     },
     {
-      "number": 14,
+      "number": 10,
+      "score": 0.0,
+      "tags": [],
+      "bonus": 0.0,
+      "overdue_count": 0,
+      "overdue_bonus": 0.0,
+      "combined": 0.0
+    },
+    {
+      "number": 12,
       "score": 0.0,
       "tags": [],
       "bonus": 0.0,
@@ -332,7 +350,7 @@
       "combined": 0.0
     },
     {
-      "number": 22,
+      "number": 28,
       "score": 0.0,
       "tags": [],
       "bonus": 0.0,
@@ -341,7 +359,7 @@
       "combined": 0.0
     },
     {
-      "number": 24,
+      "number": 29,
       "score": 0.0,
       "tags": [],
       "bonus": 0.0,
@@ -350,16 +368,7 @@
       "combined": 0.0
     },
     {
-      "number": 30,
-      "score": 0.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 0.0
-    },
-    {
-      "number": 34,
+      "number": 32,
       "score": 0.0,
       "tags": [],
       "bonus": 0.0,
@@ -377,16 +386,7 @@
       "combined": 0.0
     },
     {
-      "number": 36,
-      "score": 0.0,
-      "tags": [],
-      "bonus": 0.0,
-      "overdue_count": 0,
-      "overdue_bonus": 0.0,
-      "combined": 0.0
-    },
-    {
-      "number": 37,
+      "number": 38,
       "score": 0.0,
       "tags": [],
       "bonus": 0.0,
@@ -435,6 +435,16 @@
           "atLeast": true
         },
         {
+          "number": 2,
+          "omission": 12,
+          "atLeast": true
+        },
+        {
+          "number": 5,
+          "omission": 12,
+          "atLeast": true
+        },
+        {
           "number": 13,
           "omission": 12,
           "atLeast": true
@@ -443,16 +453,6 @@
           "number": 18,
           "omission": 12,
           "atLeast": true
-        },
-        {
-          "number": 31,
-          "omission": 12,
-          "atLeast": true
-        },
-        {
-          "number": 2,
-          "omission": 11,
-          "atLeast": false
         }
       ]
     },
@@ -476,12 +476,12 @@
         },
         {
           "number": 31,
-          "omission": 13,
+          "omission": 14,
           "atLeast": false
         },
         {
           "number": 2,
-          "omission": 11,
+          "omission": 12,
           "atLeast": false
         }
       ]
@@ -491,27 +491,27 @@
       "top": [
         {
           "number": 13,
-          "omission": 22,
+          "omission": 23,
           "atLeast": false
         },
         {
           "number": 1,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 18,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 31,
-          "omission": 13,
+          "omission": 14,
           "atLeast": false
         },
         {
           "number": 2,
-          "omission": 11,
+          "omission": 12,
           "atLeast": false
         }
       ]
@@ -521,27 +521,27 @@
       "top": [
         {
           "number": 13,
-          "omission": 22,
+          "omission": 23,
           "atLeast": false
         },
         {
           "number": 1,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 18,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 31,
-          "omission": 13,
+          "omission": 14,
           "atLeast": false
         },
         {
           "number": 2,
-          "omission": 11,
+          "omission": 12,
           "atLeast": false
         }
       ]
@@ -551,27 +551,27 @@
       "top": [
         {
           "number": 13,
-          "omission": 22,
+          "omission": 23,
           "atLeast": false
         },
         {
           "number": 1,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 18,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 31,
-          "omission": 13,
+          "omission": 14,
           "atLeast": false
         },
         {
           "number": 2,
-          "omission": 11,
+          "omission": 12,
           "atLeast": false
         }
       ]
@@ -581,27 +581,27 @@
       "top": [
         {
           "number": 13,
-          "omission": 22,
+          "omission": 23,
           "atLeast": false
         },
         {
           "number": 1,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 18,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 31,
-          "omission": 13,
+          "omission": 14,
           "atLeast": false
         },
         {
           "number": 2,
-          "omission": 11,
+          "omission": 12,
           "atLeast": false
         }
       ]
@@ -611,27 +611,27 @@
       "top": [
         {
           "number": 13,
-          "omission": 22,
+          "omission": 23,
           "atLeast": false
         },
         {
           "number": 1,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 18,
-          "omission": 18,
+          "omission": 19,
           "atLeast": false
         },
         {
           "number": 31,
-          "omission": 13,
+          "omission": 14,
           "atLeast": false
         },
         {
           "number": 2,
-          "omission": 11,
+          "omission": 12,
           "atLeast": false
         }
       ]
@@ -639,6 +639,6 @@
   ],
   "overdue_weight": 0.1,
   "historical_backtest": false,
-  "target_date": "2026-12-28",
+  "target_date": "2026-12-29",
   "target_note": "下一個週一至週六開獎日的參考排名，實際開獎安排以官方公告為準；不是已開出的獎號。"
 }
