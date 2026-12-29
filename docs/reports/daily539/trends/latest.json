@@ -1,7 +1,7 @@
 {
-  "report_date": "2026-12-29",
+  "report_date": "2026-12-30",
   "cutoff": "2026-12-28",
-  "generated_at": "2026-12-29T12:54:27.875994+00:00",
+  "generated_at": "2026-12-29T20:30:59.480836+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
@@ -8175,8 +8175,8 @@
       ]
     ],
     "selection": {
-      "target_date": "2026-12-29",
-      "provisional": false,
+      "target_date": "2026-12-30",
+      "provisional": true,
       "picks": [
         {
           "number": 2,
@@ -8186,8 +8186,8 @@
         },
         {
           "number": 5,
-          "score": 14,
-          "zones": 4,
+          "score": 12,
+          "zones": 3,
           "drawn": 2
         },
         {
@@ -8198,15 +8198,15 @@
         },
         {
           "number": 15,
-          "score": 9,
+          "score": 7,
           "zones": 2,
           "drawn": 1
         },
         {
-          "number": 29,
-          "score": 7,
-          "zones": 1,
-          "drawn": 3
+          "number": 16,
+          "score": 9,
+          "zones": 2,
+          "drawn": 4
         },
         {
           "number": 31,
@@ -8217,6 +8217,9 @@
       ]
     },
     "previous_selection": {
+      "draw_no": "115000313",
+      "hit_count": 0,
+      "hits": [],
       "numbers": [
         2,
         5,
@@ -8226,9 +8229,6 @@
         33
       ],
       "source_cutoff": "2026-12-26",
-      "draw_no": "115000313",
-      "hits": [],
-      "hit_count": 0,
       "date": "2026-12-28",
       "origin": "saved"
     },

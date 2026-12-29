@@ -1,7 +1,7 @@
 {
-  "report_date": "2026-12-29",
+  "report_date": "2026-12-30",
   "cutoff": "2026-12-25",
-  "generated_at": "2026-12-29T12:57:34.219784+00:00",
+  "generated_at": "2026-12-29T20:30:43.080542+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
@@ -9936,7 +9936,7 @@
       ]
     ],
     "selection": {
-      "target_date": "2026-12-29",
+      "target_date": "2027-01-01",
       "provisional": false,
       "picks": [
         {
