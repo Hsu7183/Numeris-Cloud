@@ -12,6 +12,11 @@
     $('optimized-comparison-scope').textContent = `${optimized.start_date} ～ ${optimized.end_date}，同一批${optimized.source_draw_count}期逐組核對；每期按剛好命中5碼、4碼、3碼分別計期。`;
     $('optimized-comparison-rows').innerHTML = comparisonGroups.map(group=>`<tr data-target="${group.target}"><th scope="row">${group.target}碼最多組</th><td class="comparison-numbers">${group.numbers.map(pad).join(' ')}</td>${[5,4,3].map(hit=>`<td data-hits="${hit}" class="comparison-count${group.target===hit?' comparison-goal':''}"><strong>${group.exact_counts[hit]}</strong><small>期</small></td>`).join('')}</tr>`).join('');
     $('download-comparison').addEventListener('click',()=>downloadCSV(api.toOptimizedComparisonCSV(optimized),'三組8碼_中5-4-3碼比較表'));
+    const comparisonMatches = api.summarizeOptimizedMatches(optimized, result.records);
+    $('optimized-comparison-hits-scope').textContent = `共${comparisonMatches.length}筆組別命中紀錄，由近到遠排列；同一期命中多組時，各組分列一筆。勾號標示該組8碼命中的號碼。`;
+    $('optimized-comparison-hit-rows').innerHTML = comparisonMatches.map(row=>`<tr data-target="${row.target}" data-hits="${row.hit_count}" data-issue="${row.draw_no}"><td data-label="命中期別／日期"><strong>${row.draw_no}</strong><time class="draw-date" datetime="${row.draw_date}">${row.draw_date}</time></td><td data-label="組別／命中碼數"><strong>${row.target}碼最多組</strong><span class="comparison-hit-count">剛好中${row.hit_count}碼</span></td><td data-label="當期開獎5碼（✓為命中）"><div class="balls" aria-label="當期開獎5碼，命中${row.hit_numbers.map(pad).join('、')}">${row.numbers.map(n=>ball(n,row.hit_numbers.includes(n))).join('')}</div></td></tr>`).join('');
+    $('optimized-comparison-hits-empty').hidden = comparisonMatches.length > 0;
+    $('download-comparison-hits').addEventListener('click',()=>downloadCSV(api.toOptimizedMatchesCSV(comparisonMatches),'三組8碼_全部中5-4-3碼明細'));
     $('optimized-eight-scope').textContent = `統計 ${optimized.start_date} ～ ${optimized.end_date} 全部308期。從01～39重新選8碼，分別讓同一期剛好開出5碼、4碼、3碼的期數最多；三種目標各自搜尋。`;
     $('optimized-eight-results').innerHTML = [...optimized.sets].sort((a,b)=>b.target-a.target).map(group => {
       const members = new Set(group.numbers);

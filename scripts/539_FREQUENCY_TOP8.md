@@ -10,6 +10,8 @@
 每組均附全部命中期別；網頁逐期核對結果檔和當前308期，不接受日期或號碼不同的快照。
 主畫面另以同一張比較表列出三組8碼各自在308期中剛好中5、4、3碼的全部期數。
 可下載比較表CSV，離線檔為 `outputs/539-frequency-top8/optimized/best-eight-comparison.csv`。
+比較表正下方直接列出三組各自剛好中5、4、3碼的全部命中明細，合併按日期由近到遠排序；同一期命中多組時各組分列一筆。
+每筆列組別、實際命中碼數、期別、日期及當期完整5碼。頁面與比較區採白底、黑色細框，號碼採細體，命中圓號用勾號標示。明細CSV為 `outputs/539-frequency-top8/optimized/best-eight-all-hits.csv`。
 
 `scripts/build_539_best_eight.py` 使用PowerShell 7編譯C#完整搜尋程式，再以Python獨立逐期驗證。
 資料在 `docs/data/539-best-eight.json`。來源308期及搜尋引擎未變時沿用已驗證結果。

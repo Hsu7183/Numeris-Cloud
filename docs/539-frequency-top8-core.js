@@ -206,6 +206,22 @@
     }
   }
 
+  function summarizeOptimizedMatches(optimized, records) {
+    return optimized.sets.flatMap(group => summarizeFixedTop8(records, group.numbers).records
+      .filter(row => row.hit_count >= 3)
+      .map(row => ({ ...row, target: group.target, group_numbers: [...group.numbers] })))
+      .sort((a,b) => b.draw_date.localeCompare(a.draw_date) || b.draw_no.localeCompare(a.draw_no) || b.target-a.target);
+  }
+
+  function toOptimizedMatchesCSV(records) {
+    const quote = value => '"' + String(value).replaceAll('"','""') + '"';
+    const balls = numbers => numbers.map(n=>String(n).padStart(2,'0')).join(' ');
+    return '\uFEFF' + [['組別','本組8碼','剛好命中碼數','命中期別','開獎日期','當期完整開獎5碼','本組命中號碼'],
+      ...records.map(row => [`${row.target}碼最多組`,balls(row.group_numbers),row.hit_count,row.draw_no,
+        row.draw_date,balls(row.numbers),balls(row.hit_numbers)])]
+      .map(row=>row.map(quote).join(',')).join('\r\n');
+  }
+
   function toOptimizedComparisonCSV(optimized) {
     const quote = value => '"' + String(value).replaceAll('"','""') + '"';
     const rows = [...optimized.sets].sort((a,b)=>b.target-a.target).map(group=>[
@@ -235,5 +251,5 @@
       row.draw_date, balls(row.hit_numbers), balls(row.numbers),
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
-  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, summarizeFixedTop8, analyze, assertSourcesAgree, assertOptimizedSources, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV, toFixedTop8CSV, toOptimizedEightCSV, toOptimizedComparisonCSV };
+  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, summarizeFixedTop8, summarizeOptimizedMatches, analyze, assertSourcesAgree, assertOptimizedSources, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV, toFixedTop8CSV, toOptimizedEightCSV, toOptimizedComparisonCSV, toOptimizedMatchesCSV };
 });
