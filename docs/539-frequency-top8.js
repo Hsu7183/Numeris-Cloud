@@ -6,6 +6,22 @@
   const pad = n => String(n).padStart(2, '0');
   const ball = (n, hit) => `<span class="ball${hit ? ' hit' : ''}">${pad(n)}</span>`;
 
+  function renderOptimizedEight() {
+    const optimized = result.optimized_eight;
+    $('optimized-eight-scope').textContent = `統計 ${optimized.start_date} ～ ${optimized.end_date} 全部308期。從01～39重新選8碼，分別讓同一期剛好開出5碼、4碼、3碼的期數最多；三種目標各自搜尋。`;
+    $('optimized-eight-results').innerHTML = [...optimized.sets].sort((a,b)=>b.target-a.target).map(group => {
+      const members = new Set(group.numbers);
+      return `<article class="optimized-board" id="optimized-eight-${group.target}" data-target="${group.target}">
+        <div class="optimized-heading"><div><h3>${group.target}碼同開最多的8碼</h3><p>同一期剛好開出${group.target}碼</p></div><strong id="optimized-count-${group.target}">${group.match_count}<small>期</small></strong></div>
+        <div class="optimized-numbers" id="optimized-numbers-${group.target}" aria-label="${group.target}碼同開最多的8個號碼">${group.numbers.map(n=>ball(n,false)).join('')}</div>
+        <p class="optimized-ties">${group.optimal_tie_count===1 ? '此最高期數只有這一組8碼。' : `共有${group.optimal_tie_count}組8碼達到相同最高期數；此處依號碼順序列出一組。`}</p>
+        <details class="optimized-records"><summary>查看${group.match_count}期命中期別與開獎號碼</summary><div class="combination-wrap"><table class="combination-table fixed-eight-table"><caption class="sr-only">${group.target}碼同開最多的8碼及全部命中紀錄</caption><thead><tr><th scope="col">命中期別／日期</th><th scope="col">這組8碼中開出的號碼</th><th scope="col">當期完整開獎5碼</th></tr></thead><tbody id="optimized-rows-${group.target}">${group.records.map(row=>`<tr data-issue="${row.draw_no}"><td data-label="命中期別／日期"><strong>${row.draw_no}</strong><span class="draw-date">${row.draw_date}</span></td><td data-label="這組8碼中開出的號碼"><div class="balls">${row.hit_numbers.map(n=>ball(n,true)).join('')}</div></td><td data-label="當期完整開獎5碼"><div class="balls">${row.numbers.map(n=>ball(n,members.has(n))).join('')}</div></td></tr>`).join('')}</tbody></table></div></details>
+      </article>`;
+    }).join('');
+    $('optimized-eight-proof').textContent = `已完整比對 ${optimized.search.checked_candidates.toLocaleString()} 組8碼，每組均核對308期。各榜以實際同時開出的碼數計期；同最高期數時，以整組號碼由小到大的順序選一組。`;
+    $('download-optimized-eight').addEventListener('click',()=>downloadCSV(api.toOptimizedEightCSV(optimized),'5-4-3碼同開最多三組8碼'));
+  }
+
   function renderNumberFrequency() {
     const top = result.number_frequency.slice(0, 8);
     $('frequency-scope').textContent = `統計 ${result.start_date} ～ ${result.end_date} 全部${result.trial_count}期，每期5碼，共${result.total_number_occurrences.toLocaleString()}次號碼出現。將01～39各自累計次數，取最多的8個號碼；同次數按號碼由小到大排列。`;
@@ -104,10 +120,12 @@
       };
       if (window.frequencyTop8Snapshot) result = window.frequencyTop8Snapshot;
       else {
-        const [history, official] = await Promise.all([read('data/539-workbench.json'), read('data/daily539.json')]);
+        const [history, official, optimized] = await Promise.all([read('data/539-workbench.json'), read('data/daily539.json'), read('data/539-best-eight.json')]);
         api.assertSourcesAgree(history.draws, official);
         result = api.analyze(history.draws);
+        result.optimized_eight = optimized;
       }
+      api.assertOptimizedSources(result.optimized_eight,result.records);
       $('date-range').textContent = `${result.start_date} ～ ${result.end_date} · 完整308期`;
       $('cutoff').textContent = `最新第${result.latest_draw_no}期`;
       document.querySelectorAll('[data-group-size]').forEach(button => button.addEventListener('click', () => { groupSize = button.dataset.groupSize; renderCombinations(); }));
@@ -116,7 +134,7 @@
       $('download-top8').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(separateTop8), '3-4-5碼各自前8名'));
       $('download-combinations').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(visibleGroups), `${groupSize === 'all' ? '3-4-5' : groupSize}碼${$('repeated-only').checked ? '重複' : ''}組合`));
       $('download').addEventListener('click', () => downloadCSV(api.toCSV(result.records), '完整39碼頻漏'));
-      renderNumberFrequency(); renderFixedTop8(); renderCombinations(); renderHistory(); $('report').hidden = false; $('load-status').hidden = true;
+      renderOptimizedEight(); renderNumberFrequency(); renderFixedTop8(); renderCombinations(); renderHistory(); $('report').hidden = false; $('load-status').hidden = true;
     } catch (error) {
       $('load-status').textContent = error.message || '資料驗證失敗，請稍後重試。';
       $('load-status').setAttribute('role', 'alert');

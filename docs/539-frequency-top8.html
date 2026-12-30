@@ -2,19 +2,26 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="今彩539全部308期共1540個開獎號碼，按01至39各自累計出現次數，列出次數最多的8個號碼及命中期別。">
-  <title>539｜308期號碼出現次數前8名</title>
-  <link rel="stylesheet" href="539-frequency-top8.css?v=10">
-  <script src="539-frequency-top8-core.js?v=10" defer></script>
-  <script src="539-frequency-top8.js?v=10" defer></script>
+  <meta name="description" content="完整比對01至39的61523748組8碼，分別找出308期內同一期開出5碼、4碼、3碼最多的一組8碼，列出全部命中期別。">
+  <title>539｜308期同開最多的三組8碼</title>
+  <link rel="stylesheet" href="539-frequency-top8.css?v=11">
+  <script src="539-frequency-top8-core.js?v=11" defer></script>
+  <script src="539-frequency-top8.js?v=11" defer></script>
 </head>
 <body>
   <main>
     <nav class="nav"><a class="brand" href="index.html">NUMERIS <span>CLOUD</span></a><a href="daily539-report.html">539 A4總表</a></nav>
-    <header class="intro"><p class="eyebrow">今彩539 · 全部308期</p><h1>號碼出現次數<br>前8名</h1><p class="subtitle">308期 × 每期5碼＝1,540次。按01～39各自累計次數，列出最多的8個號碼。</p></header>
-    <p id="load-status" role="status" aria-live="polite">正在統計全部308期的號碼出現次數…</p>
+    <header class="intro"><p class="eyebrow">今彩539 · 全部308期 · 39碼完整搜尋</p><h1>5、4、3碼同開最多的<br>三組8個號碼</h1><p class="subtitle">從01～39所有8碼候選中，分別找出同一期開出5碼、4碼、3碼最多的一組8碼。</p></header>
+    <p id="load-status" role="status" aria-live="polite">正在核對308期完整搜尋結果…</p>
     <section id="report" hidden>
       <div class="range"><span id="date-range"></span><span id="cutoff"></span></div>
+      <section class="optimized-eight" aria-labelledby="optimized-eight-title">
+        <div class="list-heading"><div><p class="eyebrow">三種同開目標 · 各自取最高期數</p><h2 id="optimized-eight-title">5碼、4碼、3碼，各自最多的8碼</h2></div><button id="download-optimized-eight" class="download">下載三組8碼與命中紀錄 CSV</button></div>
+        <p id="optimized-eight-scope" class="match-summary"></p>
+        <nav class="report-links optimized-links" aria-label="三組8碼捷徑"><a href="#optimized-eight-5">5碼最多</a><a href="#optimized-eight-4">4碼最多</a><a href="#optimized-eight-3">3碼最多</a></nav>
+        <div id="optimized-eight-results"></div><p id="optimized-eight-proof" class="frequency-total"></p>
+      </section>
+      <details class="combination-details"><summary>查看個別號碼次數排名及原8碼核對</summary><div class="combination-details-content">
       <section class="frequency-top8" aria-labelledby="frequency-title">
         <div class="list-heading"><div><p class="eyebrow">39個號碼各自累計 · 依次數由多到少</p><h2 id="frequency-title">308期出現次數最多的8個號碼</h2></div><button id="download-frequency" class="download">下載8碼次數統計 CSV</button></div>
         <p id="frequency-scope" class="match-summary"></p>
@@ -28,6 +35,7 @@
         <p id="fixed-eight-scope" class="match-summary"></p><div id="fixed-eight-summary" class="fixed-hit-summary"></div>
         <div id="fixed-eight-boards"></div>
       </section>
+      </div></details>
       <details class="combination-details"><summary>查看3／4／5碼組合明細</summary><div class="combination-details-content">
       <section class="summary" aria-label="全39碼組合統計">
         <button class="summary-card five" data-group-size="5" aria-pressed="false"><span>5碼組合</span><strong id="count-5">—</strong><small id="total-5"></small></button>

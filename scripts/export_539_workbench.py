@@ -23,6 +23,10 @@ def main() -> None:
         json.dumps({"draws": draws}, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
+    # The local Windows updater has PowerShell 7; hosted refreshes also verify this step explicitly.
+    from scripts.build_539_best_eight import build, find_pwsh
+    if find_pwsh():
+        build()
 
 
 if __name__ == "__main__":

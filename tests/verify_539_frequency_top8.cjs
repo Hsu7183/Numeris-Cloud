@@ -7,6 +7,13 @@ const history = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/539-workbe
 const official = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/daily539.json'), 'utf8'));
 core.assertSourcesAgree(history.draws, official);
 const result = core.analyze(history.draws), rows = core.orderedDraws(history.draws);
+const optimized = JSON.parse(fs.readFileSync(path.join(root,'docs/data/539-best-eight.json'),'utf8'));
+core.assertOptimizedSources(optimized,result.records);
+const wrongSource = structuredClone(optimized); wrongSource.source_draws[0].numbers[0] = 39;
+assert.throws(()=>core.assertOptimizedSources(wrongSource,result.records),/三組8碼/);
+const wrongCount = structuredClone(optimized); wrongCount.sets[0].match_count++;
+assert.throws(()=>core.assertOptimizedSources(wrongCount,result.records),/三組8碼/);
+assert.equal(core.toOptimizedEightCSV(optimized).split('\r\n').length,optimized.sets.reduce((sum,group)=>sum+group.records.length,0)+1);
 assert.equal(result.records.length, 308);
 assert.equal(result.histogram.reduce((a, b) => a + b, 0), 308);
 assert.equal(result.total_number_occurrences, 1540);

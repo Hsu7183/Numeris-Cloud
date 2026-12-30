@@ -189,6 +189,33 @@
       row.draws.map(draw => draw.draw_no).join(' / '), row.draws.map(draw => draw.draw_date).join(' / '),
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
+  function assertOptimizedSources(optimized, records) {
+    const fail = () => { throw new Error('三組8碼的完整搜尋資料與目前308期不一致，請完成資料同步後重整。'); };
+    if (!optimized || optimized.source_draw_count !== 308 || !optimized.search?.complete ||
+        optimized.search.checked_candidates !== 61523748 || optimized.source_draws?.length !== records.length) fail();
+    const sameDraw = (a,b) => a.draw_no === b.draw_no && a.draw_date === b.draw_date && a.numbers.join(',') === b.numbers.join(',');
+    if (!records.every((row,i) => sameDraw(row,optimized.source_draws[i]))) fail();
+    if (optimized.sets?.length !== 3 || new Set(optimized.sets.map(group=>group.target)).size !== 3) fail();
+    for (const group of optimized.sets) {
+      if (![3,4,5].includes(group.target) || group.numbers.length !== 8 || new Set(group.numbers).size !== 8 ||
+          group.numbers.some(n=>!Number.isInteger(n)||n<1||n>39) || group.optimal_tie_count < 1) fail();
+      const expected = summarizeFixedTop8(records,group.numbers), selected = expected.records.filter(row=>row.hit_count===group.target);
+      if (group.match_count !== selected.length || group.records.length !== selected.length ||
+          group.exact_counts.join(',') !== expected.exact_counts.join(',') ||
+          !selected.every((row,i)=>sameDraw(row,group.records[i]) && row.hit_numbers.join(',')===group.records[i].hit_numbers.join(','))) fail();
+    }
+  }
+
+  function toOptimizedEightCSV(optimized) {
+    const quote = v => '"' + String(v).replaceAll('"','""') + '"';
+    const balls = ns => ns.map(n=>String(n).padStart(2,'0')).join(' ');
+    const rows = [...optimized.sets].sort((a,b)=>b.target-a.target).flatMap(group=>group.records.map(row=>[
+      group.target, balls(group.numbers), group.match_count, row.draw_no, row.draw_date, balls(row.hit_numbers), balls(row.numbers),
+    ]));
+    return '\uFEFF' + [['同一期剛好開出碼數','最多同開的8碼','最高期數','命中期別','開獎日期','本組命中號碼','當期完整5碼'],...rows]
+      .map(row=>row.map(quote).join(',')).join('\r\n');
+  }
+
   function toFixedTop8CSV(summary, records = summary.records) {
     const quote = v => '"' + String(v).replaceAll('"', '""') + '"';
     const balls = ns => ns.map(n => String(n).padStart(2, '0')).join(' ');
@@ -197,5 +224,5 @@
       row.draw_date, balls(row.hit_numbers), balls(row.numbers),
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
-  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, summarizeFixedTop8, analyze, assertSourcesAgree, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV, toFixedTop8CSV };
+  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, summarizeFixedTop8, analyze, assertSourcesAgree, assertOptimizedSources, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV, toFixedTop8CSV, toOptimizedEightCSV };
 });
