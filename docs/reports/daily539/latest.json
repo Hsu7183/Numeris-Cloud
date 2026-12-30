@@ -563,7 +563,7 @@
       "star": 2
     }
   ],
-  "generated_at": "2026-12-31T06:42:54.801354+08:00",
+  "generated_at": "2026-12-31T06:55:34.955121+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -1423,8 +1423,11 @@
     "report_date": "2026-12-31",
     "status": "pending",
     "draw": null,
-    "checked_at": "2026-12-31T06:42:47.785894+08:00",
-    "errors": []
+    "checked_at": "2026-12-31T06:55:30.841826+08:00",
+    "errors": [
+      "HTTPError",
+      "HTTPError"
+    ]
   },
   "score_colors": [
     {
