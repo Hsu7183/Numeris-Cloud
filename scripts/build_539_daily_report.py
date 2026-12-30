@@ -244,6 +244,7 @@ line(sx,sy+16,sx+sw,sy+16)
 for i,ball in enumerate(data['lastWindowSnapshot']):
  xx=sx+i*cellw
  if i:line(xx,sy+16,xx,sy+55)
+ txt(xx+1,sy+18.5,i+1,4,'#999999','left')
  txt(xx+cellw/2,sy+24,f"{ball['number']:02}",8.5,score_style(ball['number'])[0])
  if i == 0:
   frequency_size=6*1.15 if ball['frequency']>=3 else 6
