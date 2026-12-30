@@ -46,5 +46,31 @@ const tieRows = Array.from({ length: 18 }, (_, i) => ({ draw_date: `2026-01-${St
 assert.deepEqual(core.snapshot(tieRows, 18).slice(0, 8).map(x => x.number), [11,12,13,14,15,6,7,8]);
 assert.equal(core.snapshot(tieRows, 18).find(x => x.number === 39).gap, 19);
 assert.equal(core.toCSV(result.records).split('\r\n').length, 309);
+// All 39 balls contribute combinations; top8 is a visual annotation only.
+const fixture = [
+  { draw_no: '115000001', draw_date: '2026-01-01', numbers: [1, 2, 3, 4, 5] },
+  { draw_no: '115000002', draw_date: '2026-01-02', numbers: [1, 2, 3, 4, 6] },
+];
+const groups = core.summarizeCombinations(fixture);
+assert.deepEqual([5, 4, 3].map(k => groups[k].distinct_count), [2, 9, 16]);
+assert.deepEqual([5, 4, 3].map(k => groups[k].total_occurrences), [2, 10, 20]);
+assert.equal(groups[4].groups.find(g => g.numbers.join() === '1,2,3,4').count, 2);
+assert.equal(groups[3].groups.filter(g => g.count === 2).length, 4);
+for (const size of [5, 4, 3]) {
+  const summary = result.combinations[size];
+  assert.equal(summary.total_occurrences, 308 * ({ 5: 1, 4: 5, 3: 10 })[size]);
+  assert.equal(summary.distinct_count, summary.groups.length);
+  assert.equal(new Set(summary.groups.map(g => g.numbers.join('-'))).size, summary.groups.length);
+  assert(summary.groups.some(g => g.numbers.includes(39)));
+  for (const group of summary.groups) {
+    assert.equal(group.numbers.length, size);
+    const expected = result.records.filter(row => group.numbers.every(n => row.numbers.includes(n)));
+    assert.equal(group.count, expected.length);
+    assert.deepEqual(group.draws, expected.map(row => ({ draw_no: row.draw_no, draw_date: row.draw_date })));
+  }
+  const csv = core.toCombinationsCSV(summary.groups, result.next_top8);
+  assert.equal(csv.split('\r\n').length, summary.groups.length + 1);
+}
 console.log('PASS: all 12,012 ball positions, frequencies and gaps match A4 windowStats; top8, target leakage, ties, history and CSV checked.');
-console.log(JSON.stringify({ range: [result.start_date, result.end_date], counts: result.histogram }));
+console.log('PASS: every 5/4/3-ball combination and occurrence independently verified against all 308 draws, including ball 39.');
+console.log(JSON.stringify({ range: [result.start_date, result.end_date], combinations: Object.fromEntries([5,4,3].map(k => [k, { distinct: result.combinations[k].distinct_count, occurrences: result.combinations[k].total_occurrences }])) }));

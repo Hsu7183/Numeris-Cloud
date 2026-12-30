@@ -49,6 +49,37 @@
       .map(number => ({ number, frequency: frequency[number], gap: gap[number] }));
   }
 
+  function summarizeCombinations(records) {
+    const summaries = {};
+    const recent = [...records].sort((a, b) => b.draw_date.localeCompare(a.draw_date));
+    for (const size of [5, 4, 3]) {
+      const groups = new Map();
+      for (const row of recent) {
+        const numbers = [...row.numbers].sort((a, b) => a - b);
+        function collect(start, chosen) {
+          if (chosen.length === size) {
+            const key = chosen.join('-');
+            if (!groups.has(key)) groups.set(key, { size, numbers: chosen, count: 0, draws: [] });
+            const group = groups.get(key);
+            group.count++;
+            group.draws.push({ draw_no: row.draw_no, draw_date: row.draw_date });
+            return;
+          }
+          for (let i = start; i <= numbers.length - (size - chosen.length); i++) {
+            collect(i + 1, [...chosen, numbers[i]]);
+          }
+        }
+        collect(0, []);
+      }
+      summaries[size] = {
+        size, distinct_count: groups.size,
+        total_occurrences: [...groups.values()].reduce((sum, group) => sum + group.count, 0),
+        groups: [...groups.values()],
+      };
+    }
+    return summaries;
+  }
+
   function analyze(draws) {
     const rows = orderedDraws(draws);
     if (rows.length < TRIALS + WINDOW) throw new Error('資料不足：308個核對期另需18期暖身資料，共326期。');
@@ -72,6 +103,7 @@
       start_date: records[records.length - 1].draw_date, end_date: records[0].draw_date,
       latest_draw_no: records[0].draw_no, source_count: rows.length,
       next_top8: snapshot(rows, rows.length).slice(0, 8),
+      combinations: summarizeCombinations(records),
     };
   }
 
@@ -101,5 +133,18 @@
       balls(row.ranking.map(x => x.number)), row.ranking.map(x => x.frequency).join(' '), row.ranking.map(x => x.gap).join(' '),
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
-  return { WINDOW, TRIALS, orderedDraws, snapshot, analyze, assertSourcesAgree, toCSV };
+
+  function toCombinationsCSV(groups, top8) {
+    const marked = new Set(top8.map(row => row.number));
+    const balls = ns => ns.map(n => String(n).padStart(2, '0')).join(' ');
+    const quote = v => '"' + String(v).replaceAll('"', '""') + '"';
+    const header = ['組合碼數', '組合號碼', '出現次數', '命中期別（由近到遠）', '開獎日期（由近到遠）', '目前第一格前8名中的號碼'];
+    return '\uFEFF' + [header, ...groups.map(group => [
+      group.size, balls(group.numbers), group.count,
+      group.draws.map(row => row.draw_no).join(' / '),
+      group.draws.map(row => row.draw_date).join(' / '),
+      balls(group.numbers.filter(n => marked.has(n))),
+    ])].map(row => row.map(quote).join(',')).join('\r\n');
+  }
+  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, analyze, assertSourcesAgree, toCSV, toCombinationsCSV };
 });
