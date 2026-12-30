@@ -53,8 +53,8 @@ namespace NumerisBestEight {
     private static ulong Score(ulong a0, ulong a1, ulong a2, ulong b0, ulong b1, ulong b2) {
       ulong s0=a0^b0, c0=a0&b0, t1=a1^b1;
       ulong s1=t1^c0, c1=(a1&b1)|(t1&c0), s2=a2^b2^c1;
-      ulong h3=s0&s1&~s2, h4=~s0&~s1&s2, h5=s0&~s1&s2;
-      return (ulong)BitOperations.PopCount(h3) + ((ulong)BitOperations.PopCount(h4)<<16) + ((ulong)BitOperations.PopCount(h5)<<32);
+      ulong h3=s0&s1&~s2, h4=~s0&~s1&s2, h5=s0&~s1&s2, h6=~s0&s1&s2;
+      return (ulong)BitOperations.PopCount(h3) + ((ulong)BitOperations.PopCount(h4)<<16) + ((ulong)BitOperations.PopCount(h5)<<32) + ((ulong)BitOperations.PopCount(h6)<<48);
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Update(State state, int target, int count, ulong mask) {
@@ -70,6 +70,7 @@ namespace NumerisBestEight {
       if (n<8 || n>49 || draws.Length==0 || draws.Length>=65536) throw new ArgumentException("Invalid search dimensions.");
       int drawSize=draws[0].Length;
       if (drawSize!=5 && drawSize!=6) throw new ArgumentException("Draws must contain five or six main balls.");
+      int firstTarget=drawSize-2, scoreShift=(firstTarget-3)*16;
       var watch=Stopwatch.StartNew();
       int blocks=(draws.Length+63)/64, stride=blocks*3;
       ulong[] bits=new ulong[n];
@@ -84,7 +85,7 @@ namespace NumerisBestEight {
           drawMask|=bits[number]; membership[number*blocks+i/64]|=1UL<<(i%64);
         }
         int count=BitOperations.PopCount(drawMask&255UL);
-        if (count>=3 && count<=5) seed[count-3]++;
+        if (count>=firstTarget && count<=drawSize) seed[count-firstTarget]++;
       }
       int[] c2=new int[n], c3=new int[n], c4=new int[n];
       for (int i=0; i<n; i++) { c2[i]=(int)Choose(i,2); c3[i]=(int)Choose(i,3); c4[i]=(int)Choose(i,4); }
@@ -121,10 +122,11 @@ namespace NumerisBestEight {
               for (int block=0; block<blocks; block++) packed+=Score(
                 planes[pa+block],planes[pa+blocks+block],planes[pa+2*blocks+block],
                 planes[pb+block],planes[pb+blocks+block],planes[pb+2*blocks+block]);
+              packed>>=scoreShift;
               ulong mask=maskBase|bits[h];
               Update(state,0,(int)(packed&65535UL),mask);
               Update(state,1,(int)((packed>>16)&65535UL),mask);
-              Update(state,2,(int)(packed>>32),mask);
+              Update(state,2,(int)((packed>>32)&65535UL),mask);
               checkedHere++;
             }
           }
@@ -144,7 +146,7 @@ namespace NumerisBestEight {
       for (int i=0; i<3; i++) {
         var selected=new List<int>(8);
         for (int ball=0; ball<n; ball++) if ((global.Masks[i]&bits[ball])!=0) selected.Add(ball+1);
-        sets[i]=new BestSet { Target=i+3, MatchCount=global.Counts[i], Numbers=selected.ToArray(), TiedOptima=global.Ties[i] };
+        sets[i]=new BestSet { Target=i+firstTarget, MatchCount=global.Counts[i], Numbers=selected.ToArray(), TiedOptima=global.Ties[i] };
       }
       watch.Stop();
       return new SearchResult { Algorithm="exhaustive-bitslice-v1", NumberCount=n, TrialCount=draws.Length,

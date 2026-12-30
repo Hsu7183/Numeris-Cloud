@@ -58,7 +58,7 @@ def validate_result(payload, source):
             or payload['special_included'] is not False or not payload['search']['complete']
             or payload['search']['checked_candidates'] != CANDIDATES
             or payload['search']['number_count'] != 49 or payload['search']['selection_size'] != 8
-            or sorted(g['target'] for g in payload['sets']) != [3, 4, 5]):
+            or sorted(g['target'] for g in payload['sets']) != [4, 5, 6]):
         raise ValueError('Lotto result source or complete-search proof is invalid.')
     for group in payload['sets']:
         numbers = group['numbers']
@@ -128,14 +128,14 @@ def export(payload):
     balls = lambda ns: ' '.join(f'{n:02}' for n in ns)
     with (OUTPUT / 'best-eight-comparison.csv').open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.writer(stream)
-        writer.writerow(['組別','8個號碼','中5碼期數','中4碼期數','中3碼期數','統計期數','起日','迄日'])
+        writer.writerow(['組別','8個號碼','中6碼期數','中5碼期數','中4碼期數','統計期數','起日','迄日'])
         for g in payload['sets']:
-            writer.writerow([f"{g['target']}碼最多組",balls(g['numbers']),*[g['exact_counts'][k] for k in (5,4,3)],308,payload['start_date'],payload['end_date']])
+            writer.writerow([f"{g['target']}碼最多組",balls(g['numbers']),*[g['exact_counts'][k] for k in (6,5,4)],308,payload['start_date'],payload['end_date']])
     with (OUTPUT / 'best-eight-all-hits.csv').open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.writer(stream)
         writer.writerow(['組別','本組8碼','剛好命中主號數','命中期別','開獎日期','完整6主號','特別號','命中主號'])
         for g in payload['sets']:
-            for count in (5,4,3):
+            for count in (6,5,4):
                 for row in payload['source_draws']:
                     hits = [n for n in row['numbers'] if n in g['numbers']]
                     if len(hits) == count:
@@ -144,7 +144,7 @@ def export(payload):
     html = (docs / 'lotto649/649-best-eight.html').read_text(encoding='utf-8')
     html = html.replace('<link rel="stylesheet" href="../539-frequency-top8.css?v=14">', '<style>'+(docs/'539-frequency-top8.css').read_text(encoding='utf-8')+'</style>')
     for name in ('649-best-eight-core.js', '649-best-eight.js'):
-        html = html.replace(f'<script src="{name}?v=1" defer></script>', '')
+        html = html.replace(f'<script src="{name}?v=2" defer></script>', '')
     official = json.loads((docs / 'data/lotto649.json').read_text(encoding='utf-8-sig'))
     snapshot = dict(optimized=payload, history=dict(draws=payload['source_draws']), official=official)
     scripts = (docs/'lotto649/649-best-eight-core.js').read_text(encoding='utf-8')

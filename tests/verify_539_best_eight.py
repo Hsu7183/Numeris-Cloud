@@ -21,10 +21,10 @@ for size, n, trials in [(size,n,trials) for size in (5,6) for n,trials in [(8,7)
                     '-InputPath', str(source_path), '-OutputPath', str(result_path), '-Threads', '2'], check=True, cwd=ROOT)
     result = json.loads(result_path.read_text(encoding='utf-8-sig'))
     assert result['Complete'] and result['CheckedCandidates'] == math.comb(n,8)
-    expected = {target: {'count': -1, 'ties': 0, 'numbers': None} for target in [3,4,5]}
+    expected = {target: {'count': -1, 'ties': 0, 'numbers': None} for target in range(size-2,size+1)}
     for candidate in combinations(range(n),8):
         members = set(candidate)
-        counts = {target: 0 for target in [3,4,5]}
+        counts = {target: 0 for target in range(size-2,size+1)}
         for row in draws:
             hit = len(members.intersection(row))
             if hit in counts: counts[hit] += 1
@@ -37,7 +37,7 @@ for size, n, trials in [(size,n,trials) for size in (5,6) for n,trials in [(8,7)
     for group in result['Sets']:
         best = expected[group['Target']]
         assert (group['MatchCount'],group['TiedOptima'],group['Numbers']) == (best['count'],best['ties'],best['numbers'])
-# A 49-ball analytic case exercises bits above 39, six-hit exclusion and tie counts.
+# A 49-ball analytic case exercises bits above 39, six-hit scoring and tie counts.
 n=49
 source_path,result_path=out/'input-49-six.json',out/'result-49-six.json'
 source_path.write_text(json.dumps({'number_count':49,'draws':[[43,44,45,46,47,48]]*7}),encoding='utf-8')

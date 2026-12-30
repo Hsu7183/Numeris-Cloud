@@ -4,7 +4,7 @@
   "main_number_count": 6,
   "special_included": false,
   "algorithm": "exhaustive-bitslice-v1",
-  "engine_sha256": "b51ca3edc97836a8440013a1a8bfdca496e48f9804494382ae12bf107013a330",
+  "engine_sha256": "845575a33ef52d92cabd02b6802dfbb62e57512331957794db7291f7fb87ae5b",
   "source_sha256": "027181d87fd0a0fc2eee5cb28f6767500c88f65380be101ae424497c846c2cd7",
   "source_draw_count": 308,
   "source_draws": [
@@ -4634,6 +4634,80 @@
   "latest_draw_no": "115000118",
   "sets": [
     {
+      "target": 6,
+      "numbers": [
+        1,
+        2,
+        4,
+        12,
+        13,
+        16,
+        30,
+        38
+      ],
+      "match_count": 2,
+      "optimal_tie_count": 89,
+      "exact_counts": [
+        99,
+        139,
+        60,
+        8,
+        0,
+        0,
+        2
+      ],
+      "records": [
+        {
+          "draw_no": "115000107",
+          "draw_date": "2026-11-20",
+          "numbers": [
+            1,
+            2,
+            4,
+            12,
+            16,
+            38
+          ],
+          "special_numbers": [
+            44
+          ],
+          "hit_numbers": [
+            1,
+            2,
+            4,
+            12,
+            16,
+            38
+          ],
+          "hit_count": 6
+        },
+        {
+          "draw_no": "115000092",
+          "draw_date": "2026-09-29",
+          "numbers": [
+            1,
+            2,
+            4,
+            13,
+            30,
+            38
+          ],
+          "special_numbers": [
+            27
+          ],
+          "hit_numbers": [
+            1,
+            2,
+            4,
+            13,
+            30,
+            38
+          ],
+          "hit_count": 6
+        }
+      ]
+    },
+    {
       "target": 5,
       "numbers": [
         1,
@@ -5040,788 +5114,6 @@
           "hit_count": 4
         }
       ]
-    },
-    {
-      "target": 3,
-      "numbers": [
-        2,
-        5,
-        25,
-        26,
-        33,
-        38,
-        45,
-        49
-      ],
-      "match_count": 36,
-      "optimal_tie_count": 6,
-      "exact_counts": [
-        91,
-        133,
-        46,
-        36,
-        2,
-        0,
-        0
-      ],
-      "records": [
-        {
-          "draw_no": "115000099",
-          "draw_date": "2026-10-23",
-          "numbers": [
-            9,
-            10,
-            33,
-            38,
-            40,
-            45
-          ],
-          "special_numbers": [
-            2
-          ],
-          "hit_numbers": [
-            33,
-            38,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "115000098",
-          "draw_date": "2026-10-20",
-          "numbers": [
-            2,
-            5,
-            19,
-            33,
-            40,
-            43
-          ],
-          "special_numbers": [
-            6
-          ],
-          "hit_numbers": [
-            2,
-            5,
-            33
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "115000091",
-          "draw_date": "2026-09-25",
-          "numbers": [
-            5,
-            13,
-            24,
-            25,
-            28,
-            33
-          ],
-          "special_numbers": [
-            40
-          ],
-          "hit_numbers": [
-            5,
-            25,
-            33
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "115000079",
-          "draw_date": "2026-08-14",
-          "numbers": [
-            5,
-            12,
-            25,
-            33,
-            34,
-            35
-          ],
-          "special_numbers": [
-            27
-          ],
-          "hit_numbers": [
-            5,
-            25,
-            33
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "115000040",
-          "draw_date": "2026-03-31",
-          "numbers": [
-            5,
-            11,
-            25,
-            40,
-            45,
-            47
-          ],
-          "special_numbers": [
-            39
-          ],
-          "hit_numbers": [
-            5,
-            25,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "115000032",
-          "draw_date": "2026-03-03",
-          "numbers": [
-            5,
-            26,
-            27,
-            35,
-            45,
-            46
-          ],
-          "special_numbers": [
-            37
-          ],
-          "hit_numbers": [
-            5,
-            26,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "115000026",
-          "draw_date": "2026-02-25",
-          "numbers": [
-            7,
-            15,
-            22,
-            38,
-            45,
-            49
-          ],
-          "special_numbers": [
-            31
-          ],
-          "hit_numbers": [
-            38,
-            45,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "115000006",
-          "draw_date": "2026-01-20",
-          "numbers": [
-            2,
-            7,
-            26,
-            41,
-            44,
-            45
-          ],
-          "special_numbers": [
-            46
-          ],
-          "hit_numbers": [
-            2,
-            26,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000105",
-          "draw_date": "2025-11-14",
-          "numbers": [
-            21,
-            25,
-            26,
-            38,
-            41,
-            46
-          ],
-          "special_numbers": [
-            4
-          ],
-          "hit_numbers": [
-            25,
-            26,
-            38
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000091",
-          "draw_date": "2025-09-26",
-          "numbers": [
-            1,
-            2,
-            25,
-            29,
-            41,
-            49
-          ],
-          "special_numbers": [
-            35
-          ],
-          "hit_numbers": [
-            2,
-            25,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000090",
-          "draw_date": "2025-09-23",
-          "numbers": [
-            5,
-            14,
-            22,
-            25,
-            27,
-            45
-          ],
-          "special_numbers": [
-            3
-          ],
-          "hit_numbers": [
-            5,
-            25,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000086",
-          "draw_date": "2025-09-09",
-          "numbers": [
-            12,
-            20,
-            25,
-            26,
-            40,
-            45
-          ],
-          "special_numbers": [
-            34
-          ],
-          "hit_numbers": [
-            25,
-            26,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000081",
-          "draw_date": "2025-08-22",
-          "numbers": [
-            23,
-            33,
-            38,
-            43,
-            45,
-            47
-          ],
-          "special_numbers": [
-            36
-          ],
-          "hit_numbers": [
-            33,
-            38,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000080",
-          "draw_date": "2025-08-19",
-          "numbers": [
-            2,
-            23,
-            25,
-            33,
-            41,
-            46
-          ],
-          "special_numbers": [
-            22
-          ],
-          "hit_numbers": [
-            2,
-            25,
-            33
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000074",
-          "draw_date": "2025-07-29",
-          "numbers": [
-            2,
-            5,
-            14,
-            19,
-            36,
-            45
-          ],
-          "special_numbers": [
-            43
-          ],
-          "hit_numbers": [
-            2,
-            5,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000071",
-          "draw_date": "2025-07-18",
-          "numbers": [
-            2,
-            25,
-            36,
-            37,
-            38,
-            46
-          ],
-          "special_numbers": [
-            24
-          ],
-          "hit_numbers": [
-            2,
-            25,
-            38
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000070",
-          "draw_date": "2025-07-15",
-          "numbers": [
-            32,
-            33,
-            41,
-            45,
-            46,
-            49
-          ],
-          "special_numbers": [
-            10
-          ],
-          "hit_numbers": [
-            33,
-            45,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000050",
-          "draw_date": "2025-05-06",
-          "numbers": [
-            5,
-            8,
-            9,
-            25,
-            30,
-            45
-          ],
-          "special_numbers": [
-            31
-          ],
-          "hit_numbers": [
-            5,
-            25,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000049",
-          "draw_date": "2025-05-02",
-          "numbers": [
-            2,
-            5,
-            39,
-            43,
-            45,
-            47
-          ],
-          "special_numbers": [
-            26
-          ],
-          "hit_numbers": [
-            2,
-            5,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000042",
-          "draw_date": "2025-04-08",
-          "numbers": [
-            10,
-            26,
-            33,
-            39,
-            45,
-            46
-          ],
-          "special_numbers": [
-            19
-          ],
-          "hit_numbers": [
-            26,
-            33,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000034",
-          "draw_date": "2025-03-11",
-          "numbers": [
-            2,
-            18,
-            25,
-            37,
-            38,
-            47
-          ],
-          "special_numbers": [
-            42
-          ],
-          "hit_numbers": [
-            2,
-            25,
-            38
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000031",
-          "draw_date": "2025-02-28",
-          "numbers": [
-            7,
-            19,
-            25,
-            26,
-            38,
-            39
-          ],
-          "special_numbers": [
-            4
-          ],
-          "hit_numbers": [
-            25,
-            26,
-            38
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000029",
-          "draw_date": "2025-02-21",
-          "numbers": [
-            2,
-            7,
-            27,
-            30,
-            38,
-            49
-          ],
-          "special_numbers": [
-            6
-          ],
-          "hit_numbers": [
-            2,
-            38,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "114000020",
-          "draw_date": "2025-02-06",
-          "numbers": [
-            2,
-            5,
-            18,
-            19,
-            42,
-            45
-          ],
-          "special_numbers": [
-            11
-          ],
-          "hit_numbers": [
-            2,
-            5,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000112",
-          "draw_date": "2024-12-10",
-          "numbers": [
-            1,
-            5,
-            8,
-            26,
-            47,
-            49
-          ],
-          "special_numbers": [
-            38
-          ],
-          "hit_numbers": [
-            5,
-            26,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000104",
-          "draw_date": "2024-11-12",
-          "numbers": [
-            11,
-            25,
-            26,
-            33,
-            34,
-            41
-          ],
-          "special_numbers": [
-            27
-          ],
-          "hit_numbers": [
-            25,
-            26,
-            33
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000100",
-          "draw_date": "2024-10-29",
-          "numbers": [
-            19,
-            26,
-            36,
-            38,
-            39,
-            49
-          ],
-          "special_numbers": [
-            16
-          ],
-          "hit_numbers": [
-            26,
-            38,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000098",
-          "draw_date": "2024-10-22",
-          "numbers": [
-            2,
-            24,
-            29,
-            30,
-            38,
-            49
-          ],
-          "special_numbers": [
-            47
-          ],
-          "hit_numbers": [
-            2,
-            38,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000097",
-          "draw_date": "2024-10-18",
-          "numbers": [
-            14,
-            20,
-            26,
-            43,
-            45,
-            49
-          ],
-          "special_numbers": [
-            7
-          ],
-          "hit_numbers": [
-            26,
-            45,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000094",
-          "draw_date": "2024-10-08",
-          "numbers": [
-            3,
-            5,
-            7,
-            31,
-            33,
-            45
-          ],
-          "special_numbers": [
-            19
-          ],
-          "hit_numbers": [
-            5,
-            33,
-            45
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000085",
-          "draw_date": "2024-09-06",
-          "numbers": [
-            9,
-            15,
-            17,
-            38,
-            45,
-            49
-          ],
-          "special_numbers": [
-            47
-          ],
-          "hit_numbers": [
-            38,
-            45,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000083",
-          "draw_date": "2024-08-30",
-          "numbers": [
-            2,
-            17,
-            25,
-            29,
-            32,
-            38
-          ],
-          "special_numbers": [
-            24
-          ],
-          "hit_numbers": [
-            2,
-            25,
-            38
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000075",
-          "draw_date": "2024-08-02",
-          "numbers": [
-            2,
-            4,
-            5,
-            15,
-            20,
-            33
-          ],
-          "special_numbers": [
-            25
-          ],
-          "hit_numbers": [
-            2,
-            5,
-            33
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000069",
-          "draw_date": "2024-07-12",
-          "numbers": [
-            2,
-            13,
-            19,
-            33,
-            46,
-            49
-          ],
-          "special_numbers": [
-            23
-          ],
-          "hit_numbers": [
-            2,
-            33,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000067",
-          "draw_date": "2024-07-05",
-          "numbers": [
-            2,
-            11,
-            20,
-            25,
-            37,
-            49
-          ],
-          "special_numbers": [
-            42
-          ],
-          "hit_numbers": [
-            2,
-            25,
-            49
-          ],
-          "hit_count": 3
-        },
-        {
-          "draw_no": "113000066",
-          "draw_date": "2024-07-02",
-          "numbers": [
-            1,
-            33,
-            38,
-            39,
-            41,
-            45
-          ],
-          "special_numbers": [
-            46
-          ],
-          "hit_numbers": [
-            33,
-            38,
-            45
-          ],
-          "hit_count": 3
-        }
-      ]
     }
   ],
   "search": {
@@ -5831,6 +5123,6 @@
     "selection_size": 8,
     "objective": "exact-main-hit-count",
     "tie_break": "ascending-number-lexicographic",
-    "elapsed_ms": 4449
+    "elapsed_ms": 4354
   }
 }
