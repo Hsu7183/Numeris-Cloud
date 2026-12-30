@@ -9,6 +9,19 @@ core.assertSourcesAgree(history.draws, official);
 const result = core.analyze(history.draws), rows = core.orderedDraws(history.draws);
 assert.equal(result.records.length, 308);
 assert.equal(result.histogram.reduce((a, b) => a + b, 0), 308);
+assert.equal(result.total_number_occurrences, 1540);
+assert.equal(result.number_frequency.length, 39);
+assert.equal(result.number_frequency.reduce((sum, row) => sum + row.count, 0), 1540);
+const expectedCounts = new Map(Array.from({ length: 39 }, (_, i) => [i + 1, 0]));
+for (const draw of result.records) for (const number of draw.numbers) expectedCounts.set(number, expectedCounts.get(number) + 1);
+const expectedOrder = [...expectedCounts.keys()].sort((a,b) => expectedCounts.get(b) - expectedCounts.get(a) || a - b);
+assert.deepEqual(result.number_frequency.map(row => row.number), expectedOrder);
+for (const [i, row] of result.number_frequency.entries()) {
+  assert.equal(row.rank, i + 1);
+  assert.equal(row.count, expectedCounts.get(row.number));
+  assert.deepEqual(row.draws, result.records.filter(draw => draw.numbers.includes(row.number)).map(draw => ({ draw_no: draw.draw_no, draw_date: draw.draw_date })));
+}
+assert.equal(core.toNumberFrequencyCSV(result.number_frequency.slice(0,8)).split('\r\n').length, 9);
 assert.equal(result.start_date, rows.at(-308).draw_date);
 assert.equal(result.end_date, rows.at(-1).draw_date);
 // Independent oracle: the exact windowStats used by the A4 calculator.

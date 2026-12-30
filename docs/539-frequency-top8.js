@@ -6,6 +6,18 @@
   const pad = n => String(n).padStart(2, '0');
   const ball = (n, hit) => `<span class="ball${hit ? ' hit' : ''}">${pad(n)}</span>`;
 
+  function renderNumberFrequency() {
+    const top = result.number_frequency.slice(0, 8);
+    $('frequency-scope').textContent = `統計 ${result.start_date} ～ ${result.end_date} 全部${result.trial_count}期，每期5碼，共${result.total_number_occurrences.toLocaleString()}次號碼出現。將01～39各自累計次數，取最多的8個號碼；同次數按號碼由小到大排列。`;
+    $('frequency-picks').innerHTML = top.map(row => `<div class="frequency-pick" data-number="${row.number}"><span>第${row.rank}名</span><b>${pad(row.number)}</b><strong>${row.count}次</strong></div>`).join('');
+    $('frequency-rows').innerHTML = top.map(row => `<tr data-number="${row.number}" data-rank="${row.rank}" data-count="${row.count}">
+      <td data-label="名次">第${row.rank}名</td><td data-label="號碼">${ball(row.number, false)}</td><td data-label="出現次數"><strong class="occurrence-count">${row.count}</strong> 次</td>
+      <td data-label="命中期別／日期"><details><summary>查看全部${row.count}期命中紀錄</summary><ul class="occurrence-list">${row.draws.map(draw => `<li><span>${draw.draw_no}</span><time datetime="${draw.draw_date}">${draw.draw_date}</time></li>`).join('')}</ul></details></td>
+    </tr>`).join('');
+    $('frequency-total').textContent = `核對：39個號碼累計 ${result.number_frequency.reduce((sum, row) => sum + row.count, 0).toLocaleString()} 次，等於 ${result.trial_count}期 × 5碼。`;
+    $('download-frequency').addEventListener('click', () => downloadCSV(api.toNumberFrequencyCSV(top), '號碼出現次數前8名'));
+  }
+
   function combinationRow(group) {
     return `<tr class="${group.is_top8 ? 'top-combination' : ''}" data-rank="${group.rank}" data-combination="${group.numbers.join('-')}" data-count="${group.count}">
       <td data-label="統計名次／組合號碼"><div class="combination-rank">第${group.rank}名${group.is_top8 ? '<span class="rank-badge">組合榜前8名</span>' : ''}</div><div class="window-label">${group.size}碼組合</div><div class="balls combination-balls">${group.numbers.map(n => ball(n, false)).join('')}</div></td>
@@ -91,7 +103,7 @@
       $('download-top8').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(separateTop8), '3-4-5碼各自前8名'));
       $('download-combinations').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(visibleGroups), `${groupSize === 'all' ? '3-4-5' : groupSize}碼${$('repeated-only').checked ? '重複' : ''}組合`));
       $('download').addEventListener('click', () => downloadCSV(api.toCSV(result.records), '完整39碼頻漏'));
-      renderCombinations(); renderHistory(); $('report').hidden = false; $('load-status').hidden = true;
+      renderNumberFrequency(); renderCombinations(); renderHistory(); $('report').hidden = false; $('load-status').hidden = true;
     } catch (error) {
       $('load-status').textContent = error.message || '資料驗證失敗，請稍後重試。';
       $('load-status').setAttribute('role', 'alert');

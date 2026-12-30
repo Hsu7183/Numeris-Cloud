@@ -80,6 +80,19 @@
     return summaries;
   }
 
+  function summarizeNumberFrequency(records) {
+    const counts = Array(40).fill(0), hits = Array.from({ length: 40 }, () => []);
+    for (const row of [...records].sort((a, b) => b.draw_date.localeCompare(a.draw_date))) {
+      for (const number of row.numbers) {
+        counts[number]++;
+        hits[number].push({ draw_no: row.draw_no, draw_date: row.draw_date });
+      }
+    }
+    return Array.from({ length: 39 }, (_, i) => i + 1)
+      .sort((a, b) => counts[b] - counts[a] || a - b)
+      .map((number, i) => ({ rank: i + 1, number, count: counts[number], draws: hits[number] }));
+  }
+
   function analyze(draws) {
     const rows = orderedDraws(draws);
     if (rows.length < TRIALS + WINDOW) throw new Error('資料不足：308個核對期另需18期暖身資料，共326期。');
@@ -104,6 +117,8 @@
       latest_draw_no: records[0].draw_no, source_count: rows.length,
       next_top8: snapshot(rows, rows.length).slice(0, 8),
       combinations: summarizeCombinations(records),
+      number_frequency: summarizeNumberFrequency(records),
+      total_number_occurrences: records.reduce((sum, row) => sum + row.numbers.length, 0),
     };
   }
 
@@ -153,5 +168,12 @@
       group.rank <= 8 ? '是' : '',
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
-  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, analyze, assertSourcesAgree, toCSV, rankCombinations, toCombinationsCSV };
+  function toNumberFrequencyCSV(ranking) {
+    const quote = v => '"' + String(v).replaceAll('"', '""') + '"';
+    const header = ['名次', '號碼', '出現次數', '命中期別（由近到遠）', '開獎日期（由近到遠）'];
+    return '\uFEFF' + [header, ...ranking.map(row => [row.rank, String(row.number).padStart(2, '0'), row.count,
+      row.draws.map(draw => draw.draw_no).join(' / '), row.draws.map(draw => draw.draw_date).join(' / '),
+    ])].map(row => row.map(quote).join(',')).join('\r\n');
+  }
+  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, analyze, assertSourcesAgree, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV };
 });
