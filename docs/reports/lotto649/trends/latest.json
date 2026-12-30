@@ -1,7 +1,7 @@
 {
   "report_date": "2026-12-30",
   "cutoff": "2026-12-29",
-  "generated_at": "2026-12-30T00:49:17.135937+00:00",
+  "generated_at": "2026-12-30T00:48:33.510272+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
@@ -3993,7 +3993,7 @@
           19,
           36
         ],
-        "source_pdf": "2026-12-29.pdf",
+        "source_pdf": "preceding/2026-12-25.pdf",
         "report_date": "2026-12-29",
         "note": "",
         "origin": "original_pdf",
@@ -8122,7 +8122,7 @@
           9,
           21
         ],
-        "source_pdf": "2026-12-29.pdf",
+        "source_pdf": "preceding/2026-12-25.pdf",
         "report_date": "2026-12-29",
         "note": "",
         "origin": "original_pdf",
