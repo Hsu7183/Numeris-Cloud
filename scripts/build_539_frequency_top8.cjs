@@ -18,8 +18,10 @@ report.source_sha256 = createHash('sha256').update(raw).digest('hex');
 report.method = '完整搜尋01至39任選8碼的61,523,748個候選，分別以308期中同一期剛好開出5、4、3碼的期數最大化，三種目標獨立搜尋；同最高期數時採號碼順序最小的一組。另保留個別號碼次數、組合明細及逐期第一格重建資料。';
 const out = path.join(root, 'outputs/539-frequency-top8');
 fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(path.join(out,'optimized'), { recursive: true });
 fs.writeFileSync(path.join(out, 'analysis.json'), JSON.stringify(report, null, 2) + '\n');
 fs.writeFileSync(path.join(out, 'optimized/best-eight-hits.csv'), core.toOptimizedEightCSV(report.optimized_eight));
+fs.writeFileSync(path.join(out, 'optimized/best-eight-comparison.csv'), core.toOptimizedComparisonCSV(report.optimized_eight));
 const fixed = report.fixed_top8_cooccurrence;
 const fixedMatches = [5,4,3].flatMap(count => fixed.records.filter(row=>row.hit_count===count));
 fs.writeFileSync(path.join(out, 'fixed-eight-cooccurrence.json'), JSON.stringify({ start_date: report.start_date, end_date: report.end_date, ...fixed }, null, 2) + '\n');
@@ -36,9 +38,9 @@ fs.writeFileSync(path.join(out, 'all-308.csv'), core.toCSV(report.records));
 let html = read('docs/539-frequency-top8.html')
   .replace('href="index.html"', 'href="https://hsu7183.github.io/Numeris-Cloud/"')
   .replace('href="daily539-report.html"', 'href="https://hsu7183.github.io/Numeris-Cloud/daily539-report.html"')
-  .replace('<link rel="stylesheet" href="539-frequency-top8.css?v=11">', () => `<style>${read('docs/539-frequency-top8.css')}</style>`)
-  .replace('<script src="539-frequency-top8-core.js?v=11" defer></script>', '')
-  .replace('<script src="539-frequency-top8.js?v=11" defer></script>', '')
+  .replace('<link rel="stylesheet" href="539-frequency-top8.css?v=12">', () => `<style>${read('docs/539-frequency-top8.css')}</style>`)
+  .replace('<script src="539-frequency-top8-core.js?v=12" defer></script>', '')
+  .replace('<script src="539-frequency-top8.js?v=12" defer></script>', '')
   .replace('每次開啟重新計算最近308期。', `此離線快照截止 ${report.end_date}，共308個核對期。`)
   .replace('</body>', () => `<script>${read('docs/539-frequency-top8-core.js')}</script><script>window.frequencyTop8Snapshot=${JSON.stringify(report)};</script><script>${read('docs/539-frequency-top8.js')}</script></body>`);
 fs.writeFileSync(path.join(out, 'index.html'), html);

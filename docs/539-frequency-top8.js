@@ -8,6 +8,10 @@
 
   function renderOptimizedEight() {
     const optimized = result.optimized_eight;
+    const comparisonGroups = [...optimized.sets].sort((a,b)=>b.target-a.target);
+    $('optimized-comparison-scope').textContent = `${optimized.start_date} ～ ${optimized.end_date}，同一批${optimized.source_draw_count}期逐組核對；每期按剛好命中5碼、4碼、3碼分別計期。`;
+    $('optimized-comparison-rows').innerHTML = comparisonGroups.map(group=>`<tr data-target="${group.target}"><th scope="row">${group.target}碼最多組</th><td class="comparison-numbers">${group.numbers.map(pad).join(' ')}</td>${[5,4,3].map(hit=>`<td data-hits="${hit}" class="comparison-count${group.target===hit?' comparison-goal':''}"><strong>${group.exact_counts[hit]}</strong><small>期</small></td>`).join('')}</tr>`).join('');
+    $('download-comparison').addEventListener('click',()=>downloadCSV(api.toOptimizedComparisonCSV(optimized),'三組8碼_中5-4-3碼比較表'));
     $('optimized-eight-scope').textContent = `統計 ${optimized.start_date} ～ ${optimized.end_date} 全部308期。從01～39重新選8碼，分別讓同一期剛好開出5碼、4碼、3碼的期數最多；三種目標各自搜尋。`;
     $('optimized-eight-results').innerHTML = [...optimized.sets].sort((a,b)=>b.target-a.target).map(group => {
       const members = new Set(group.numbers);

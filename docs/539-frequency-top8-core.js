@@ -206,6 +206,17 @@
     }
   }
 
+  function toOptimizedComparisonCSV(optimized) {
+    const quote = value => '"' + String(value).replaceAll('"','""') + '"';
+    const rows = [...optimized.sets].sort((a,b)=>b.target-a.target).map(group=>[
+      `${group.target}碼最多組`, group.numbers.map(n=>String(n).padStart(2,'0')).join(' '),
+      group.exact_counts[5], group.exact_counts[4], group.exact_counts[3], optimized.source_draw_count,
+      optimized.start_date, optimized.end_date,
+    ]);
+    return '\uFEFF' + [['組別','8個號碼','剛好中5碼期數','剛好中4碼期數','剛好中3碼期數','統計期數','起日','迄日'],...rows]
+      .map(row=>row.map(quote).join(',')).join('\r\n');
+  }
+
   function toOptimizedEightCSV(optimized) {
     const quote = v => '"' + String(v).replaceAll('"','""') + '"';
     const balls = ns => ns.map(n=>String(n).padStart(2,'0')).join(' ');
@@ -224,5 +235,5 @@
       row.draw_date, balls(row.hit_numbers), balls(row.numbers),
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
-  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, summarizeFixedTop8, analyze, assertSourcesAgree, assertOptimizedSources, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV, toFixedTop8CSV, toOptimizedEightCSV };
+  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, summarizeFixedTop8, analyze, assertSourcesAgree, assertOptimizedSources, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV, toFixedTop8CSV, toOptimizedEightCSV, toOptimizedComparisonCSV };
 });
