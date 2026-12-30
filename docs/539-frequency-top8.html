@@ -4,9 +4,9 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="統計今彩539最近308期全39碼的5碼、4碼、3碼組合出現次數，標出組合統計榜前8名，並逐期列出完整39碼的頻次、漏期與順位。">
   <title>539｜308期全39碼組合統計與第一格頻漏</title>
-  <link rel="stylesheet" href="539-frequency-top8.css?v=7">
-  <script src="539-frequency-top8-core.js?v=7" defer></script>
-  <script src="539-frequency-top8.js?v=7" defer></script>
+  <link rel="stylesheet" href="539-frequency-top8.css?v=8">
+  <script src="539-frequency-top8-core.js?v=8" defer></script>
+  <script src="539-frequency-top8.js?v=8" defer></script>
 </head>
 <body>
   <main>
@@ -21,10 +21,10 @@
         <button class="summary-card three" data-group-size="3" aria-pressed="false"><span>3碼組合</span><strong id="count-3">—</strong><small id="total-3"></small></button>
       </section>
       <section class="method" aria-label="組合統計口徑"><h2>308期的組合怎麼統計？</h2><p>每期開獎5碼拆成<strong>1組5碼、5組4碼、10組3碼</strong>，再將308期相同號碼組合合併，計算各組出現次數。號碼不分先後；例如一組3碼只要同時出現在當期5個獎號內，就記為出現1次。<strong>統計範圍涵蓋01～39全部號碼。</strong></p><p><strong>金色整列標出目前組合榜第1～8名。</strong>依目前選擇的碼數與篩選條件排名，次數多者在前；同次數依最近命中日、碼數、號碼順序決定先後。各組命中期別與日期由近到遠列出。</p></section>
-      <nav class="report-links" aria-label="列表捷徑"><a href="#separate-top8-title">查看3／4／5碼各自前8名</a><a href="#combination-title">查看全部組合紀錄</a><a href="#list-title">查看全部308期39碼頻漏</a></nav>
+      <nav class="report-links" aria-label="列表捷徑"><a href="#separate-top8-title">查看3／4／5碼各自前8名</a><a href="#top8-board-5">查看5碼統計前8名</a><a href="#combination-title">查看全部組合紀錄</a><a href="#list-title">查看全部308期39碼頻漏</a></nav>
       <section class="separate-top8" aria-labelledby="separate-top8-title">
         <div class="list-heading"><div><p class="eyebrow">同頁分榜 · 各自獨立排名</p><h2 id="separate-top8-title">3碼、4碼、5碼各自前8名</h2></div><button id="download-top8" class="download">下載三榜前8名 CSV</button></div>
-        <div class="toolbar"><div class="group-options"><label><input id="repeated-only" type="checkbox" checked>只看出現2次以上</label></div><p class="top8-filter-note">此條件套用三個前8名榜與下方完整組合表。</p></div>
+        <div class="toolbar"><div class="group-options"><label><input id="repeated-only" type="checkbox" checked>只看出現2次以上</label></div><p class="top8-filter-note">套用3碼、4碼榜與下方完整組合表；5碼榜固定統計全部5碼組合，直接列出前8名。</p></div>
         <p id="top8-scope" class="match-summary"></p>
         <div id="separate-top8-boards"></div>
       </section>

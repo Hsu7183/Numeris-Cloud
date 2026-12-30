@@ -16,13 +16,13 @@
 
   function renderSeparateTop8(repeated) {
     separateTop8 = [];
-    $('top8-scope').textContent = `${result.start_date} ～ ${result.end_date}，各碼數獨立排名；${repeated ? '只列出出現2次以上的組合' : '列出全部出現過的組合'}。依次數多到少，同次數依最近命中日、號碼排序。`;
+    $('top8-scope').textContent = `${result.start_date} ～ ${result.end_date}，各碼數依出現次數獨立排名；${repeated ? '3碼、4碼只列出出現2次以上的組合' : '3碼、4碼列出全部出現過的組合'}。5碼榜直接統計全部5碼組合，包含只出現1次的組合。次數多者在前，同次數依最近命中日、號碼排序。`;
     $('separate-top8-boards').innerHTML = [3, 4, 5].map(size => {
-      const ranked = api.rankCombinations(result.combinations[size].groups.filter(group => !repeated || group.count >= 2));
+      const ranked = api.rankCombinations(result.combinations[size].groups.filter(group => size === 5 || !repeated || group.count >= 2));
       const top = ranked.slice(0, 8);
       separateTop8.push(...top);
       return `<article class="top8-board" id="top8-board-${size}" aria-labelledby="top8-title-${size}">
-        <div class="top8-board-heading"><h3 id="top8-title-${size}">${size}碼組合前8名</h3><p>符合條件共 ${ranked.length.toLocaleString()} 組，列出 ${top.length} 組。</p></div>
+        <div class="top8-board-heading"><h3 id="top8-title-${size}">${size}碼組合前8名</h3><p>${size === 5 ? '統計全部' + result.trial_count + '期的5碼組合（包含出現1次），' : '符合條件'}共 ${ranked.length.toLocaleString()} 組，列出 ${top.length} 組。</p></div>
         ${top.length ? `<div class="combination-wrap"><table class="combination-table"><caption class="sr-only">${size}碼組合獨立前8名、出現次數及全部命中期別</caption><thead><tr><th scope="col">名次／組合號碼</th><th scope="col">出現次數</th><th scope="col">命中期別／日期</th></tr></thead><tbody id="top8-rows-${size}">${top.map(combinationRow).join('')}</tbody></table></div>` : `<p class="empty top8-empty">這308期沒有${size}碼${repeated ? '重複出現2次以上' : '符合條件'}的組合。</p>`}
       </article>`;
     }).join('');

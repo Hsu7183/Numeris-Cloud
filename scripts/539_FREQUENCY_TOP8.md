@@ -13,7 +13,8 @@
 依目前選擇的碼數與篩選條件計算組合統計順位，金色整列標出第1～8名組合。
 次數相同時依最近命中日、碼數、號碼排序；切換顯示為日期排序時仍保留統計順位。
 同頁另分開列出3碼、4碼、5碼各自前8名，每組附出現次數及全部命中期別。
-三榜與完整組合表共用「只看出現2次以上」條件；沒有符合組合的碼數顯示空榜說明。
+3碼、4碼榜與完整組合表共用「只看出現2次以上」條件。
+5碼榜固定統計全部5碼組合（包含只出現1次），依出現次數排名後直接列出前8名及命中期別；同次數依最近命中日、號碼排序。
 
 ## 每期第一格完整39碼
 
@@ -33,6 +34,6 @@ node scripts/build_539_frequency_top8.cjs
 `analysis.json`、`all-308.csv`、`combinations-5.csv`、`combinations-4.csv`、`combinations-3.csv`。
 另匯出已按次數排序的 `repeated-combinations-all.csv` 及分碼數的 `repeated-combinations-3.csv`、`repeated-combinations-4.csv`、`repeated-combinations-5.csv`。
 組合CSV包含統計順位與「組合榜前8名」欄位，各分碼數檔案獨立排名。
-`top8-combinations-by-size.csv` 匯出三個獨立前8名榜，依預設出現2次以上條件產生。
+`top8-combinations-by-size.csv` 匯出三個獨立前8名榜；3碼、4碼預設出現2次以上，5碼包含出現1次。
 逐期A4算法及每組的全部命中期別均有核對。
 網站沿用既有每日更新資料，不新增排程。
