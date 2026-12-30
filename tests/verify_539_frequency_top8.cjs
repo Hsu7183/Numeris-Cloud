@@ -22,6 +22,26 @@ for (const [i, row] of result.number_frequency.entries()) {
   assert.deepEqual(row.draws, result.records.filter(draw => draw.numbers.includes(row.number)).map(draw => ({ draw_no: draw.draw_no, draw_date: draw.draw_date })));
 }
 assert.equal(core.toNumberFrequencyCSV(result.number_frequency.slice(0,8)).split('\r\n').length, 9);
+const fixed = result.fixed_top8_cooccurrence;
+assert.deepEqual(fixed.fixed_numbers, result.number_frequency.slice(0,8).map(row => row.number));
+assert.equal(fixed.exact_counts.reduce((a,b)=>a+b,0), 308);
+assert.equal(fixed.records.length, 308);
+for (const row of fixed.records) {
+  const source = result.records.find(draw => draw.draw_no === row.draw_no);
+  const hits = source.numbers.filter(n => fixed.fixed_numbers.includes(n));
+  assert.deepEqual(row.hit_numbers, hits);
+  assert.deepEqual(row.numbers, source.numbers);
+  assert.equal(row.hit_count, hits.length);
+}
+for (let count=0; count<=5; count++) assert.equal(fixed.exact_counts[count], fixed.records.filter(row=>row.hit_count===count).length);
+const fixedFixture = core.summarizeFixedTop8([
+  { draw_no:'115000003',draw_date:'2026-01-03',numbers:[1,2,3,9,10] },
+  { draw_no:'115000002',draw_date:'2026-01-02',numbers:[1,2,3,4,9] },
+  { draw_no:'115000001',draw_date:'2026-01-01',numbers:[1,2,3,4,5] },
+], [1,2,3,4,5,6,7,8]);
+assert.deepEqual(fixedFixture.exact_counts,[0,0,0,1,1,1]);
+assert.throws(()=>core.summarizeFixedTop8([], [1,1,2,3,4,5,6,7]), /8/);
+assert.equal(core.toFixedTop8CSV(fixed).split('\r\n').length,309);
 assert.equal(result.start_date, rows.at(-308).draw_date);
 assert.equal(result.end_date, rows.at(-1).draw_date);
 // Independent oracle: the exact windowStats used by the A4 calculator.

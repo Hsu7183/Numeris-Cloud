@@ -26,6 +26,19 @@
     </tr>`;
   }
 
+  function renderFixedTop8() {
+    const stats = result.fixed_top8_cooccurrence, fixed = new Set(stats.fixed_numbers);
+    $('fixed-eight-scope').textContent = `固定使用 ${stats.fixed_numbers.map(pad).join('、')}，核對 ${result.start_date} ～ ${result.end_date} 同一批${stats.trial_count}期。每期按這8碼中實際同時開出的個數歸類，分別計算剛好5碼、4碼、3碼的期數。`;
+    $('fixed-eight-summary').innerHTML = [5,4,3].map(count => `<div class="fixed-hit-card"><span>同一期剛好${count}碼</span><strong>${stats.exact_counts[count]}<small>期</small></strong></div>`).join('');
+    $('fixed-eight-boards').innerHTML = [5,4,3].map(count => {
+      const rows = stats.records.filter(row => row.hit_count === count);
+      return `<article class="top8-board fixed-hit-board" id="fixed-eight-board-${count}" aria-labelledby="fixed-eight-title-${count}"><div class="top8-board-heading"><h3 id="fixed-eight-title-${count}">剛好${count}碼一起開出 · ${rows.length}期</h3></div>
+      ${rows.length ? `<div class="combination-wrap"><table class="combination-table fixed-eight-table"><caption class="sr-only">固定8碼同一期剛好開出${count}碼的全部紀錄，由近到遠</caption><thead><tr><th scope="col">開獎期別／日期</th><th scope="col">這8碼中開出的號碼</th><th scope="col">當期完整開獎5碼 <small>綠底為這8碼中的號碼</small></th></tr></thead><tbody id="fixed-eight-rows-${count}">${rows.map(row => `<tr data-issue="${row.draw_no}" data-hits="${count}"><td data-label="開獎期別／日期"><strong>${row.draw_no}</strong><span class="draw-date">${row.draw_date}</span></td><td data-label="這8碼中開出的號碼"><div class="balls fixed-matched">${row.hit_numbers.map(n=>ball(n,true)).join('')}</div></td><td data-label="當期完整開獎5碼"><div class="balls">${row.numbers.map(n=>ball(n,fixed.has(n))).join('')}</div></td></tr>`).join('')}</tbody></table></div>` : `<p class="empty">這308期沒有剛好${count}碼一起開出的紀錄。</p>`}</article>`;
+    }).join('');
+    const selected = [5,4,3].flatMap(count => stats.records.filter(row=>row.hit_count===count));
+    $('download-fixed-eight').addEventListener('click', () => downloadCSV(api.toFixedTop8CSV(stats,selected), '固定8碼_同時開出5-4-3碼紀錄'));
+  }
+
   function renderSeparateTop8(repeated) {
     separateTop8 = [];
     $('top8-scope').textContent = `${result.start_date} ～ ${result.end_date}，各碼數依出現次數獨立排名；${repeated ? '3碼、4碼只列出出現2次以上的組合' : '3碼、4碼列出全部出現過的組合'}。5碼榜直接統計全部5碼組合，包含只出現1次的組合。次數多者在前，同次數依最近命中日、號碼排序。`;
@@ -103,7 +116,7 @@
       $('download-top8').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(separateTop8), '3-4-5碼各自前8名'));
       $('download-combinations').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(visibleGroups), `${groupSize === 'all' ? '3-4-5' : groupSize}碼${$('repeated-only').checked ? '重複' : ''}組合`));
       $('download').addEventListener('click', () => downloadCSV(api.toCSV(result.records), '完整39碼頻漏'));
-      renderNumberFrequency(); renderCombinations(); renderHistory(); $('report').hidden = false; $('load-status').hidden = true;
+      renderNumberFrequency(); renderFixedTop8(); renderCombinations(); renderHistory(); $('report').hidden = false; $('load-status').hidden = true;
     } catch (error) {
       $('load-status').textContent = error.message || '資料驗證失敗，請稍後重試。';
       $('load-status').setAttribute('role', 'alert');

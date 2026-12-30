@@ -93,6 +93,18 @@
       .map((number, i) => ({ rank: i + 1, number, count: counts[number], draws: hits[number] }));
   }
 
+  function summarizeFixedTop8(records, numbers) {
+    if (!Array.isArray(numbers) || numbers.length !== 8 || new Set(numbers).size !== 8 ||
+        numbers.some(n => !Number.isInteger(n) || n < 1 || n > 39)) throw new Error('固定8碼需為01～39內的8個不同號碼。');
+    const fixed = new Set(numbers), counts = [0, 0, 0, 0, 0, 0];
+    const rows = [...records].sort((a, b) => b.draw_date.localeCompare(a.draw_date)).map(row => {
+      const drawn = [...row.numbers].sort((a, b) => a - b), hits = drawn.filter(n => fixed.has(n));
+      counts[hits.length]++;
+      return { draw_no: row.draw_no, draw_date: row.draw_date, numbers: drawn, hit_numbers: hits, hit_count: hits.length };
+    });
+    return { fixed_numbers: [...numbers], trial_count: rows.length, exact_counts: counts, records: rows };
+  }
+
   function analyze(draws) {
     const rows = orderedDraws(draws);
     if (rows.length < TRIALS + WINDOW) throw new Error('資料不足：308個核對期另需18期暖身資料，共326期。');
@@ -111,14 +123,16 @@
     }
     records.reverse();
     records.forEach((row, i) => { row.latest_index = i + 1; });
+    const numberFrequency = summarizeNumberFrequency(records);
     return {
       window: WINDOW, trial_count: TRIALS, histogram, records,
       start_date: records[records.length - 1].draw_date, end_date: records[0].draw_date,
       latest_draw_no: records[0].draw_no, source_count: rows.length,
       next_top8: snapshot(rows, rows.length).slice(0, 8),
       combinations: summarizeCombinations(records),
-      number_frequency: summarizeNumberFrequency(records),
+      number_frequency: numberFrequency,
       total_number_occurrences: records.reduce((sum, row) => sum + row.numbers.length, 0),
+      fixed_top8_cooccurrence: summarizeFixedTop8(records, numberFrequency.slice(0, 8).map(row => row.number)),
     };
   }
 
@@ -175,5 +189,13 @@
       row.draws.map(draw => draw.draw_no).join(' / '), row.draws.map(draw => draw.draw_date).join(' / '),
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
-  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, analyze, assertSourcesAgree, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV };
+  function toFixedTop8CSV(summary, records = summary.records) {
+    const quote = v => '"' + String(v).replaceAll('"', '""') + '"';
+    const balls = ns => ns.map(n => String(n).padStart(2, '0')).join(' ');
+    const header = ['固定8碼（次數排名順序）', '同一期剛好開出碼數', '開獎期別', '開獎日期', '這8碼中開出的號碼', '當期完整開獎5碼'];
+    return '\uFEFF' + [header, ...records.map(row => [balls(summary.fixed_numbers), row.hit_count, row.draw_no,
+      row.draw_date, balls(row.hit_numbers), balls(row.numbers),
+    ])].map(row => row.map(quote).join(',')).join('\r\n');
+  }
+  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, summarizeNumberFrequency, summarizeFixedTop8, analyze, assertSourcesAgree, toCSV, rankCombinations, toCombinationsCSV, toNumberFrequencyCSV, toFixedTop8CSV };
 });
