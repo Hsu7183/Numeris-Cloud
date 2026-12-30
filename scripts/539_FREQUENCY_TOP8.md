@@ -9,6 +9,7 @@
 將相同號碼組合合併計次，附上全部命中期別及日期，由近到遠排列。
 組合不分號碼先後，使用01～39全部號碼，不以前8名篩選組合。
 可切換5／4／3碼、只看重複組合、按出現次數排序及下載CSV。
+預設合併列出3／4／5碼中出現2次以上的全部組合，次數由多到少，同次數依最近命中日排序；可分碼數檢視。
 組合號碼上的金框標出目前A4第一格（截至最新開獎日）的前8名。
 
 ## 每期第一格完整39碼
@@ -27,5 +28,6 @@ node scripts/build_539_frequency_top8.cjs
 
 輸出至專案 `outputs/539-frequency-top8/`：單檔離線 `index.html`、
 `analysis.json`、`all-308.csv`、`combinations-5.csv`、`combinations-4.csv`、`combinations-3.csv`。
+另匯出已按次數排序的 `repeated-combinations-all.csv` 及分碼數的 `repeated-combinations-3.csv`、`repeated-combinations-4.csv`、`repeated-combinations-5.csv`。
 逐期A4算法及每組的全部命中期別均有核對。
 網站沿用既有每日更新資料，不新增排程。

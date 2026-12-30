@@ -15,13 +15,17 @@ const out = path.join(root, 'outputs/539-frequency-top8');
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'analysis.json'), JSON.stringify(report, null, 2) + '\n');
 for (const size of [5, 4, 3]) fs.writeFileSync(path.join(out, `combinations-${size}.csv`), core.toCombinationsCSV(report.combinations[size].groups, report.next_top8));
+const repeatedGroups = [3, 4, 5].flatMap(size => report.combinations[size].groups).filter(group => group.count >= 2)
+  .sort((a, b) => b.count - a.count || b.draws[0].draw_date.localeCompare(a.draws[0].draw_date) || a.size - b.size);
+fs.writeFileSync(path.join(out, 'repeated-combinations-all.csv'), core.toCombinationsCSV(repeatedGroups, report.next_top8));
+for (const size of [3, 4, 5]) fs.writeFileSync(path.join(out, `repeated-combinations-${size}.csv`), core.toCombinationsCSV(repeatedGroups.filter(group => group.size === size), report.next_top8));
 fs.writeFileSync(path.join(out, 'all-308.csv'), core.toCSV(report.records));
 let html = read('docs/539-frequency-top8.html')
   .replace('href="index.html"', 'href="https://hsu7183.github.io/Numeris-Cloud/"')
   .replace('href="daily539-report.html"', 'href="https://hsu7183.github.io/Numeris-Cloud/daily539-report.html"')
-  .replace('<link rel="stylesheet" href="539-frequency-top8.css?v=4">', () => `<style>${read('docs/539-frequency-top8.css')}</style>`)
-  .replace('<script src="539-frequency-top8-core.js?v=4" defer></script>', '')
-  .replace('<script src="539-frequency-top8.js?v=4" defer></script>', '')
+  .replace('<link rel="stylesheet" href="539-frequency-top8.css?v=5">', () => `<style>${read('docs/539-frequency-top8.css')}</style>`)
+  .replace('<script src="539-frequency-top8-core.js?v=5" defer></script>', '')
+  .replace('<script src="539-frequency-top8.js?v=5" defer></script>', '')
   .replace('每次開啟重新計算最近308期。', `此離線快照截止 ${report.end_date}，共308個核對期。`)
   .replace('</body>', () => `<script>${read('docs/539-frequency-top8-core.js')}</script><script>window.frequencyTop8Snapshot=${JSON.stringify(report)};</script><script>${read('docs/539-frequency-top8.js')}</script></body>`);
 fs.writeFileSync(path.join(out, 'index.html'), html);
