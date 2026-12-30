@@ -13,6 +13,7 @@ on:
       - "docs/index.html"
       - "docs/home.css"
       - "scripts/build_539_daily_report.py"
+      - "scripts/first_panel_308.py"
       - "scripts/build_five_groups_bundle.py"
       - "scripts/verify_all_reports.py"
       - "scripts/report_horizontal.py"

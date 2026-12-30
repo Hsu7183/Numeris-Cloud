@@ -34,7 +34,8 @@
       card.querySelector('[data-report-note]').textContent =
         '例行開獎日為週一至週六。' +
         (data.report_date < today ? '目前顯示最近成功產生的存檔；今日報表尚待更新。' : '') +
-        '左下第一格：遺漏3、1、8、9期號碼；依總表截止日重算。';
+        '左下第一格：遺漏3、1、8、9期號碼；依總表截止日重算。' +
+        (data.first_panel_308 ? `最上方第一格下2列：${data.first_panel_308.start_date}～${data.first_panel_308.end_date}，308期各球號開出次數／目前漏期，當期開出為0。` : '');
       for (const a of card.querySelectorAll('[data-report-pdf],[data-report-open],[data-report-preview-link]')) a.href = `reports/daily539/latest.pdf?v=${version}`;
       card.querySelector('[data-report-pdf]').download = `今彩539_A4總表_開獎至${data.cutoff.draw_date}.pdf`;
       card.querySelector('[data-report-preview]').src = `reports/daily539/latest.png?v=${version}`;

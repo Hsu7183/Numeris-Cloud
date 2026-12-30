@@ -618,7 +618,7 @@
       "star": 10
     }
   ],
-  "generated_at": "2026-12-31T06:09:38.002787+08:00",
+  "generated_at": "2026-12-31T06:43:05.042424+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -878,6 +878,313 @@
       "count": 3
     }
   ],
+  "first_panel_308": {
+    "draw_count": 308,
+    "start_date": "2024-04-26",
+    "end_date": "2026-12-29",
+    "latest_draw_no": "115000118",
+    "main_number_count": 6,
+    "special_number_included": false,
+    "total_number_occurrences": 1848,
+    "frequency_definition": "最近308個實際開獎期的開出次數，只計主號。",
+    "gap_definition": "由最新期向前累計未出現期數，當期開出為0；308期內未出現標示≥308。",
+    "items": [
+      {
+        "number": 32,
+        "frequency": 36,
+        "gap": 1,
+        "gap_at_least": false
+      },
+      {
+        "number": 48,
+        "frequency": 42,
+        "gap": 0,
+        "gap_at_least": false
+      },
+      {
+        "number": 23,
+        "frequency": 36,
+        "gap": 10,
+        "gap_at_least": false
+      },
+      {
+        "number": 25,
+        "frequency": 56,
+        "gap": 5,
+        "gap_at_least": false
+      },
+      {
+        "number": 8,
+        "frequency": 36,
+        "gap": 3,
+        "gap_at_least": false
+      },
+      {
+        "number": 40,
+        "frequency": 44,
+        "gap": 3,
+        "gap_at_least": false
+      },
+      {
+        "number": 13,
+        "frequency": 44,
+        "gap": 1,
+        "gap_at_least": false
+      },
+      {
+        "number": 11,
+        "frequency": 44,
+        "gap": 0,
+        "gap_at_least": false
+      },
+      {
+        "number": 27,
+        "frequency": 33,
+        "gap": 7,
+        "gap_at_least": false
+      },
+      {
+        "number": 42,
+        "frequency": 30,
+        "gap": 7,
+        "gap_at_least": false
+      },
+      {
+        "number": 4,
+        "frequency": 36,
+        "gap": 3,
+        "gap_at_least": false
+      },
+      {
+        "number": 28,
+        "frequency": 31,
+        "gap": 2,
+        "gap_at_least": false
+      },
+      {
+        "number": 30,
+        "frequency": 34,
+        "gap": 2,
+        "gap_at_least": false
+      },
+      {
+        "number": 7,
+        "frequency": 43,
+        "gap": 1,
+        "gap_at_least": false
+      },
+      {
+        "number": 37,
+        "frequency": 36,
+        "gap": 0,
+        "gap_at_least": false
+      },
+      {
+        "number": 47,
+        "frequency": 41,
+        "gap": 0,
+        "gap_at_least": false
+      },
+      {
+        "number": 41,
+        "frequency": 40,
+        "gap": 14,
+        "gap_at_least": false
+      },
+      {
+        "number": 15,
+        "frequency": 44,
+        "gap": 12,
+        "gap_at_least": false
+      },
+      {
+        "number": 2,
+        "frequency": 39,
+        "gap": 11,
+        "gap_at_least": false
+      },
+      {
+        "number": 24,
+        "frequency": 38,
+        "gap": 10,
+        "gap_at_least": false
+      },
+      {
+        "number": 35,
+        "frequency": 48,
+        "gap": 7,
+        "gap_at_least": false
+      },
+      {
+        "number": 12,
+        "frequency": 42,
+        "gap": 6,
+        "gap_at_least": false
+      },
+      {
+        "number": 39,
+        "frequency": 44,
+        "gap": 5,
+        "gap_at_least": false
+      },
+      {
+        "number": 3,
+        "frequency": 31,
+        "gap": 4,
+        "gap_at_least": false
+      },
+      {
+        "number": 45,
+        "frequency": 36,
+        "gap": 4,
+        "gap_at_least": false
+      },
+      {
+        "number": 26,
+        "frequency": 47,
+        "gap": 3,
+        "gap_at_least": false
+      },
+      {
+        "number": 49,
+        "frequency": 44,
+        "gap": 3,
+        "gap_at_least": false
+      },
+      {
+        "number": 10,
+        "frequency": 37,
+        "gap": 2,
+        "gap_at_least": false
+      },
+      {
+        "number": 33,
+        "frequency": 47,
+        "gap": 2,
+        "gap_at_least": false
+      },
+      {
+        "number": 9,
+        "frequency": 30,
+        "gap": 1,
+        "gap_at_least": false
+      },
+      {
+        "number": 20,
+        "frequency": 42,
+        "gap": 1,
+        "gap_at_least": false
+      },
+      {
+        "number": 43,
+        "frequency": 33,
+        "gap": 1,
+        "gap_at_least": false
+      },
+      {
+        "number": 6,
+        "frequency": 42,
+        "gap": 0,
+        "gap_at_least": false
+      },
+      {
+        "number": 14,
+        "frequency": 40,
+        "gap": 0,
+        "gap_at_least": false
+      },
+      {
+        "number": 22,
+        "frequency": 37,
+        "gap": 17,
+        "gap_at_least": false
+      },
+      {
+        "number": 34,
+        "frequency": 33,
+        "gap": 17,
+        "gap_at_least": false
+      },
+      {
+        "number": 29,
+        "frequency": 41,
+        "gap": 16,
+        "gap_at_least": false
+      },
+      {
+        "number": 5,
+        "frequency": 37,
+        "gap": 15,
+        "gap_at_least": false
+      },
+      {
+        "number": 46,
+        "frequency": 34,
+        "gap": 13,
+        "gap_at_least": false
+      },
+      {
+        "number": 1,
+        "frequency": 29,
+        "gap": 11,
+        "gap_at_least": false
+      },
+      {
+        "number": 16,
+        "frequency": 36,
+        "gap": 11,
+        "gap_at_least": false
+      },
+      {
+        "number": 38,
+        "frequency": 35,
+        "gap": 11,
+        "gap_at_least": false
+      },
+      {
+        "number": 18,
+        "frequency": 39,
+        "gap": 7,
+        "gap_at_least": false
+      },
+      {
+        "number": 44,
+        "frequency": 21,
+        "gap": 6,
+        "gap_at_least": false
+      },
+      {
+        "number": 21,
+        "frequency": 30,
+        "gap": 5,
+        "gap_at_least": false
+      },
+      {
+        "number": 31,
+        "frequency": 26,
+        "gap": 4,
+        "gap_at_least": false
+      },
+      {
+        "number": 17,
+        "frequency": 32,
+        "gap": 2,
+        "gap_at_least": false
+      },
+      {
+        "number": 19,
+        "frequency": 36,
+        "gap": 20,
+        "gap_at_least": false
+      },
+      {
+        "number": 36,
+        "frequency": 36,
+        "gap": 22,
+        "gap_at_least": false
+      }
+    ]
+  },
   "top_summary_numbers": {
     "sim": [
       4,

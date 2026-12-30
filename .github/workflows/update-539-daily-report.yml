@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build_539_daily_report.py"
+      - "scripts/first_panel_308.py"
       - "scripts/daily539_trends.py"
       - "scripts/report_trends.py"
       - "scripts/report_five_groups.py"

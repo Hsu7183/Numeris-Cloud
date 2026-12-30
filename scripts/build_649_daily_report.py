@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups
 from scripts.daily539_blank_report import calculate_blank_summaries
 from scripts.daily_report_panels import draw_omission_panel, draw_report_panels
+from scripts.first_panel_308 import calculate as calculate_first_panel_308
 from scripts.daily649_trends import build_trend_reports, lotto_cooccurrence, lotto_longest_omissions
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -29,6 +30,9 @@ report_date=date.fromisoformat(args.date)
 california={'draw':None}
 data=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/calculate_649_daily_report.cjs')],cwd=ROOT,text=True,encoding='utf-8'))
 if data['cutoff']['draw_date']>report_date.isoformat():raise ValueError('Future dated source')
+first_panel_308=calculate_first_panel_308(data['draws'],data['cutoff'],ball_count=49,main_count=6)
+first_panel_308_by_number={item['number']:item for item in first_panel_308['items']}
+first_panel_308['items']=[first_panel_308_by_number[item['number']] for item in data['lastWindowSnapshot']]
 previous_file=ROOT/'docs/reports/lotto649/latest.json'
 previous_target=json.loads(previous_file.read_text(encoding='utf-8')).get('target_date') if previous_file.exists() else None
 target_date=date.fromisoformat(args.target_date) if args.target_date else choose_target_date(
@@ -55,8 +59,8 @@ c=canvas.Canvas(str(p),pagesize=landscape(A4));PW,PH=landscape(A4)
 c.setTitle('大樂透 A4 總表｜最新開獎日 '+data['cutoff']['draw_date'])
 # Reserve a top strip for the 49-ball snapshot while keeping one landscape A4.
 c.saveState()
-c.translate(0, PH*(1-.81)-111)
-c.scale(1,.81)
+c.translate(0, PH*(1-.77)-133)
+c.scale(1,.77)
 L=20; TOP=22; TOTAL=PW-40; left=0; right=0; cw=(TOTAL-left-right)/49; rh=15.25; hh=45
 X=L+left; R=X+cw*49; BOT=TOP+hh+31*rh
 ink='#000000';note='#000000';muted='#000000'
@@ -242,13 +246,14 @@ txt(L,BOT+20,'號碼依相鄰分數自動分色；遺漏按開獎期數計算，
 txt(L,BOT+30,f"每次開獎後重新模擬 {data['simN']} 期，同一期重印號碼相同。官網統計取近 {data['W']} 期。統計供參考，非開獎預測。",6.5,muted,align='left')
 c.restoreState()
 sx=20; sy=16; sw=PW-40; cellw=sw/49
-rect(sx,sy,sw,55,'#ffffff','#000000')
+rect(sx,sy,sw,77,'#ffffff','#000000')
 txt(sx+5,sy+8,'最後一窗快照｜官網真實資料｜最後18期｜'+data['windowStart']['date']+'～'+data['cutoff']['draw_date'],8,ink,'left')
-txt(sx+sw-5,sy+8,'依頻多→漏多排序；漏19＝整窗未出現',6.5,ink,'right')
+txt(sx+sw-5,sy+8,'上18期頻／漏，下308期頻／漏；依18期頻多→漏多排序',6.5,ink,'right')
 line(sx,sy+16,sx+sw,sy+16)
+line(sx,sy+53,sx+sw,sy+53)
 for i,ball in enumerate(data['lastWindowSnapshot']):
  xx=sx+i*cellw
- if i:line(xx,sy+16,xx,sy+55)
+ if i:line(xx,sy+16,xx,sy+77)
  txt(xx+1,sy+18.5,i+1,4,'#999999','left')
  txt(xx+cellw/2,sy+24,f"{ball['number']:02}",8.5,score_style(ball['number'])[0])
  if i == 0:
@@ -261,7 +266,10 @@ for i,ball in enumerate(data['lastWindowSnapshot']):
  else:
   txt(xx+cellw/2,sy+36,ball['frequency'],6)
  txt(xx+cellw/2,sy+47,('漏' if i == 0 else '') + str(ball['gap']),6)
-ry=77; ranking_height=36
+ item=first_panel_308_by_number[ball['number']]
+ txt(xx+cellw/2,sy+60,('頻' if i == 0 else '')+str(item['frequency']),6)
+ txt(xx+cellw/2,sy+71,('漏' if i == 0 else '')+('≥' if item['gap_at_least'] else '')+str(item['gap']),6)
+ry=99; ranking_height=36
 rect(sx,ry,sw,ranking_height,'#ffffff','#000000')
 txt(sx+5,ry+7,'全表球號出現次數｜由多至少・同次數按球號升序',7.5,ink,'left')
 txt(sx+sw-5,ry+7,'不計底圖編號、日期、頻漏數值及本排序列',6,ink,'right')
@@ -279,6 +287,7 @@ metadata={k:v for k,v in data.items() if k!='draws'}
 metadata.update(report_date=report_date.isoformat(),target_date=target_date.isoformat(),provisional=provisional,remaining_groups=groups,remaining_numbers=union,stars=[{'number':n,'star':s} for n,s in pairs],generated_at=datetime.now(ZoneInfo('Asia/Taipei')).isoformat())
 metadata['figure_nine']=figure
 metadata['whole_report_number_counts']=report_counts
+metadata['first_panel_308']=first_panel_308
 metadata['top_summary_numbers']={source:sorted({n for g in data[source] for n in g['numbers']}) for source in ['sim','real']}
 metadata['blank_summaries']=blank_summaries
 metadata['ai_brief_comparison']=ai_brief

@@ -108,6 +108,8 @@ def main():
                         help='After git fetch origin main, check origin/main and GitHub Pages too')
     args = parser.parse_args()
     info, digest = verify_local()
+    from scripts.first_panel_308 import verify as verify_first_panel_308
+    verify_first_panel_308(ROOT)
     if args.published:
         import truststore
         truststore.inject_into_ssl()
