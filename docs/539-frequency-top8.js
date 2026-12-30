@@ -15,11 +15,11 @@
   }
 
   function renderCombinations() {
-    const top8 = new Set(result.next_top8.map(x => x.number)), repeated = $('repeated-only').checked;
+    const repeated = $('repeated-only').checked;
     const groups = groupSize === 'all' ? [3, 4, 5].flatMap(size => result.combinations[size].groups) : result.combinations[groupSize].groups;
-    visibleGroups = groups.filter(group => !repeated || group.count >= 2);
+    visibleGroups = api.rankCombinations(groups.filter(group => !repeated || group.count >= 2));
     const byRecent = (a, b) => b.draws[0].draw_date.localeCompare(a.draws[0].draw_date) || a.size - b.size;
-    visibleGroups.sort($('group-sort').value === 'count' ? (a, b) => b.count - a.count || byRecent(a, b) : byRecent);
+    if ($('group-sort').value === 'recent') visibleGroups.sort(byRecent);
     document.querySelectorAll('[data-group-size]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.groupSize === groupSize)));
     for (const n of [5, 4, 3]) {
       const shown = result.combinations[n].groups.filter(group => !repeated || group.count >= 2);
@@ -29,8 +29,8 @@
     const sizeLabel = groupSize === 'all' ? '3／4／5碼' : `${groupSize}碼`;
     const orderLabel = $('group-sort').value === 'count' ? '出現次數多到少，同次數由近到遠' : '由近到遠';
     $('combination-summary').textContent = `${sizeLabel}${repeated ? '重複2次以上' : '全部'}組合共 ${visibleGroups.length.toLocaleString()} 組，累計 ${visibleGroups.reduce((sum, group) => sum + group.count, 0).toLocaleString()} 次；依${orderLabel}排列。`;
-    $('combination-rows').innerHTML = visibleGroups.map(group => `<tr data-combination="${group.numbers.join('-')}" data-count="${group.count}">
-      <td data-label="碼數／組合號碼"><div class="window-label">${group.size}碼組合</div><div class="balls combination-balls">${group.numbers.map(n => `<span class="ball${top8.has(n) ? ' a4-top8' : ''}"${top8.has(n) ? ' title="目前第一格前8名"' : ''}>${pad(n)}</span>`).join('')}</div></td>
+    $('combination-rows').innerHTML = visibleGroups.map(group => `<tr class="${group.is_top8 ? 'top-combination' : ''}" data-rank="${group.rank}" data-combination="${group.numbers.join('-')}" data-count="${group.count}">
+      <td data-label="統計名次／組合號碼"><div class="combination-rank">第${group.rank}名${group.is_top8 ? '<span class="rank-badge">組合榜前8名</span>' : ''}</div><div class="window-label">${group.size}碼組合</div><div class="balls combination-balls">${group.numbers.map(n => ball(n, false)).join('')}</div></td>
       <td data-label="出現次數"><strong class="occurrence-count">${group.count}</strong> 次</td>
       <td data-label="命中期別／日期"><ul class="occurrence-list">${group.draws.map(row => `<li><span>${row.draw_no}</span><time datetime="${row.draw_date}">${row.draw_date}</time></li>`).join('')}</ul></td>
     </tr>`).join('');
@@ -44,7 +44,7 @@
       const drawn = new Set(row.numbers);
       return `<tr data-issue="${row.draw_no}">
         <td class="record-info"><span class="issue"><span class="near">${row.latest_index}</span>${row.draw_no}</span><span class="draw-date">${row.draw_date}</span><span class="cutoff">統計截至 ${row.cutoff_date}<br>第${row.cutoff_no}期</span><p class="field-label">當期開獎5碼</p><div class="balls actual">${row.numbers.map(n => ball(n, true)).join('')}</div></td>
-        <td class="ranking-cell"><div class="window-label">第一格完整39碼 · ${row.window_start}～${row.cutoff_date}</div><div class="ranking-grid">${row.ranking.map((x, i) => `<div class="rank-cell${i < 8 ? ' top-eight' : ''}" data-rank="${i + 1}" data-number="${x.number}" aria-label="第${i + 1}名，${pad(x.number)}號，頻${x.frequency}，漏${x.gap}${i < 8 ? '，前8名' : ''}${drawn.has(x.number) ? '，當期開出' : ''}"><span class="rank-position">${i + 1}</span>${ball(x.number, drawn.has(x.number))}<small>頻${x.frequency}<br>漏${x.gap}</small></div>`).join('')}</div></td>
+        <td class="ranking-cell"><div class="window-label">第一格完整39碼 · ${row.window_start}～${row.cutoff_date}</div><div class="ranking-grid">${row.ranking.map((x, i) => `<div class="rank-cell" data-rank="${i + 1}" data-number="${x.number}" aria-label="第${i + 1}名，${pad(x.number)}號，頻${x.frequency}，漏${x.gap}${drawn.has(x.number) ? '，當期開出' : ''}"><span class="rank-position">${i + 1}</span>${ball(x.number, drawn.has(x.number))}<small>頻${x.frequency}<br>漏${x.gap}</small></div>`).join('')}</div></td>
       </tr>`;
     }).join('');
   }
@@ -65,12 +65,10 @@
       }
       $('date-range').textContent = `${result.start_date} ～ ${result.end_date} · 完整308期`;
       $('cutoff').textContent = `最新第${result.latest_draw_no}期`;
-      $('current-cutoff').textContent = `截至 ${result.end_date}，依順位排列；每個號碼附頻次、漏期。`;
-      $('current-top8').innerHTML = result.next_top8.map((x, i) => `<div class="current-pick"><span>第${i + 1}名</span><b>${pad(x.number)}</b><small>頻${x.frequency} · 漏${x.gap}</small></div>`).join('');
       document.querySelectorAll('[data-group-size]').forEach(button => button.addEventListener('click', () => { groupSize = button.dataset.groupSize; renderCombinations(); }));
       $('repeated-only').addEventListener('change', renderCombinations);
       $('group-sort').addEventListener('change', renderCombinations);
-      $('download-combinations').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(visibleGroups, result.next_top8), `${groupSize === 'all' ? '3-4-5' : groupSize}碼${$('repeated-only').checked ? '重複' : ''}組合`));
+      $('download-combinations').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(visibleGroups), `${groupSize === 'all' ? '3-4-5' : groupSize}碼${$('repeated-only').checked ? '重複' : ''}組合`));
       $('download').addEventListener('click', () => downloadCSV(api.toCSV(result.records), '完整39碼頻漏'));
       renderCombinations(); renderHistory(); $('report').hidden = false; $('load-status').hidden = true;
     } catch (error) {

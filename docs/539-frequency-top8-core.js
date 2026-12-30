@@ -134,17 +134,24 @@
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
 
-  function toCombinationsCSV(groups, top8) {
-    const marked = new Set(top8.map(row => row.number));
+  function rankCombinations(groups) {
+    const key = group => group.numbers.map(n => String(n).padStart(2, '0')).join('-');
+    return [...groups].sort((a, b) => b.count - a.count ||
+      b.draws[0].draw_date.localeCompare(a.draws[0].draw_date) || a.size - b.size || key(a).localeCompare(key(b)))
+      .map((group, i) => ({ ...group, rank: i + 1, is_top8: i < 8 }));
+  }
+
+  function toCombinationsCSV(groups) {
+    const ranked = groups.every(group => Number.isInteger(group.rank)) ? groups : rankCombinations(groups);
     const balls = ns => ns.map(n => String(n).padStart(2, '0')).join(' ');
     const quote = v => '"' + String(v).replaceAll('"', '""') + '"';
-    const header = ['組合碼數', '組合號碼', '出現次數', '命中期別（由近到遠）', '開獎日期（由近到遠）', '目前第一格前8名中的號碼'];
-    return '\uFEFF' + [header, ...groups.map(group => [
-      group.size, balls(group.numbers), group.count,
+    const header = ['組合統計順位', '組合碼數', '組合號碼', '出現次數', '命中期別（由近到遠）', '開獎日期（由近到遠）', '組合榜前8名'];
+    return '\uFEFF' + [header, ...ranked.map(group => [
+      group.rank, group.size, balls(group.numbers), group.count,
       group.draws.map(row => row.draw_no).join(' / '),
       group.draws.map(row => row.draw_date).join(' / '),
-      balls(group.numbers.filter(n => marked.has(n))),
+      group.rank <= 8 ? '是' : '',
     ])].map(row => row.map(quote).join(',')).join('\r\n');
   }
-  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, analyze, assertSourcesAgree, toCSV, toCombinationsCSV };
+  return { WINDOW, TRIALS, orderedDraws, snapshot, summarizeCombinations, analyze, assertSourcesAgree, toCSV, rankCombinations, toCombinationsCSV };
 });

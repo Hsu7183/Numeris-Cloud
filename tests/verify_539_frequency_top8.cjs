@@ -68,9 +68,16 @@ for (const size of [5, 4, 3]) {
     assert.equal(group.count, expected.length);
     assert.deepEqual(group.draws, expected.map(row => ({ draw_no: row.draw_no, draw_date: row.draw_date })));
   }
-  const csv = core.toCombinationsCSV(summary.groups, result.next_top8);
+  const csv = core.toCombinationsCSV(summary.groups);
   assert.equal(csv.split('\r\n').length, summary.groups.length + 1);
 }
+const ranking = core.rankCombinations([3,4,5].flatMap(size => result.combinations[size].groups).filter(group => group.count >= 2));
+assert(ranking.every((group, i) => group.rank === i + 1 && group.is_top8 === (i < 8)));
+assert(ranking.every((group, i) => !i || ranking[i-1].count >= group.count));
+assert(ranking.every((group, i) => !i || ranking[i-1].count !== group.count || ranking[i-1].draws[0].draw_date >= group.draws[0].draw_date));
+assert.deepEqual(core.rankCombinations(groups[4].groups)[0].numbers, [1,2,3,4]);
+assert.deepEqual(core.rankCombinations(groups[5].groups)[0].numbers, [1,2,3,4,6]);
+assert(core.toCombinationsCSV(ranking).split('\r\n')[0].includes('組合榜前8名'));
 console.log('PASS: all 12,012 ball positions, frequencies and gaps match A4 windowStats; top8, target leakage, ties, history and CSV checked.');
 console.log('PASS: every 5/4/3-ball combination and occurrence independently verified against all 308 draws, including ball 39.');
 console.log(JSON.stringify({ range: [result.start_date, result.end_date], combinations: Object.fromEntries([5,4,3].map(k => [k, { distinct: result.combinations[k].distinct_count, occurrences: result.combinations[k].total_occurrences }])) }));
