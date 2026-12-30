@@ -178,6 +178,10 @@ def main() -> None:
 
     # The shared 539 job can still publish 539 while waiting for an overdue Lotto draw.
     refresh(PROJECT_ROOT, require_current="--require-current" in sys.argv)
+    # Publish the 308-draw selection from the same refreshed main-number history.
+    from scripts.build_649_best_eight import build, export
+
+    export(build())
 
 
 if __name__ == "__main__":

@@ -67,7 +67,9 @@ namespace NumerisBestEight {
       }
     }
     public static SearchResult Solve(int n, int[][] draws, int threads, string progressPath) {
-      if (n<8 || n>39 || draws.Length==0 || draws.Length>=65536) throw new ArgumentException("Invalid search dimensions.");
+      if (n<8 || n>49 || draws.Length==0 || draws.Length>=65536) throw new ArgumentException("Invalid search dimensions.");
+      int drawSize=draws[0].Length;
+      if (drawSize!=5 && drawSize!=6) throw new ArgumentException("Draws must contain five or six main balls.");
       var watch=Stopwatch.StartNew();
       int blocks=(draws.Length+63)/64, stride=blocks*3;
       ulong[] bits=new ulong[n];
@@ -75,14 +77,14 @@ namespace NumerisBestEight {
       ulong[] membership=new ulong[n*blocks];
       int[] seed=new int[3];
       for (int i=0; i<draws.Length; i++) {
-        if (draws[i].Length!=5) throw new ArgumentException("Every draw must contain five balls.");
+        if (draws[i].Length!=drawSize) throw new ArgumentException("Inconsistent main-ball count.");
         ulong drawMask=0;
         foreach (int number in draws[i]) {
           if (number<0 || number>=n || (drawMask&bits[number])!=0) throw new ArgumentException("Invalid ball.");
           drawMask|=bits[number]; membership[number*blocks+i/64]|=1UL<<(i%64);
         }
         int count=BitOperations.PopCount(drawMask&255UL);
-        if (count>=3) seed[count-3]++;
+        if (count>=3 && count<=5) seed[count-3]++;
       }
       int[] c2=new int[n], c3=new int[n], c4=new int[n];
       for (int i=0; i<n; i++) { c2[i]=(int)Choose(i,2); c3[i]=(int)Choose(i,3); c4[i]=(int)Choose(i,4); }

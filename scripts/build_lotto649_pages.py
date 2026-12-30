@@ -207,7 +207,7 @@ def build() -> None:
     # Keep the main navigation visible before data finishes loading.
     text = text.replace(
         "</nav>",
-        '<a class="xlsx-output-link" href="handwritten-649-overlay.html">12．期數疊加</a><a class="xlsx-output-link" href="649-top5-hit-ranking.html">13．49球號命中統計</a><a class="xlsx-output-link" href="649-dashboard.html">14．完整總覽與資料查核</a></nav>',
+        '<a class="xlsx-output-link" href="handwritten-649-overlay.html">12．期數疊加</a><a class="xlsx-output-link" href="649-top5-hit-ranking.html">13．49球號命中統計</a><a class="xlsx-output-link" href="649-dashboard.html">14．完整總覽與資料查核</a><a class="xlsx-output-link" href="649-best-eight.html">15．308期三組8碼</a></nav>',
         1,
     )
     text = text.replace(

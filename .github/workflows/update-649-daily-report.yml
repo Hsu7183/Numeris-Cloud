@@ -71,6 +71,7 @@ jobs:
           git add -- docs/reports/five-groups-all.pdf docs/reports/five-groups-all.json
           git add -- docs/reports/all-reports.pdf docs/reports/all-reports.json
           git add -- docs/data/lotto649.json docs/data/649-history.json docs/data/649-combined.json
+          git add -- docs/data/649-best-eight.json
           git add -- docs/data/649-aibrief.json docs/data/649-aibrief-status.json
           git diff --name-only --exit-code
           if ! git diff --cached --quiet; then
