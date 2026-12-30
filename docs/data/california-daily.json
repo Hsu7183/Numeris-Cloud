@@ -2,8 +2,11 @@
   "report_date": "2026-12-30",
   "status": "pending",
   "draw": null,
-  "checked_at": "2026-12-30T08:47:24.946883+08:00",
-  "errors": [],
+  "checked_at": "2026-12-30T17:50:46.625518+08:00",
+  "errors": [
+    "HTTPError",
+    "HTTPError"
+  ],
   "draws": {
     "2026-11-24": {
       "draw_date": "2026-11-24",
