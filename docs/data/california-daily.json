@@ -1,19 +1,8 @@
 {
-  "report_date": "2026-12-30",
-  "status": "current",
-  "draw": {
-    "draw_date": "2026-12-30",
-    "draw_no": "12106",
-    "numbers": [
-      10,
-      11,
-      26,
-      29,
-      34
-    ],
-    "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
-  },
-  "checked_at": "2026-12-30T21:28:13.643952+08:00",
+  "report_date": "2026-12-31",
+  "status": "pending",
+  "draw": null,
+  "checked_at": "2026-12-31T03:56:56.851608+08:00",
   "errors": [
     "HTTPError",
     "HTTPError"
