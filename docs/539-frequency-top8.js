@@ -2,9 +2,32 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const api = window.frequencyTop8;
-  let result, groupSize = 'all', visibleGroups = [];
+  let result, groupSize = 'all', visibleGroups = [], separateTop8 = [];
   const pad = n => String(n).padStart(2, '0');
   const ball = (n, hit) => `<span class="ball${hit ? ' hit' : ''}">${pad(n)}</span>`;
+
+  function combinationRow(group) {
+    return `<tr class="${group.is_top8 ? 'top-combination' : ''}" data-rank="${group.rank}" data-combination="${group.numbers.join('-')}" data-count="${group.count}">
+      <td data-label="統計名次／組合號碼"><div class="combination-rank">第${group.rank}名${group.is_top8 ? '<span class="rank-badge">組合榜前8名</span>' : ''}</div><div class="window-label">${group.size}碼組合</div><div class="balls combination-balls">${group.numbers.map(n => ball(n, false)).join('')}</div></td>
+      <td data-label="出現次數"><strong class="occurrence-count">${group.count}</strong> 次</td>
+      <td data-label="命中期別／日期"><ul class="occurrence-list">${group.draws.map(row => `<li><span>${row.draw_no}</span><time datetime="${row.draw_date}">${row.draw_date}</time></li>`).join('')}</ul></td>
+    </tr>`;
+  }
+
+  function renderSeparateTop8(repeated) {
+    separateTop8 = [];
+    $('top8-scope').textContent = `${result.start_date} ～ ${result.end_date}，各碼數獨立排名；${repeated ? '只列出出現2次以上的組合' : '列出全部出現過的組合'}。依次數多到少，同次數依最近命中日、號碼排序。`;
+    $('separate-top8-boards').innerHTML = [3, 4, 5].map(size => {
+      const ranked = api.rankCombinations(result.combinations[size].groups.filter(group => !repeated || group.count >= 2));
+      const top = ranked.slice(0, 8);
+      separateTop8.push(...top);
+      return `<article class="top8-board" id="top8-board-${size}" aria-labelledby="top8-title-${size}">
+        <div class="top8-board-heading"><h3 id="top8-title-${size}">${size}碼組合前8名</h3><p>符合條件共 ${ranked.length.toLocaleString()} 組，列出 ${top.length} 組。</p></div>
+        ${top.length ? `<div class="combination-wrap"><table class="combination-table"><caption class="sr-only">${size}碼組合獨立前8名、出現次數及全部命中期別</caption><thead><tr><th scope="col">名次／組合號碼</th><th scope="col">出現次數</th><th scope="col">命中期別／日期</th></tr></thead><tbody id="top8-rows-${size}">${top.map(combinationRow).join('')}</tbody></table></div>` : `<p class="empty top8-empty">這308期沒有${size}碼${repeated ? '重複出現2次以上' : '符合條件'}的組合。</p>`}
+      </article>`;
+    }).join('');
+    $('download-top8').disabled = !separateTop8.length;
+  }
 
   function downloadCSV(content, label) {
     const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
@@ -29,14 +52,11 @@
     const sizeLabel = groupSize === 'all' ? '3／4／5碼' : `${groupSize}碼`;
     const orderLabel = $('group-sort').value === 'count' ? '出現次數多到少，同次數由近到遠' : '由近到遠';
     $('combination-summary').textContent = `${sizeLabel}${repeated ? '重複2次以上' : '全部'}組合共 ${visibleGroups.length.toLocaleString()} 組，累計 ${visibleGroups.reduce((sum, group) => sum + group.count, 0).toLocaleString()} 次；依${orderLabel}排列。`;
-    $('combination-rows').innerHTML = visibleGroups.map(group => `<tr class="${group.is_top8 ? 'top-combination' : ''}" data-rank="${group.rank}" data-combination="${group.numbers.join('-')}" data-count="${group.count}">
-      <td data-label="統計名次／組合號碼"><div class="combination-rank">第${group.rank}名${group.is_top8 ? '<span class="rank-badge">組合榜前8名</span>' : ''}</div><div class="window-label">${group.size}碼組合</div><div class="balls combination-balls">${group.numbers.map(n => ball(n, false)).join('')}</div></td>
-      <td data-label="出現次數"><strong class="occurrence-count">${group.count}</strong> 次</td>
-      <td data-label="命中期別／日期"><ul class="occurrence-list">${group.draws.map(row => `<li><span>${row.draw_no}</span><time datetime="${row.draw_date}">${row.draw_date}</time></li>`).join('')}</ul></td>
-    </tr>`).join('');
+    $('combination-rows').innerHTML = visibleGroups.map(combinationRow).join('');
     $('no-combinations').hidden = visibleGroups.length > 0;
     $('no-combinations').textContent = `這308期沒有${sizeLabel}${repeated ? '重複出現2次以上' : '符合條件'}的組合。`;
     $('download-combinations').disabled = !visibleGroups.length;
+    renderSeparateTop8(repeated);
   }
 
   function renderHistory() {
@@ -68,6 +88,7 @@
       document.querySelectorAll('[data-group-size]').forEach(button => button.addEventListener('click', () => { groupSize = button.dataset.groupSize; renderCombinations(); }));
       $('repeated-only').addEventListener('change', renderCombinations);
       $('group-sort').addEventListener('change', renderCombinations);
+      $('download-top8').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(separateTop8), '3-4-5碼各自前8名'));
       $('download-combinations').addEventListener('click', () => downloadCSV(api.toCombinationsCSV(visibleGroups), `${groupSize === 'all' ? '3-4-5' : groupSize}碼${$('repeated-only').checked ? '重複' : ''}組合`));
       $('download').addEventListener('click', () => downloadCSV(api.toCSV(result.records), '完整39碼頻漏'));
       renderCombinations(); renderHistory(); $('report').hidden = false; $('load-status').hidden = true;
