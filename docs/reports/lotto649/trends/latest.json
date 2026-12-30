@@ -1,7 +1,7 @@
 {
   "report_date": "2026-12-30",
   "cutoff": "2026-12-29",
-  "generated_at": "2026-12-30T00:48:33.510272+00:00",
+  "generated_at": "2026-12-30T10:39:31.068283+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
@@ -9981,6 +9981,11 @@
       ]
     },
     "previous_selection": {
+      "draw_no": "115000118",
+      "hit_count": 1,
+      "hits": [
+        6
+      ],
       "numbers": [
         1,
         2,
@@ -9991,11 +9996,6 @@
         34
       ],
       "source_cutoff": "2026-12-25",
-      "draw_no": "115000118",
-      "hits": [
-        6
-      ],
-      "hit_count": 1,
       "date": "2026-12-29",
       "origin": "saved"
     },
