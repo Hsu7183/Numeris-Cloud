@@ -5831,6 +5831,6 @@
     "selection_size": 8,
     "objective": "exact-main-hit-count",
     "tie_break": "ascending-number-lexicographic",
-    "elapsed_ms": 4023
+    "elapsed_ms": 4449
   }
 }
