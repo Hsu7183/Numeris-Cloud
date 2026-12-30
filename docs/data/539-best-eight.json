@@ -2,12 +2,23 @@
   "schema_version": 1,
   "algorithm": "exhaustive-bitslice-v1",
   "engine_sha256": "03dd311ee52585e2d637bb0b1a08ce28627f60e2945f37d65644578cf7f5b41c",
-  "source_sha256": "3d9f42375cd458c61fbe0b6b9ae5862b1689f90f8093666fb7c9656acd6843b4",
+  "source_sha256": "e03156358855c250fe2ce2cc6d184770db0704b8cbad1345d78bdfef391ab580",
   "source_draw_count": 308,
-  "start_date": "2026-01-08",
-  "end_date": "2026-12-29",
-  "latest_draw_no": "115000314",
+  "start_date": "2026-01-09",
+  "end_date": "2026-12-30",
+  "latest_draw_no": "115000315",
   "source_draws": [
+    {
+      "draw_no": "115000315",
+      "draw_date": "2026-12-30",
+      "numbers": [
+        12,
+        17,
+        21,
+        23,
+        26
+      ]
+    },
     {
       "draw_no": "115000314",
       "draw_date": "2026-12-29",
@@ -3384,17 +3395,6 @@
         22,
         34
       ]
-    },
-    {
-      "draw_no": "115000007",
-      "draw_date": "2026-01-08",
-      "numbers": [
-        3,
-        8,
-        10,
-        21,
-        30
-      ]
     }
   ],
   "search": {
@@ -3404,7 +3404,7 @@
     "selection_size": 8,
     "objective": "exact-hit-count",
     "tie_break": "ascending-number-lexicographic",
-    "elapsed_ms": 816
+    "elapsed_ms": 949
   },
   "sets": [
     {
@@ -3422,8 +3422,8 @@
       "match_count": 4,
       "optimal_tie_count": 1,
       "exact_counts": [
-        84,
-        128,
+        83,
+        129,
         77,
         15,
         0,
@@ -3511,26 +3511,44 @@
     {
       "target": 4,
       "numbers": [
-        3,
+        4,
         6,
-        10,
+        14,
+        19,
         21,
         29,
-        30,
         32,
         34
       ],
       "match_count": 10,
-      "optimal_tie_count": 4,
+      "optimal_tie_count": 3,
       "exact_counts": [
-        81,
-        136,
-        71,
-        10,
+        78,
+        147,
+        59,
+        14,
         10,
         0
       ],
       "records": [
+        {
+          "draw_no": "115000311",
+          "draw_date": "2026-12-25",
+          "numbers": [
+            4,
+            6,
+            19,
+            34,
+            36
+          ],
+          "hit_numbers": [
+            4,
+            6,
+            19,
+            34
+          ],
+          "hit_count": 4
+        },
         {
           "draw_no": "115000285",
           "draw_date": "2026-11-25",
@@ -3550,24 +3568,6 @@
           "hit_count": 4
         },
         {
-          "draw_no": "115000276",
-          "draw_date": "2026-11-14",
-          "numbers": [
-            3,
-            6,
-            20,
-            30,
-            32
-          ],
-          "hit_numbers": [
-            3,
-            6,
-            30,
-            32
-          ],
-          "hit_count": 4
-        },
-        {
           "draw_no": "115000273",
           "draw_date": "2026-11-11",
           "numbers": [
@@ -3578,25 +3578,25 @@
             32
           ],
           "hit_numbers": [
+            14,
             21,
             29,
-            30,
             32
           ],
           "hit_count": 4
         },
         {
-          "draw_no": "115000270",
-          "draw_date": "2026-11-07",
+          "draw_no": "115000246",
+          "draw_date": "2026-10-10",
           "numbers": [
-            10,
+            14,
             21,
-            24,
+            23,
             32,
             34
           ],
           "hit_numbers": [
-            10,
+            14,
             21,
             32,
             34
@@ -3604,38 +3604,38 @@
           "hit_count": 4
         },
         {
-          "draw_no": "115000266",
-          "draw_date": "2026-11-03",
+          "draw_no": "115000202",
+          "draw_date": "2026-08-20",
           "numbers": [
-            5,
-            10,
-            30,
+            4,
+            14,
+            27,
             32,
             34
           ],
           "hit_numbers": [
-            10,
-            30,
+            4,
+            14,
             32,
             34
           ],
           "hit_count": 4
         },
         {
-          "draw_no": "115000204",
-          "draw_date": "2026-08-22",
+          "draw_no": "115000156",
+          "draw_date": "2026-06-27",
           "numbers": [
-            9,
-            10,
-            29,
-            30,
-            34
+            4,
+            14,
+            21,
+            31,
+            32
           ],
           "hit_numbers": [
-            10,
-            29,
-            30,
-            34
+            4,
+            14,
+            21,
+            32
           ],
           "hit_count": 4
         },
@@ -3658,6 +3658,42 @@
           "hit_count": 4
         },
         {
+          "draw_no": "115000067",
+          "draw_date": "2026-03-16",
+          "numbers": [
+            17,
+            19,
+            21,
+            29,
+            34
+          ],
+          "hit_numbers": [
+            19,
+            21,
+            29,
+            34
+          ],
+          "hit_count": 4
+        },
+        {
+          "draw_no": "115000059",
+          "draw_date": "2026-03-06",
+          "numbers": [
+            19,
+            24,
+            29,
+            32,
+            34
+          ],
+          "hit_numbers": [
+            19,
+            29,
+            32,
+            34
+          ],
+          "hit_count": 4
+        },
+        {
           "draw_no": "115000032",
           "draw_date": "2026-02-06",
           "numbers": [
@@ -3672,42 +3708,6 @@
             29,
             32,
             34
-          ],
-          "hit_count": 4
-        },
-        {
-          "draw_no": "115000019",
-          "draw_date": "2026-01-22",
-          "numbers": [
-            3,
-            6,
-            11,
-            30,
-            34
-          ],
-          "hit_numbers": [
-            3,
-            6,
-            30,
-            34
-          ],
-          "hit_count": 4
-        },
-        {
-          "draw_no": "115000007",
-          "draw_date": "2026-01-08",
-          "numbers": [
-            3,
-            8,
-            10,
-            21,
-            30
-          ],
-          "hit_numbers": [
-            3,
-            10,
-            21,
-            30
           ],
           "hit_count": 4
         }
@@ -3726,11 +3726,11 @@
         38
       ],
       "match_count": 35,
-      "optimal_tie_count": 8,
+      "optimal_tie_count": 7,
       "exact_counts": [
-        90,
+        91,
         114,
-        69,
+        68,
         35,
         0,
         0
