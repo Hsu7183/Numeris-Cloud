@@ -1,0 +1,50 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const core = require('../docs/539-frequency-top8-core.js');
+const history = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/539-workbench.json'), 'utf8'));
+const official = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/daily539.json'), 'utf8'));
+core.assertSourcesAgree(history.draws, official);
+const result = core.analyze(history.draws), rows = core.orderedDraws(history.draws);
+assert.equal(result.records.length, 308);
+assert.equal(result.histogram.reduce((a, b) => a + b, 0), 308);
+assert.equal(result.start_date, rows.at(-308).draw_date);
+assert.equal(result.end_date, rows.at(-1).draw_date);
+// Independent oracle: the exact windowStats used by the A4 calculator.
+const page = fs.readFileSync(path.join(root, 'docs/workbench/539-sliding-window.html'), 'utf8');
+const start = page.indexOf('function windowStats('), end = page.indexOf('var STRAT_NAME', start);
+assert(start >= 0 && end > start);
+const stats = new Function(page.slice(start, end) + ';return windowStats;')();
+const source = rows.map(r => ({ nums: r.numbers }));
+for (const record of result.records) {
+  const i = rows.findIndex(r => r.draw_no === record.draw_no), st = stats(source, i, 18);
+  const expected = Array.from({ length: 39 }, (_, n) => n + 1)
+    .sort((a, b) => st.freq[b] - st.freq[a] || st.gap[b] - st.gap[a] || a - b);
+  assert.equal(record.ranking.length, 39);
+  assert.deepEqual(record.ranking, expected.map(number => ({ number, frequency: st.freq[number], gap: st.gap[number] })));
+  assert.deepEqual(record.top8.map(x => x.number), expected.slice(0, 8));
+  assert.deepEqual(record.hit_numbers, record.numbers.filter(n => expected.slice(0, 8).includes(n)));
+  assert(record.cutoff_date < record.draw_date);
+  assert.equal(record.cutoff_no, rows[i - 1].draw_no);
+}
+const metadata = JSON.parse(fs.readFileSync(path.join(root, 'docs/reports/daily539/latest.json'), 'utf8'));
+assert.equal(metadata.cutoff.draw_date, result.end_date);
+assert.deepEqual(result.next_top8, metadata.lastWindowSnapshot.slice(0, 8));
+// The target draw itself must not influence its pre-draw selection.
+const altered = history.draws.map(r => ({ ...r, numbers: [...r.numbers] }));
+altered.find(r => r.draw_no === result.latest_draw_no).numbers = [1, 2, 3, 4, 5];
+assert.deepEqual(core.analyze(altered).records[0].top8, result.records[0].top8);
+assert.deepEqual(core.analyze(altered).records[0].ranking, result.records[0].ranking);
+assert.throws(() => core.analyze(history.draws.slice(0, 325)), /326/);
+assert.throws(() => core.orderedDraws([...history.draws, history.draws[0]]), /驗證/);
+const gap = history.draws.slice(); gap.splice(20, 1);
+assert.throws(() => core.analyze(gap), /不連續/);
+const bad = history.draws.map(r => ({ ...r })); bad[0] = { ...bad[0], numbers: [1, 2, 3, 4, 40] };
+assert.throws(() => core.analyze(bad), /驗證/);
+const tieRows = Array.from({ length: 18 }, (_, i) => ({ draw_date: `2026-01-${String(i + 1).padStart(2, '0')}`, numbers: i < 16 ? [11,12,13,14,15] : i === 16 ? [6,7,8,9,10] : [1,2,3,4,5] }));
+assert.deepEqual(core.snapshot(tieRows, 18).slice(0, 8).map(x => x.number), [11,12,13,14,15,6,7,8]);
+assert.equal(core.snapshot(tieRows, 18).find(x => x.number === 39).gap, 19);
+assert.equal(core.toCSV(result.records).split('\r\n').length, 309);
+console.log('PASS: all 12,012 ball positions, frequencies and gaps match A4 windowStats; top8, target leakage, ties, history and CSV checked.');
+console.log(JSON.stringify({ range: [result.start_date, result.end_date], counts: result.histogram }));

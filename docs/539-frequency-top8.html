@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="今彩539 A4第一格完整39碼頻漏，308期由近到遠列出；標出前8名，統計命中5、4、3碼的組合紀錄。">
+  <title>539 第一格完整39碼｜308期前8名命中紀錄</title>
+  <link rel="stylesheet" href="539-frequency-top8.css?v=2">
+  <script src="539-frequency-top8-core.js?v=2" defer></script>
+  <script src="539-frequency-top8.js?v=2" defer></script>
+</head>
+<body>
+  <main>
+    <nav class="nav"><a class="brand" href="index.html">NUMERIS <span>CLOUD</span></a><a href="daily539-report.html">539 A4總表</a></nav>
+    <header class="intro"><p class="eyebrow">今彩539 · A4第一格頻漏</p><h1>完整39碼，<br class="mobile-break">逐期看前8名命中</h1><p class="subtitle">最近 <strong>308</strong> 期全部列出，由近到遠。每期39碼，前8名加金框。</p></header>
+    <p id="load-status" role="status" aria-live="polite">正在載入官方歷史資料並逐期核對…</p>
+    <section id="report" hidden>
+      <div class="range"><span id="date-range"></span><span id="cutoff"></span></div>
+      <section class="summary" aria-label="精確命中期數">
+        <button class="summary-card five" data-filter="5" aria-pressed="false"><span>前8名中5碼</span><strong id="count-5">—</strong><small><span id="rate-5"></span> · 期數占比</small></button>
+        <button class="summary-card four" data-filter="4" aria-pressed="false"><span>前8名中4碼</span><strong id="count-4">—</strong><small><span id="rate-4"></span> · 期數占比</small></button>
+        <button class="summary-card three" data-filter="3" aria-pressed="false"><span>前8名中3碼</span><strong id="count-3">—</strong><small><span id="rate-3"></span> · 期數占比</small></button>
+      </section>
+      <section class="method" aria-label="計算口徑"><h2>怎麼核對？</h2><p>每期只用<strong>該期開獎前18期</strong>，依「頻次多 → 漏期多 → 球號小」排出第一格完整39碼，並列出頻次、漏期與順位。<strong>金框為前8名，命中統計只計這8碼</strong>與當期5個獎號的交集。綠底圓號標出當期開獎號碼，包含前8名以外的獎號。</p><details><summary>查看排序與歷史回推說明</summary><p>格子依順位從左到右、再由上到下排列。最近一期開出為漏0，18期整窗未開出為漏19，同頻次時漏期較多者排前。308個核對期之外，另取18期暖身資料。這是現在依歷史資料重建的試算，並非當時已保存的實戰選號；歷史表現不代表未來開獎機率。</p></details></section>
+      <section class="list-section" aria-labelledby="list-title">
+        <div class="list-heading"><div><p class="eyebrow">由近到遠 · 每期完整39碼</p><h2 id="list-title">308期完整列表</h2></div><button id="download" class="download">下載目前列表 CSV</button></div>
+        <div class="toolbar"><div class="filters" role="group" aria-label="前8名命中個數篩選"><button data-filter="all" aria-pressed="true">全部308期</button><button data-filter="matches" aria-pressed="false">前8名中3–5碼</button><button data-filter="5" aria-pressed="false">中5碼</button><button data-filter="4" aria-pressed="false">中4碼</button><button data-filter="3" aria-pressed="false">中3碼</button></div><p id="visible-count" aria-live="polite"></p></div>
+        <p class="scroll-note">39碼依順位從左到右、再由上到下排列；金框圈定前8名。</p>
+        <div class="table-scroll"><table><caption class="sr-only">308期完整39碼頻漏，前8名標示與開獎命中組合</caption><thead><tr><th scope="col">近序／開獎期別與核對</th><th scope="col">第一格完整39碼 <small>號碼下方為頻次及漏期；角落數字為順位</small></th></tr></thead><tbody id="rows"></tbody></table></div>
+        <p id="empty" class="empty" hidden></p>
+        <p class="legend"><span class="legend-ball" aria-hidden="true">01</span>綠底圓號＝當期開出的5碼；金框＝排名前8名。只有金框內的獎號列入命中組合。</p>
+      </section>
+      <details class="distribution"><summary>全部308期的命中分布</summary><div id="distribution"></div></details>
+    </section>
+    <footer>資料：台灣彩券官方開獎紀錄，沿用本機同步的420期工作台。每次開啟重新計算最近308期。</footer>
+  </main>
+</body>
+</html>

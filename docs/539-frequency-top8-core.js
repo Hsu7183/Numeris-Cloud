@@ -1,0 +1,105 @@
+/* A4 first-panel replay: frequency descending, gap descending, then ball ascending. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.frequencyTop8 = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const WINDOW = 18;
+  const TRIALS = 308;
+
+  function orderedDraws(draws) {
+    if (!Array.isArray(draws)) throw new Error('缺少開獎歷史資料。');
+    const seenIssues = new Set(), seenDates = new Set();
+    const rows = draws.map(row => {
+      const numbers = row.numbers;
+      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(row.draw_date) &&
+        new Date(row.draw_date + 'T00:00:00Z').toISOString().slice(0, 10) === row.draw_date;
+      if (!validDate || !/^\d{9}$/.test(row.draw_no) || !Array.isArray(numbers) ||
+          numbers.length !== 5 || new Set(numbers).size !== 5 ||
+          numbers.some(n => !Number.isInteger(n) || n < 1 || n > 39) ||
+          seenIssues.has(row.draw_no) || seenDates.has(row.draw_date)) {
+        throw new Error('期別、日期或獎號驗證失敗，停止試算。');
+      }
+      seenIssues.add(row.draw_no); seenDates.add(row.draw_date);
+      return { draw_no: row.draw_no, draw_date: row.draw_date, numbers: [...numbers].sort((a, b) => a - b) };
+    }).sort((a, b) => a.draw_date.localeCompare(b.draw_date));
+    for (let i = 1; i < rows.length; i++) {
+      const a = rows[i - 1], b = rows[i];
+      const sameYear = a.draw_date.slice(0, 4) === b.draw_date.slice(0, 4);
+      if ((sameYear && Number(b.draw_no) !== Number(a.draw_no) + 1) ||
+          (!sameYear && (Number(b.draw_date.slice(0, 4)) !== Number(a.draw_date.slice(0, 4)) + 1 || !b.draw_no.endsWith('000001')))) {
+        throw new Error('歷史期別不連續，請先完成官方資料同步。');
+      }
+    }
+    return rows;
+  }
+
+  function snapshot(rows, end) {
+    if (end < WINDOW || end > rows.length) throw new Error('每期需要完整的前18期資料。');
+    const frequency = Array(40).fill(0), gap = Array(40).fill(WINDOW + 1);
+    for (let i = end - 1; i >= end - WINDOW; i--) {
+      for (const n of rows[i].numbers) {
+        frequency[n]++;
+        if (gap[n] === WINDOW + 1) gap[n] = end - 1 - i;
+      }
+    }
+    return Array.from({ length: 39 }, (_, i) => i + 1)
+      .sort((a, b) => frequency[b] - frequency[a] || gap[b] - gap[a] || a - b)
+      .map(number => ({ number, frequency: frequency[number], gap: gap[number] }));
+  }
+
+  function analyze(draws) {
+    const rows = orderedDraws(draws);
+    if (rows.length < TRIALS + WINDOW) throw new Error('資料不足：308個核對期另需18期暖身資料，共326期。');
+    const histogram = [0, 0, 0, 0, 0, 0], records = [];
+    for (let i = rows.length - TRIALS; i < rows.length; i++) {
+      const target = rows[i], cutoff = rows[i - 1], ranking = snapshot(rows, i), top = ranking.slice(0, 8);
+      const picks = new Set(top.map(x => x.number));
+      const hits = target.numbers.filter(n => picks.has(n));
+      histogram[hits.length]++;
+      records.push({
+        ...target, cutoff_no: cutoff.draw_no, cutoff_date: cutoff.draw_date,
+        window_start: rows[i - WINDOW].draw_date, ranking, top8: top, hit_numbers: hits,
+        miss_numbers: target.numbers.filter(n => !picks.has(n)), hit_count: hits.length,
+        future_data_used: false,
+      });
+    }
+    records.reverse();
+    records.forEach((row, i) => { row.latest_index = i + 1; });
+    return {
+      window: WINDOW, trial_count: TRIALS, histogram, records,
+      start_date: records[records.length - 1].draw_date, end_date: records[0].draw_date,
+      latest_draw_no: records[0].draw_no, source_count: rows.length,
+      next_top8: snapshot(rows, rows.length).slice(0, 8),
+    };
+  }
+
+  function assertSourcesAgree(history, official) {
+    const known = new Map(history.map(row => [row.draw_no, row]));
+    const newest = orderedDraws(history).at(-1);
+    if (official.latest_draw_no !== newest.draw_no || official.latest_draw_date !== newest.draw_date) {
+      throw new Error('工作台與官方200期資料截止日不同，請稍後重新整理。');
+    }
+    for (const row of official.draws) {
+      const other = known.get(row.draw_no);
+      if (!other || other.draw_date !== row.draw_date ||
+          [...other.numbers].sort((a, b) => a - b).join(',') !== [...row.numbers].sort((a, b) => a - b).join(',')) {
+        throw new Error('兩份官方歷史來源不一致，停止試算。');
+      }
+    }
+  }
+
+  function toCSV(records) {
+    const quote = v => '"' + String(v).replaceAll('"', '""') + '"';
+    const header = ['由近到遠', '開獎期別', '開獎日期', '資料截止期別', '資料截止日期', '18期起日', '前8碼（順位）', '開獎5碼', '前8名命中個數', '前8名命中組合', '前8名未中獎號', '完整39碼（順位）', '39碼頻次（同順位）', '39碼漏期（同順位）'];
+    const balls = ns => ns.map(n => String(n).padStart(2, '0')).join(' ');
+    return '\uFEFF' + [header, ...records.map(row => [
+      row.latest_index, row.draw_no, row.draw_date, row.cutoff_no, row.cutoff_date,
+      row.window_start, balls(row.top8.map(x => x.number)), balls(row.numbers),
+      row.hit_count, balls(row.hit_numbers), balls(row.miss_numbers),
+      balls(row.ranking.map(x => x.number)), row.ranking.map(x => x.frequency).join(' '), row.ranking.map(x => x.gap).join(' '),
+    ])].map(row => row.map(quote).join(',')).join('\r\n');
+  }
+  return { WINDOW, TRIALS, orderedDraws, snapshot, analyze, assertSourcesAgree, toCSV };
+});
