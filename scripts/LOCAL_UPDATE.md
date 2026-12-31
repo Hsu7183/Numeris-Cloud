@@ -3,6 +3,8 @@
 本機入口是 `scripts/update_539_local_report.ps1`，工作目錄固定為
 `D:\Users\User\Documents\Project Numeris`。使用專案 `.venv` 和既有 Node、PowerShell 7，
 不依賴 Codex 開啟才能進行本機重算或同步。
+Windows任務會直接解析已安裝Codex runtime內的Node及PowerShell 7路徑，
+不依賴互動終端的PATH；新期別使三組8碼快取失效時也可完整重搜。
 
 - `Numeris Local Offline Startup`：Windows 開機後約30秒，S4U、最低權限，
   使用 `-Offline`，不儲存密碼。用已保存的官方獎號重建兩款總表。

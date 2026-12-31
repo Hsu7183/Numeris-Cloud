@@ -11,6 +11,14 @@ if ($nodeCandidates.Count -gt 0) {
 } elseif ($null -eq (Get-Command node.exe -ErrorAction SilentlyContinue)) {
     throw 'Node.js executable not found.'
 }
+# Scheduled tasks also need PowerShell 7 when a new draw invalidates the
+# exhaustive-search cache. The Codex terminal's PATH is not inherited.
+$pwshCandidates = @(Get-ChildItem -Path 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime*/dependencies/native/powershell/pwsh.exe' -ErrorAction SilentlyContinue | Sort-Object FullName -Descending)
+if ($pwshCandidates.Count -gt 0) {
+    $env:PATH = $pwshCandidates[0].DirectoryName + ';' + $env:PATH
+} elseif (Test-Path -LiteralPath 'C:/Program Files/PowerShell/7/pwsh.exe') {
+    $env:PATH = 'C:/Program Files/PowerShell/7;' + $env:PATH
+}
 # The scheduled task does not inherit the Codex terminal's Git path.
 if ($null -eq (Get-Command git.exe -ErrorAction SilentlyContinue)) {
     $bundledGit = Get-ChildItem -Path 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime*/dependencies/native/git/cmd/git.exe' -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
