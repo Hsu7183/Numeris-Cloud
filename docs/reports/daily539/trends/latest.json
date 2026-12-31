@@ -1,7 +1,7 @@
 {
   "report_date": "2026-12-31",
   "cutoff": "2026-12-30",
-  "generated_at": "2026-12-31T06:10:42.320112+00:00",
+  "generated_at": "2026-12-31T09:50:13.523623+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
@@ -8111,10 +8111,10 @@
         1,
         4,
         5,
-        3,
+        4,
         2,
         4,
-        5,
+        4,
         2,
         2,
         0
@@ -8181,14 +8181,14 @@
           "drawn": 2
         },
         {
-          "number": 9,
-          "score": 6,
-          "zones": 2,
-          "drawn": 2
-        },
-        {
           "number": 11,
           "score": 8,
+          "zones": 2,
+          "drawn": 3
+        },
+        {
+          "number": 12,
+          "score": 6,
           "zones": 2,
           "drawn": 3
         },
