@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import ssl
+import os
 import truststore
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -75,10 +76,18 @@ def main():
     # Use Windows' trusted certificate store for official and California downloads.
     truststore.inject_into_ssl()
     logging.basicConfig(level=logging.INFO, stream=sys.stdout, format='%(asctime)s %(levelname)s %(message)s')
-    refresh_official()
-    brief = subprocess.run([sys.executable, '-m', 'scripts.update_539_aibrief_web'], cwd=ROOT)
-    if brief.returncode:
-        logging.warning('AI brief unavailable; keeping last valid article with its source date')
+    offline = '--offline' in sys.argv or os.environ.get('NUMERIS_OFFLINE') == '1'
+    if offline:
+        os.environ['NUMERIS_OFFLINE'] = '1'
+        from scripts.build_539_best_eight import read_source
+        source = read_source()
+        logging.info('Offline rebuild from saved official draws through %s %s',
+                     source[0]['draw_no'], source[0]['draw_date'])
+    else:
+        refresh_official()
+        brief = subprocess.run([sys.executable, '-m', 'scripts.update_539_aibrief_web'], cwd=ROOT)
+        if brief.returncode:
+            logging.warning('AI brief unavailable; keeping last valid article with its source date')
     for module in ('scripts.backtest_539_adjacent', 'scripts.backtest_539_adjacent_counts',
                    'scripts.export_539_workbench', 'scripts.build_539_combined'):
         subprocess.run([sys.executable, '-m', module], cwd=ROOT, check=True)
@@ -100,6 +109,8 @@ def main():
 
 
 if __name__ == '__main__':
+    if '--offline' in sys.argv:
+        os.environ['NUMERIS_OFFLINE'] = '1'
     try:
         main()
     finally:

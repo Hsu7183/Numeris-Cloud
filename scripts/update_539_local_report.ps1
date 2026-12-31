@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([switch]$Offline)
+$ErrorActionPreference = 'Stop'
 $projectRoot = 'D:\Users\User\Documents\Project Numeris'
 Set-Location -LiteralPath $projectRoot
 $env:PYTHONPATH = (Join-Path $projectRoot 'work/report-python-deps') + ';' + (Join-Path $projectRoot 'work/report-python-libs') + ';' + $projectRoot
@@ -30,7 +31,9 @@ try {
     Add-Content -LiteralPath $logPath -Encoding UTF8 -Value "$(Get-Date -Format s) Starting local report refresh"
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    & $python -u -m scripts.update_539_local_report --deliver-649 2>&1 | Out-File -LiteralPath $logPath -Encoding utf8 -Append
+    $refreshOptions = @()
+    if ($Offline) { $refreshOptions += '--offline' }
+    & $python -u -m scripts.run_local_report_update @refreshOptions 2>&1 | Out-File -LiteralPath $logPath -Encoding utf8 -Append
     $result = $LASTEXITCODE
     $ErrorActionPreference = $previousPreference
     if ($result -ne 0) { throw "Local report refresh failed (exit $result). See $logPath" }

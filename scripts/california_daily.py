@@ -2,6 +2,7 @@
 import html
 import json
 import re
+import os
 from datetime import date, datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -40,6 +41,12 @@ def refresh(root, report_date):
     path = Path(root) / 'docs/data/california-daily.json'
     previous = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
     draws = previous.get('draws', {})
+    if os.environ.get('NUMERIS_OFFLINE') == '1':
+        # Preserve the last successful upstream check and source file.
+        record = draws.get(report_date)
+        return dict(report_date=report_date, status='current' if record else 'pending',
+                    draw=record, checked_at=previous.get('checked_at'),
+                    errors=[], draws=draws, offline=True)
     errors = []
     checked = datetime.now(ZoneInfo('Asia/Taipei')).isoformat()
     for url in SOURCES:

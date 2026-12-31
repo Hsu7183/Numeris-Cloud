@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 import subprocess
 import sys
+import os
 import truststore
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -38,18 +39,27 @@ def validated_cached_payload(path, today=None):
 def main():
     truststore.inject_into_ssl()
     from scripts.lotto649_sync import refresh
-    refresh(ROOT)
+    offline = '--offline' in sys.argv or os.environ.get('NUMERIS_OFFLINE') == '1'
+    if offline:
+        os.environ['NUMERIS_OFFLINE'] = '1'
+        validated_cached_payload(ROOT / 'docs/data/lotto649.json')
+        from scripts.build_649_best_eight import read_source
+        source = read_source()
+        print('Offline Lotto rebuild through', source[0]['draw_no'], source[0]['draw_date'])
+    else:
+        refresh(ROOT)
     delivery_error = None
-    if '--deliver-649' in sys.argv:
+    if '--deliver-649' in sys.argv and not offline:
         from scripts.publish_lotto649_source import publish
         try:
             publish(validated_cached_payload(ROOT / 'docs/data/lotto649.json')['draws'])
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             logging.error('Official Lotto delivery failed, continuing local report: %s', exc)
             delivery_error = exc
-    brief = subprocess.run([sys.executable, '-m', 'scripts.update_lotto649_aibrief'], cwd=ROOT)
-    if brief.returncode:
-        logging.warning('Lotto AI brief unavailable; retained the last valid dated source')
+    if not offline:
+        brief = subprocess.run([sys.executable, '-m', 'scripts.update_lotto649_aibrief'], cwd=ROOT)
+        if brief.returncode:
+            logging.warning('Lotto AI brief unavailable; retained the last valid dated source')
     subprocess.run([sys.executable, '-m', 'scripts.build_lotto649_pages'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'scripts.build_649_best_eight'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'scripts.build_649_daily_report'], cwd=ROOT, check=True)
