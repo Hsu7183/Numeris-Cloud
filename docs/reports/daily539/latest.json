@@ -563,7 +563,7 @@
       "star": 2
     }
   ],
-  "generated_at": "2026-12-31T18:37:45.013532+08:00",
+  "generated_at": "2026-12-31T20:45:21.081513+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -1462,11 +1462,8 @@
       ],
       "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
     },
-    "checked_at": "2026-12-31T18:37:39.898757+08:00",
-    "errors": [
-      "HTTPError",
-      "HTTPError"
-    ]
+    "checked_at": "2026-12-31T20:45:13.584092+08:00",
+    "errors": []
   },
   "score_colors": [
     {
