@@ -37,6 +37,16 @@ def normalize(path, raw):
     return raw
 
 
+def publication_ready(root, read_site):
+    # PDF bytes can stay identical while source timestamps change. Do not use
+    # only the PDF version as proof that the whole release is already live.
+    markers = ('docs/reports/all-reports.json', 'docs/reports/daily539/latest.json',
+               'docs/reports/lotto649/latest.json', 'docs/data/daily539.json',
+               'docs/data/539-aibrief-status.json', 'docs/data/649-aibrief-status.json')
+    return all(normalize(path, (root / path).read_bytes()) == normalize(path, read_site(path))
+               for path in markers if (root / path).is_file())
+
+
 def check_remote_draws(local, remote):
     """A retry must never replace a newer or conflicting official result."""
     newest = lambda rows: max((r['draw_date'], r['draw_no']) for r in rows)
@@ -171,29 +181,6 @@ def publish(root, output, *, wait_seconds=240):
             with urlopen(request, timeout=25) as response:
                 return response.read()
 
-        deadline = time.monotonic() + wait_seconds
-        next_fetch = time.monotonic() + 30
-        while True:
-            matches = False
-            try:
-                matches = json.loads(read_site('docs/reports/all-reports.json')) == expected
-            except (OSError, ValueError):
-                pass
-            if matches or time.monotonic() >= next_fetch:
-                git('fetch', '--quiet', '--depth=1', '--no-tags', REMOTE, 'refs/heads/main')
-                newest = git('rev-parse', 'FETCH_HEAD').decode().strip()
-                next_fetch = time.monotonic() + 30
-                if newest != commit:
-                    adopt_verified_build(root, output, paths, git, newest)
-                    commit = newest
-                    expected = json.loads((root / 'docs/reports/all-reports.json').read_bytes())
-                    matches = False
-                elif matches:
-                    break
-            if time.monotonic() >= deadline:
-                raise TimeoutError('GitHub Pages has not published the verified report version; sync remains pending')
-            time.sleep(5)
-
         def check(path):
             local = (root / path).read_bytes()
             remote = git('show', commit + ':' + path)
@@ -203,8 +190,43 @@ def publish(root, output, *, wait_seconds=240):
             return {'path': path, 'local_sha256': sha256(local).hexdigest(),
                     'github_sha256': sha256(remote).hexdigest(), 'online_sha256': sha256(online).hexdigest()}
 
-        with ThreadPoolExecutor(max_workers=5) as pool:
-            files = list(pool.map(check, paths))
+        deadline = time.monotonic() + wait_seconds
+        next_fetch = time.monotonic() + 30
+        while True:
+            matches = False
+            try:
+                matches = (json.loads(read_site('docs/reports/all-reports.json')) == expected
+                           and publication_ready(root, read_site))
+            except (OSError, ValueError):
+                pass
+            if matches or time.monotonic() >= next_fetch:
+                try:
+                    git('fetch', '--quiet', '--depth=1', '--no-tags', REMOTE, 'refs/heads/main')
+                except subprocess.CalledProcessError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(5)
+                    continue
+                newest = git('rev-parse', 'FETCH_HEAD').decode().strip()
+                next_fetch = time.monotonic() + 30
+                if newest != commit:
+                    adopt_verified_build(root, output, paths, git, newest)
+                    commit = newest
+                    expected = json.loads((root / 'docs/reports/all-reports.json').read_bytes())
+                    matches = False
+                elif matches:
+                    try:
+                        with ThreadPoolExecutor(max_workers=5) as pool:
+                            files = list(pool.map(check, paths))
+                        break
+                    except (OSError, ValueError):
+                        # Individual CDN assets can settle just after metadata.
+                        if time.monotonic() >= deadline:
+                            raise
+            if time.monotonic() >= deadline:
+                raise TimeoutError('GitHub Pages has not published the verified report version; sync remains pending')
+            time.sleep(5)
+
         result = {'commit': commit, 'changed_paths': changed, 'files': files,
                   'verified_at': datetime.now().astimezone().isoformat(), 'pages_verified': True}
         (output / 'published-verification.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')

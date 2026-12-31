@@ -6,7 +6,7 @@ import pytest
 
 from scripts import run_local_report_update as runner
 from scripts.california_daily import refresh
-from scripts.publish_local_reports import check_remote_draws
+from scripts.publish_local_reports import check_remote_draws, publication_ready
 
 
 def saved_reports(root):
@@ -103,3 +103,17 @@ def test_publish_refuses_newer_or_conflicting_remote_draws():
     with pytest.raises(ValueError, match='conflict'):
         check_remote_draws([old], [{**old, 'numbers': [1, 2, 3, 4, 6]}])
     check_remote_draws([newer, old], [old])
+
+
+def test_same_pdf_version_cannot_hide_a_pending_metadata_deployment(tmp_path):
+    paths = {'docs/reports/all-reports.json': {'version': 'same-pdf'},
+             'docs/data/539-aibrief-status.json': {'checked_at': 'new'}}
+    for name, payload in paths.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload), encoding='utf-8')
+    served = {name: json.dumps(payload).encode() for name, payload in paths.items()}
+    served['docs/data/539-aibrief-status.json'] = b'{"checked_at":"old"}'
+    assert not publication_ready(tmp_path, served.__getitem__)
+    served['docs/data/539-aibrief-status.json'] = b'{"checked_at":"new"}'
+    assert publication_ready(tmp_path, served.__getitem__)
