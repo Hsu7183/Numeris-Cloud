@@ -23,10 +23,17 @@ $logPath = Join-Path $logDirectory '539-local-report.log'
 # The old California task and manual runs share a lock to prevent overlapping writes.
 $lock = $null
 try {
-    try {
-        $lock = [IO.File]::Open((Join-Path $logDirectory '539-local-report.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
-    } catch [IO.IOException] {
-        exit 0
+    $lockDeadline = (Get-Date).AddMinutes(3)
+    while ($null -eq $lock) {
+        try {
+            $lock = [IO.File]::Open((Join-Path $logDirectory '539-local-report.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+        } catch [IO.IOException] {
+            # A logon/network event can overlap the offline startup rebuild.
+            # Keep that online catch-up queued instead of silently losing it.
+            if ($Offline) { exit 0 }
+            if ((Get-Date) -ge $lockDeadline) { exit 75 }
+            Start-Sleep -Seconds 5
+        }
     }
     Add-Content -LiteralPath $logPath -Encoding UTF8 -Value "$(Get-Date -Format s) Starting local report refresh"
     $previousPreference = $ErrorActionPreference

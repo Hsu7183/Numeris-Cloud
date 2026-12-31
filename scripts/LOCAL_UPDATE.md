@@ -34,6 +34,8 @@ Git repository/index、正常 fast-forward push，保留遠端歷史與使用者
 
 重新套用設定：`scripts/install_california_report_task.ps1`，會先備份既有任務XML，
 不重複加入相同網路事件觸發器。兩種Windows工作與人工執行共用既有檔案鎖。
+登入或連線補同步撞到開機離線重算時，會等候最多3分鐘；逾時回傳失敗碼，
+由既有Windows重試設定再補跑，不再把「鎖仍被占用」當成更新成功而略過。
 事件觸發器依 [Microsoft EventTrigger schema](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-eventtriggertype-complextype) 設定。
 
 人工離線測試：`scripts/update_539_local_report.ps1 -Offline`。
