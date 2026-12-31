@@ -1,7 +1,7 @@
 {
   "report_date": "2027-01-01",
   "cutoff": "2026-12-31",
-  "generated_at": "2026-12-31T21:50:44.389518+00:00",
+  "generated_at": "2026-12-31T21:50:33.049260+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
@@ -8111,10 +8111,10 @@
         1,
         4,
         5,
-        4,
+        3,
         2,
         4,
-        4,
+        5,
         3,
         2,
         0
@@ -8194,7 +8194,7 @@
         },
         {
           "number": 18,
-          "score": 8,
+          "score": 7,
           "zones": 3,
           "drawn": 0
         },
