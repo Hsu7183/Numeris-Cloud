@@ -3404,7 +3404,7 @@
     "selection_size": 8,
     "objective": "exact-hit-count",
     "tie_break": "ascending-number-lexicographic",
-    "elapsed_ms": 949
+    "elapsed_ms": 462
   },
   "sets": [
     {
