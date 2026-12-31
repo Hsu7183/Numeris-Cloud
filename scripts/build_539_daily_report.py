@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission,cooccurrence_extremes
 from scripts.daily539_blank_report import calculate_blank_summaries
 from scripts.daily_report_panels import draw_omission_panel, draw_report_panels
-from scripts.first_panel_308 import calculate as calculate_first_panel_308
+from scripts.first_panel_308 import summarize as summarize_first_panel_308, replay as replay_first_panel
 from scripts.california_daily import refresh as refresh_california
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
@@ -29,9 +29,9 @@ report_date=date.fromisoformat(args.date)
 california=refresh_california(ROOT,report_date.isoformat())
 data=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/calculate_539_daily_report.cjs'),f'--date={report_date.isoformat()}'],cwd=ROOT,text=True,encoding='utf-8'))
 if data['cutoff']['draw_date']>report_date.isoformat():raise ValueError('Future dated source')
-first_panel_308=calculate_first_panel_308(data['draws'],data['cutoff'],ball_count=39,main_count=5)
-first_panel_308_by_number={item['number']:item for item in first_panel_308['items']}
-first_panel_308['items']=[first_panel_308_by_number[item['number']] for item in data['lastWindowSnapshot']]
+first_panel_replay=replay_first_panel(data['draws'],data['cutoff'],ball_count=39,main_count=5)
+first_panel_308=summarize_first_panel_308(first_panel_replay)
+first_panel_replay['statistics']=first_panel_308
 previous_file=ROOT/'docs/reports/daily539/latest.json'
 previous_target=json.loads(previous_file.read_text(encoding='utf-8')).get('target_date') if previous_file.exists() else None
 target_date=date.fromisoformat(args.target_date) if args.target_date else choose_target_date(
@@ -243,7 +243,7 @@ c.restoreState()
 sx=20; sy=16; sw=PW-40; cellw=sw/39
 rect(sx,sy,sw,77,'#ffffff','#000000')
 txt(sx+5,sy+8,'最後一窗快照｜官網真實資料｜最後18期｜'+data['windowStart']['date']+'～'+data['cutoff']['draw_date'],8,ink,'left')
-txt(sx+sw-5,sy+8,'上18期頻／漏，下308期頻／漏；依18期頻多→漏多排序',6.5,ink,'right')
+txt(sx+sw-5,sy+8,'上18期頻／漏；下308期原編號統計（頻多到少）',6.5,ink,'right')
 line(sx,sy+16,sx+sw,sy+16)
 line(sx,sy+53,sx+sw,sy+53)
 for i,ball in enumerate(data['lastWindowSnapshot']):
@@ -261,7 +261,8 @@ for i,ball in enumerate(data['lastWindowSnapshot']):
  else:
   txt(xx+cellw/2,sy+36,ball['frequency'],6)
  txt(xx+cellw/2,sy+47,('漏' if i == 0 else '') + str(ball['gap']),6)
- item=first_panel_308_by_number[ball['number']]
+ item=first_panel_308['items'][i]
+ txt(xx+1,sy+55.5,item['rank'],4,'#999999','left')
  txt(xx+cellw/2,sy+60,('頻' if i == 0 else '')+str(item['frequency']),6)
  txt(xx+cellw/2,sy+71,('漏' if i == 0 else '')+('≥' if item['gap_at_least'] else '')+str(item['gap']),6)
 ry=99; ranking_height=36
@@ -283,6 +284,7 @@ metadata.update(report_date=report_date.isoformat(),target_date=target_date.isof
 metadata['figure_nine']=figure
 metadata['whole_report_number_counts']=report_counts
 metadata['first_panel_308']=first_panel_308
+metadata['first_panel_replay']={k:v for k,v in first_panel_replay.items() if k not in ('records','statistics')}
 metadata['top_summary_numbers']={source:sorted({n for g in data[source] for n in g['numbers']}) for source in ['sim','real']}
 metadata['blank_summaries']=blank_summaries
 metadata['ai_brief_comparison']=ai_brief
@@ -292,8 +294,9 @@ metadata['cooccurrence_extremes']={'draw_count':co['draw_count'],'scope':'全部
 metadata['california_daily']={key:value for key,value in california.items() if key!='draws'}
 metadata['score_colors']=[{'minimum':minimum,'label':label,'foreground':foreground,'background':background} for minimum,label,foreground,background in score_bands]
 (stage/'latest.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(stage/'first-panel-replay.json').write_text(json.dumps(first_panel_replay,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
 # Promote only after the complete one-page PDF and preview render successfully.
-for name in ['latest.pdf','latest.png','latest.json']:shutil.copyfile(stage/name,out/name)
+for name in ['latest.pdf','latest.png','latest.json','first-panel-replay.json']:shutil.copyfile(stage/name,out/name)
 archive=out/'archive';archive.mkdir(exist_ok=True)
 shutil.copyfile(p,archive/(report_date.isoformat()+'.pdf'))
 (out/'archive.json').write_text(json.dumps(sorted([f.stem for f in archive.glob('*.pdf')],reverse=True))+'\n',encoding='utf-8')

@@ -128,7 +128,7 @@ def test_ranking_strips_print_units_only_in_leftmost_cell(game, folder):
         frequency_labels.append(str(ball["frequency"]))
         frequency_labels.append(("漏" if i == 0 else "") + str(ball["gap"]))
         recent = data['first_panel_308']['items'][i]
-        assert recent['number'] == ball['number']
+        frequency_labels.append(str(recent['rank']))
         frequency_labels.append(('頻' if i == 0 else '') + str(recent['frequency']))
         frequency_labels.append(('漏' if i == 0 else '') + ('≥' if recent['gap_at_least'] else '') + str(recent['gap']))
     counts = data["whole_report_number_counts"]
