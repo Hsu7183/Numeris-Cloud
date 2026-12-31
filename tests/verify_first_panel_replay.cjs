@@ -24,17 +24,19 @@ for(const [game,source,balls,picks] of [['daily539','539-workbench.json',39,5],[
     for(let i=0;i<308;i++)assert.deepEqual(data.records[i].cells.map(({number,frequency,gap})=>({number,frequency,gap})),original[i].ranking);
   }
   const html=view.render(data);
-  assert.equal((html.match(/data-replay-issue=/g)||[]).length,308);
-  const originals=[...html.matchAll(/data-original-rank="(\d+)"/g)].map(x=>Number(x[1]));
-  assert.equal(originals.length,308*balls);
-  originals.forEach((rank,i)=>assert.equal(rank,i%balls+1));
+  assert.equal((html.match(/class="first-panel-count-row"/g)||[]).length,1);
+  assert.equal((html.match(/class="first-panel-count-value"/g)||[]).length,balls);
+  assert(!html.includes('data-replay-issue='));
+  assert(!html.includes('<table'));
+  assert(!html.includes('漏'));
   const ranked=[...html.matchAll(/data-stat-original-rank="(\d+)"/g)].map(x=>Number(x[1]));
   assert.deepEqual(ranked,data.statistics.items.map(x=>x.rank));
+  assert.deepEqual([...html.matchAll(/class="first-panel-count-value">(\d+)<\/span>/g)].map(x=>Number(x[1])),data.statistics.items.map(x=>x.frequency));
   assert.equal(data.statistics.items.reduce((sum,x)=>sum+x.frequency,0),308*picks);
   assert(!html.includes('✓'));assert(!/class="[^"]*\bhit\b/.test(html));assert(!html.includes('data-hits='));
   const damaged=structuredClone(data);damaged.records[0].cells[0].rank=balls;
   assert.throws(()=>view.validate(damaged,meta,balls));
   const wrongOrder=structuredClone(data);wrongOrder.statistics.items.reverse();
   assert.throws(()=>view.validate(wrongOrder,meta,balls));
-  console.log(`PASS ${game}: ${308*balls} pre-draw cells, original watermarks, frequency-descending results, no hit markers.`);
+  console.log(`PASS ${game}: verified ${308*balls} pre-draw cells; displayed one descending count row with ${balls} original watermarks, no extra table or gap row.`);
 }

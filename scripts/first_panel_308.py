@@ -144,11 +144,7 @@ def verify(root):
                 or stats['total_number_occurrences'] != 308 * main_count
                 or sum(item['frequency'] for item in stats['items']) != 308 * main_count):
             raise ValueError(f'{title} 第一格統計後原編號或多到少排名不符')
-        frequency_labels, gap_labels = [], []
-        for i, item in enumerate(stats['items']):
-            gap = item['gap']
-            frequency_labels.append(('頻' if i == 0 else '') + str(item['frequency']))
-            gap_labels.append(('漏' if i == 0 else '') + ('≥' if gap == 308 else '') + str(gap))
+        frequency_labels = [str(item['frequency']) for item in stats['items']]
         page = PdfReader(directory / 'latest.pdf').pages[0]
         printed = {78.1: [], 89.1: []}
         watermark_rows = {35.69: [], 72.69: []}
@@ -171,7 +167,9 @@ def verify(root):
             if ([rank for rank, x in labels] != expected_ranks
                     or any(abs(x - (21 + i * cell_width)) > .001 for i, (rank, x) in enumerate(labels))):
                 raise ValueError(f'{title} 第一格上、下兩區的原編號浮水印缺漏或未對齊')
-        for baseline, expected in ((78.1, frequency_labels), (89.1, gap_labels)):
+        if printed[89.1]:
+            raise ValueError(f'{title} 308期結果應只列一排次數')
+        for baseline, expected in ((78.1, frequency_labels),):
             # Embedded font subsets may split a CJK prefix from its digits.
             cells = [''] * ball_count
             for text, x in printed[baseline]:

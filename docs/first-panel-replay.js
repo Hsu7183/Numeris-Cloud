@@ -10,12 +10,11 @@
       const [payload,metadata]=await Promise.all([read('first-panel-replay.json'),read('latest.json')]);
       api.validate(payload,metadata,game==='daily539'?39:49);
       section.querySelector('[data-replay-body]').innerHTML=api.render(payload);
-      status.textContent=`${payload.start_date}～${payload.end_date}，完整${payload.draw_count}期。上方是統計完成後依頻次多到少排列的結果，欄內保留原浮水印編號；下方保留每一期開獎前18期的編號與頻漏。`;
+      status.textContent=`${payload.start_date}～${payload.end_date}，完整${payload.draw_count}期。浮水印編號固定，每期球號與頻漏會變動；依每期獎號所在的原編號累計次數，統計後由多到少排成一列。`;
     }catch(error){status.textContent=error.message||'逐期第一格核對失敗。';status.setAttribute('role','alert');}})();
   }
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const pad=n=>String(n).padStart(2,'0');
   const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function validate(data,metadata,balls){
     const fail=()=>{throw Error('逐期第一格的編號、頻漏或期別不一致，請稍後重新整理。');};
@@ -45,9 +44,8 @@
     return data;
   }
   function render(data){
-    const statistics=`<section class="first-panel-replay-results"><h4>統計後排名｜頻次由多到少</h4><p>欄內灰色浮水印是原編號。頻：308期獎號對應此原編號的累計次數；漏：此原編號目前連續未出現期數。同頻依原編號排列。</p><div class="first-panel-replay-result-scroll"><div class="first-panel-replay-grid" style="--replay-columns:${data.ball_count}">${data.statistics.items.map(item=>`<div class="first-panel-replay-cell" data-stat-original-rank="${item.rank}"><span class="first-panel-replay-watermark">${item.rank}</span><span class="first-panel-replay-number">頻${item.frequency}</span><span>漏${item.gap_at_least?'≥':''}${item.gap}</span></div>`).join('')}</div></div></section>`;
-    const rows=data.records.map(row=>`<tr data-replay-issue="${escape(row.draw_no)}"><th scope="row" class="first-panel-replay-info"><span>第${escape(row.draw_no)}期</span><time datetime="${escape(row.draw_date)}">${escape(row.draw_date)}</time><small>開獎前資料<br>${escape(row.window_start)}～${escape(row.cutoff_date)}<br>截至第${escape(row.cutoff_no)}期</small><span>當期獎號：${row.numbers.map(pad).join(' ')}</span>${row.special_numbers.length?`<small>特別號：${row.special_numbers.map(pad).join(' ')}（另列）</small>`:''}</th><td><div class="first-panel-replay-grid" style="--replay-columns:${data.ball_count}">${row.cells.map(cell=>`<div class="first-panel-replay-cell" data-original-rank="${cell.rank}" data-number="${cell.number}" aria-label="原編號${cell.rank}，${pad(cell.number)}號，頻${cell.frequency}，漏${cell.gap}"><span class="first-panel-replay-watermark">${cell.rank}</span><span class="first-panel-replay-number">${pad(cell.number)}</span><span>頻${cell.frequency}</span><span>漏${cell.gap}</span></div>`).join('')}</div></td></tr>`).join('');
-    return statistics+`<div class="first-panel-replay-scroll"><table class="first-panel-replay-table" style="min-width:${190+data.ball_count*34}px"><caption>每一期自己的第一格原編號與開獎前18期頻漏；編號於對照當期獎號前固定。</caption><thead><tr><th scope="col">期別／日期</th><th scope="col">原浮水印編號1～${data.ball_count}・球號／頻／漏</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    const items=data.statistics.items;
+    return `<div class="first-panel-count-scroll"><div class="first-panel-count-row" style="--replay-columns:${items.length}" role="list" aria-label="308期各固定原編號的次數，由多到少排列">${items.map(item=>`<div class="first-panel-count-cell" data-stat-original-rank="${escape(item.rank)}" role="listitem" aria-label="原編號${escape(item.rank)}，${escape(item.frequency)}次"><span class="first-panel-count-watermark" aria-hidden="true">${escape(item.rank)}</span><span class="first-panel-count-value">${escape(item.frequency)}</span></div>`).join('')}</div></div>`;
   }
   return {validate,render};
 });

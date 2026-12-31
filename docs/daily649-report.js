@@ -35,7 +35,7 @@
         '例行開獎日為週二、週五。' +
         (data.report_date < today ? '目前顯示最近成功產生的存檔；今日報表尚待更新。' : '') +
         '49碼、每組6個主號；特別號另列，所有統計不含特別號。' +
-        (data.first_panel_308 ? `第一格下2列：${data.first_panel_308.start_date}～${data.first_panel_308.end_date}，308期統計後按頻次由多到少排列，灰色浮水印保留各期開獎前的原編號；只計主號。` : '');
+        (data.first_panel_308 ? `第一格下方一列：${data.first_panel_308.start_date}～${data.first_panel_308.end_date}，各固定原編號的308期累計次數，由多到少排列，浮水印保留原編號；只計主號。` : '');
       for (const a of card.querySelectorAll('[data-report-pdf],[data-report-open],[data-report-preview-link]')) a.href = `reports/lotto649/latest.pdf?v=${version}`;
       card.querySelector('[data-report-pdf]').download = `大樂透_開獎日A4總表_開獎至${data.cutoff.draw_date}.pdf`;
       card.querySelector('[data-report-preview]').src = `reports/lotto649/latest.png?v=${version}`;
