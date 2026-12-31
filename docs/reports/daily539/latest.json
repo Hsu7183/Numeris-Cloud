@@ -565,7 +565,7 @@
       "star": 2
     }
   ],
-  "generated_at": "2027-01-01T04:16:50.631853+08:00",
+  "generated_at": "2027-01-01T04:20:22.612244+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -1453,7 +1453,7 @@
     "report_date": "2027-01-01",
     "status": "pending",
     "draw": null,
-    "checked_at": "2027-01-01T04:16:46.008072+08:00",
+    "checked_at": "2027-01-01T04:20:17.733965+08:00",
     "errors": [
       "HTTPError",
       "HTTPError"
