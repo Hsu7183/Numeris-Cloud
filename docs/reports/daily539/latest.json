@@ -566,7 +566,7 @@
       "star": 3
     }
   ],
-  "generated_at": "2027-01-02T04:36:26.233316+08:00",
+  "generated_at": "2027-01-02T05:05:54.533615+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -1450,8 +1450,11 @@
     "report_date": "2027-01-02",
     "status": "pending",
     "draw": null,
-    "checked_at": "2027-01-02T04:36:19.180071+08:00",
-    "errors": []
+    "checked_at": "2027-01-02T05:05:50.377062+08:00",
+    "errors": [
+      "HTTPError",
+      "HTTPError"
+    ]
   },
   "score_colors": [
     {
