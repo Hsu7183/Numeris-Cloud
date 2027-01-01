@@ -190,7 +190,7 @@ def test_omission_watermarks_on_each_first_page(folder, count):
             elif marked and op == b"g":
                 assert .75 <= float(args[0]) <= .8
             elif marked and op == b"Tf":
-                assert float(args[1]) == 5
+                assert float(args[1]) == 6.5
             elif marked and op == b"Tm":
                 markers.append((float(args[4]), float(args[5])))
         assert len(markers) == count
