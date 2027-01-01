@@ -565,7 +565,7 @@
       "star": 9
     }
   ],
-  "generated_at": "2027-01-01T05:50:31.289688+08:00",
+  "generated_at": "2027-01-01T09:02:41.477956+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -634,7 +634,7 @@
     },
     {
       "number": 14,
-      "count": 13
+      "count": 12
     },
     {
       "number": 1,
@@ -665,15 +665,7 @@
       "count": 10
     },
     {
-      "number": 10,
-      "count": 9
-    },
-    {
       "number": 25,
-      "count": 9
-    },
-    {
-      "number": 32,
       "count": 9
     },
     {
@@ -682,6 +674,10 @@
     },
     {
       "number": 2,
+      "count": 8
+    },
+    {
+      "number": 10,
       "count": 8
     },
     {
@@ -697,6 +693,10 @@
       "count": 8
     },
     {
+      "number": 32,
+      "count": 8
+    },
+    {
       "number": 36,
       "count": 8
     },
@@ -709,23 +709,11 @@
       "count": 7
     },
     {
-      "number": 7,
-      "count": 7
-    },
-    {
       "number": 9,
       "count": 7
     },
     {
       "number": 15,
-      "count": 7
-    },
-    {
-      "number": 17,
-      "count": 7
-    },
-    {
-      "number": 26,
       "count": 7
     },
     {
@@ -741,19 +729,19 @@
       "count": 7
     },
     {
+      "number": 7,
+      "count": 6
+    },
+    {
       "number": 13,
       "count": 6
     },
     {
-      "number": 20,
+      "number": 17,
       "count": 6
     },
     {
-      "number": 21,
-      "count": 6
-    },
-    {
-      "number": 27,
+      "number": 26,
       "count": 6
     },
     {
@@ -773,7 +761,15 @@
       "count": 5
     },
     {
-      "number": 22,
+      "number": 20,
+      "count": 5
+    },
+    {
+      "number": 21,
+      "count": 5
+    },
+    {
+      "number": 27,
       "count": 5
     },
     {
@@ -781,8 +777,12 @@
       "count": 5
     },
     {
-      "number": 35,
+      "number": 22,
       "count": 4
+    },
+    {
+      "number": 35,
+      "count": 3
     }
   ],
   "first_panel_308": {
@@ -1227,7 +1227,7 @@
     }
   ],
   "ai_brief_comparison": {
-    "source_draw_date": "2026-12-30",
+    "source_draw_date": "2026-12-31",
     "groups": [
       {
         "count": 4,
@@ -1235,19 +1235,14 @@
       },
       {
         "count": 3,
-        "numbers": [
-          17,
-          32
-        ]
+        "numbers": []
       },
       {
         "count": 2,
         "numbers": [
           8,
           11,
-          14,
           16,
-          20,
           25
         ]
       },
@@ -1256,11 +1251,7 @@
         "numbers": [
           3,
           5,
-          7,
           9,
-          21,
-          22,
-          26,
           34,
           36,
           37
@@ -1271,10 +1262,7 @@
         "numbers": [
           1,
           2,
-          4,
-          10,
-          27,
-          35
+          4
         ]
       }
     ]
@@ -1441,7 +1429,7 @@
     "report_date": "2027-01-01",
     "status": "pending",
     "draw": null,
-    "checked_at": "2027-01-01T05:50:24.874955+08:00",
+    "checked_at": "2027-01-01T09:02:34.424689+08:00",
     "errors": []
   },
   "score_colors": [
