@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font:300 16px/1.7 "Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:32px 28px 64px}
+a{color:#111;text-underline-offset:4px}h1,h2,h3,th,strong{font-weight:400}
+h1{font-size:30px;line-height:1.4;margin:22px 0 4px}h2{font-size:21px;margin:0 0 12px}
+p{margin:10px 0}header{border-bottom:1px solid #111;padding-bottom:24px}
+nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
+.eyebrow{font-size:13px;letter-spacing:.14em;margin-top:28px}.subtitle{font-size:20px;margin-top:4px}
+.muted,small{color:#555}small{display:block;font-size:12px;margin-top:5px}section{margin-top:30px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid #111;margin:24px 0}
+.metric{padding:15px 18px;border-right:1px solid #111}.metric:last-child{border:0}
+.metric span{display:block;font-size:30px;line-height:1.5}.metric label{font-size:13px;color:#444}
+.scroll{overflow-x:auto;border:1px solid #111}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:13px 12px;border-right:1px solid #111;border-bottom:1px solid #111;text-align:left;vertical-align:top}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}th{background:#fff;white-space:nowrap}
+.records{min-width:1380px}.records td:first-child,.records td:nth-child(2),.cutoff{white-space:nowrap;font-variant-numeric:tabular-nums}
+.picks{min-width:360px;max-width:450px}.wins{min-width:135px}
+.ball{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 3px;min-width:27px;text-align:center;margin:2px 0}
+.hit{border:1px solid #111;border-radius:50%;line-height:25px}
+.slot{position:relative;display:inline-block;white-space:nowrap;padding:8px 0 0;margin-right:3px}
+.slot sup{position:absolute;top:0;left:0;font:300 9px/1 sans-serif;color:#777}
+.badge{display:inline-block;border:1px solid #111;padding:1px 7px;white-space:nowrap;font-size:12px}
+.controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:16px 0}.controls label{font-size:13px}
+select,input,button{display:block;border:1px solid #111;background:white;color:#111;border-radius:0;padding:9px 12px;font:inherit;font-size:14px;margin-top:4px}
+button{cursor:pointer}#visible-count{margin-left:auto;font-size:14px}.zone-summary{max-width:1000px;min-width:0}
+.zone-summary table{min-width:650px}.zone-summary td:not(:first-child){text-align:right}.total th,.total td{border-top:1px solid #111}
+details{margin-top:24px}summary{cursor:pointer;font-size:17px}details .scroll{margin-top:14px}
+.position-stats{min-width:700px}.position-stats td{text-align:center}.ball-stats{max-width:500px}
+footer{margin-top:36px;border-top:1px solid #111;padding-top:16px;color:#555;font-size:13px}[hidden]{display:none!important}
+.selection{border:1px solid #111;padding:20px}.pick-list{display:flex;flex-wrap:wrap;gap:24px;margin:20px 0}.pick{text-align:center}.pick>.ball{font-size:30px;line-height:1.4;min-width:42px}.pick small{font-size:12px}
+@media(max-width:700px){main{padding:20px 14px 40px}h1{font-size:25px}.metrics{grid-template-columns:repeat(2,1fr)}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid #111}#visible-count{width:100%;margin:0}}
+@media print{.controls,nav{display:none}main{padding:0;max-width:none}.scroll{overflow:visible}.records{min-width:0;font-size:9px}th,td{padding:5px}.picks,.wins{min-width:0}.ball{min-width:18px;padding:0 1px}.hit{line-height:18px}.slot sup{font-size:6px}.slot{margin:0}thead{display:table-header-group}tr{break-inside:avoid}}

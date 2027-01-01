@@ -17,11 +17,13 @@ FRONTEND = ('index.html', 'daily539-report.html', 'daily649-report.html',
             'first-panel-replay.js', '539-frequency-top8.html', '539-frequency-top8.css',
             '539-frequency-top8-core.js', '539-frequency-top8.js',
             'lotto649/649-best-eight.html', 'lotto649/649-best-eight-core.js',
-            'lotto649/649-best-eight.js')
+            'lotto649/649-best-eight.js', '539-five-group-hits.html', '649-five-group-hits.html',
+            '539-five-group-hits.css', '539-five-group-hits.js')
 DATA = ('daily539.json', '539-workbench.json', '539-aibrief.json', '539-aibrief-status.json',
         '539-best-eight.json', '539-combined.json', 'lotto649.json', '649-history.json',
         '649-aibrief.json', '649-aibrief-status.json', '649-best-eight.json',
-        '649-combined.json', 'california-daily.json')
+        '649-combined.json', 'california-daily.json', '539-five-group-hits.json',
+        '539-five-group-hits.csv', '649-five-group-hits.json', '649-five-group-hits.csv')
 REPORTS = ('latest.pdf', 'latest.png', 'latest.json', 'first-panel-replay.json', 'archive.json',
            'trends/latest-with-trends.pdf', 'trends/latest.json', 'trends/rank-snapshots.json',
            'trends/selection-history.json', 'trends/frequency.pdf', 'trends/frequency.png',
@@ -32,7 +34,7 @@ REPORTS = ('latest.pdf', 'latest.png', 'latest.json', 'first-panel-replay.json',
 def normalize(path, raw):
     if path.endswith('.json'):
         return json.loads(raw)
-    if path.endswith(('.html', '.js', '.css')):
+    if path.endswith(('.html', '.js', '.css', '.csv')):
         return raw.decode('utf-8-sig').replace('\r\n', '\n')
     return raw
 

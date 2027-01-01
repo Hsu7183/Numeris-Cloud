@@ -35,6 +35,8 @@ def rebuild(offline, root):
         env.pop('NUMERIS_OFFLINE', None)
     subprocess.run([sys.executable, '-m', 'scripts.update_539_local_report'],
                    cwd=root, env=env, check=True, timeout=600)
+    for module in ('scripts.build_539_five_group_hits', 'scripts.build_649_five_group_hits'):
+        subprocess.run([sys.executable, '-m', module], cwd=root, env=env, check=True, timeout=120)
     for script in ('scripts/build_539_frequency_top8.cjs', 'tests/verify_539_frequency_top8.cjs',
                    'tests/verify_649_best_eight.cjs', 'tests/verify_first_panel_replay.cjs'):
         subprocess.run(['node', script], cwd=root, env=env, check=True, timeout=180)
