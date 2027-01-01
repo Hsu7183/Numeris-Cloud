@@ -33,13 +33,15 @@ def original_rankings(path, game=DAILY539):
     page = PdfReader(path).pages[0]
     height = float(page.mediabox.height)
     strips = {'frequency': [], 'counts': []}
-    anchors, candidates = {}, []
+    anchors, candidates, fragments = {}, [], {}
 
     def visitor(text, matrix, position, font, size):
         text = text.strip()
         if abs(matrix[0] - 1) > 1e-5 or abs(matrix[3] - 1) > 1e-5:
             return
         top = height - position[5]
+        if text:
+            fragments.setdefault(round(top, 3), []).append((position[4], text))
         if text.startswith('最後一窗快照'):
             anchors['frequency'] = top
         elif text.startswith('全表球號出現次數'):
@@ -48,9 +50,18 @@ def original_rankings(path, game=DAILY539):
             candidates.append((position[4], top, int(text)))
 
     text = page.extract_text(visitor_text=visitor)
+    # Embedded CJK font subsets can split a heading across several text runs.
+    for top, parts in fragments.items():
+        heading = ''.join(value for _, value in sorted(parts, key=lambda part: part[0]))
+        if '最後一窗快照' in heading:
+            anchors['frequency'] = top
+        if '全表球號出現次數' in heading:
+            anchors['counts'] = top
     for kind, low, high in [('frequency', 41, 44), ('counts', 99, 102)]:
         if kind in anchors:
-            low, high = anchors[kind] + 12, anchors[kind] + 18
+            # Enlarged first-panel watermarks reserve a taller band above the
+            # ball labels. Keep reading both the old and current ball rows.
+            low, high = anchors[kind] + 12, anchors[kind] + (24 if kind == 'frequency' else 18)
         strips[kind] = [(x, number) for x, top, number in candidates if low <= top <= high]
     # Older pre-draw sheets used 資料截至 between the issue date and last draw.
     dates = re.findall(r'(\d{4}-\d{2}-\d{2})\s*(?:資料截至|最新開獎日)\s*(\d{4}-\d{2}-\d{2})', text)

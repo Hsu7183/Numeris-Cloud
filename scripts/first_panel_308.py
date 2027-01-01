@@ -146,15 +146,15 @@ def verify(root):
             raise ValueError(f'{title} 第一格統計後原編號或多到少排名不符')
         frequency_labels = [str(item['frequency']) for item in stats['items']]
         page = PdfReader(directory / 'latest.pdf').pages[0]
-        printed = {78.1: [], 89.1: []}
-        watermark_rows = {35.69: [], 72.69: []}
+        printed = {80.6: [], 89.1: []}
+        watermark_rows = {37.88: [], 74.88: []}
 
         def visit(text, cm, tm, font, size):
             if abs(cm[0] - 1) > .00001 or abs(cm[3] - 1) > .00001:
                 return
             top = float(page.mediabox.height) - tm[5]
             for baseline in watermark_rows:
-                if text.strip() and abs(size - 3.4) < .001 and abs(top - baseline) < .001:
+                if text.strip() and abs(size - 6.8) < .001 and abs(top - baseline) < .001:
                     watermark_rows[baseline].append((int(text.strip()), tm[4]))
             for baseline in printed:
                 if text.strip() and abs(size - 6) < .001 and abs(top - baseline) < .001:
@@ -163,13 +163,13 @@ def verify(root):
         page.extract_text(visitor_text=visit)
         cell_width = (float(page.mediabox.width) - 40) / ball_count
         for baseline, labels in watermark_rows.items():
-            expected_ranks = list(range(1, ball_count + 1)) if baseline == 35.69 else [item['rank'] for item in stats['items']]
+            expected_ranks = list(range(1, ball_count + 1)) if baseline == 37.88 else [item['rank'] for item in stats['items']]
             if ([rank for rank, x in labels] != expected_ranks
                     or any(abs(x - (21 + i * cell_width)) > .001 for i, (rank, x) in enumerate(labels))):
                 raise ValueError(f'{title} 第一格上、下兩區的原編號浮水印缺漏或未對齊')
         if printed[89.1]:
             raise ValueError(f'{title} 308期結果應只列一排次數')
-        for baseline, expected in ((78.1, frequency_labels),):
+        for baseline, expected in ((80.6, frequency_labels),):
             # Embedded font subsets may split a CJK prefix from its digits.
             cells = [''] * ball_count
             for text, x in printed[baseline]:
