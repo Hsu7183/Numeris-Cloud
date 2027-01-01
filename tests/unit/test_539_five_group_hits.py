@@ -141,7 +141,9 @@ if(JSON.stringify(a)!==JSON.stringify(b)) throw Error('Future result leakage');
         self.assertNotIn('原表資料涵蓋範圍', page)
 
     def test_csv_has_every_record_and_matches_winning_balls(self):
-        rows = list(csv.DictReader(io.StringIO(render_csv(self.data))))
+        csv_text = render_csv(self.data)
+        self.assertNotIn('\r', csv_text)
+        rows = list(csv.DictReader(io.StringIO(csv_text)))
         self.assertEqual(len(rows), len(self.data['hits']))
         for row, hit in zip(rows, self.data['hits'], strict=True):
             self.assertEqual(row['期別'], hit['draw_no'])

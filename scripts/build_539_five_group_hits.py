@@ -280,7 +280,7 @@ def render(data):
 
 def render_csv(data):
     output = io.StringIO(newline='')
-    writer = csv.writer(output)
+    writer = csv.writer(output, lineterminator='\n')
     writer.writerow(['期別', '日期', '區別編號', '區別', '命中碼數', '回推選號', '命中號碼', '資料截止日'])
     for r in data['hits']:
         writer.writerow([r['draw_no'], r['draw_date'], r['zone'], r['zone_name'], r['hit_count'],
