@@ -122,7 +122,7 @@ def score_groups(periods, groups, game):
                 entry['score'] += hits[j][k]
     ranked = sorted(candidates.values(), key=lambda x: (
         -x['score'], -x['zones'], -x['drawn'], x['number']))
-    picks = sorted(ranked[:game.picks + 1], key=lambda x: x['number'])
+    picks = sorted(ranked[:game.picks], key=lambda x: x['number'])
     return widths, hits, picks
 
 
@@ -135,10 +135,11 @@ def selection_history(directory, game, draws, selection):
     records = history['draws']
     cutoff = max(draw['draw_date'] for draw in draws)
 
-    def record(pending, source):
+    def record(pending, source, *, allow_legacy_size=False):
         day = pending['target_date']
         numbers = [p['number'] for p in pending['picks']]
-        if (day <= source or len(numbers) != game.picks + 1 or
+        sizes = (game.picks, game.picks + 1) if allow_legacy_size else (game.picks,)
+        if (day <= source or len(numbers) not in sizes or
                 len(set(numbers)) != len(numbers) or not all(1 <= n <= game.balls for n in numbers)):
             raise ValueError(f'{day} 選號日期或球號不符')
         if day in records and ('hit_count' in records[day] or day <= cutoff):
@@ -151,7 +152,7 @@ def selection_history(directory, game, draws, selection):
         old = json.loads(latest.read_bytes())
         previous = old.get('five_groups', {}).get('selection')
         if previous and previous['target_date'] not in records:
-            record(previous, old['cutoff'])
+            record(previous, old['cutoff'], allow_legacy_size=True)
     record(selection, cutoff)
     for draw in draws:
         row = records.get(draw['draw_date'])

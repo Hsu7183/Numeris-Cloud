@@ -403,7 +403,7 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
         points = sum(counts[j][k] for j, k in positions if k < widths[j])
         drawn = sum(ball in period['actual'] for period in periods)
         candidates.append((-points, -len(positions), -drawn, ball))
-    chosen = sorted(sorted(candidates)[:game.picks + 1], key=lambda x: x[3])
+    chosen = sorted(sorted(candidates)[:game.picks], key=lambda x: x[3])
     selection = trend['five_groups']['selection']
     assert selection['target_date'] == meta['target_date']
     assert selection['provisional'] == meta['provisional']
@@ -426,7 +426,8 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
     else:
         assert '上期回推試算' in text and previous['origin'] == 'replay'
         assert trend['cutoff'] not in history['draws']
-    assert len(set(prior_numbers)) == len(prior_numbers) == game.picks + 1
+    assert len(set(prior_numbers)) == len(prior_numbers) == len(previous['numbers'])
+    assert len(prior_numbers) in (game.picks, game.picks + 1)
     assert prior_numbers == [f'{n:02}' for n in previous['numbers']]
     hits = [n for n in previous['numbers'] if n in periods[-1]['actual']]
     assert hits == previous['hits'] and len(hits) == previous['hit_count']
@@ -440,13 +441,15 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
 def test_pre_draw_selections_survive_new_results_and_reprints(tmp_path, game, hits):
     from scripts.report_five_groups import selection_history, previous_selection
 
-    def pick(day, first):
-        return dict(target_date=day, picks=[dict(number=n) for n in range(first, first + game.picks + 1)])
+    def pick(day, first, count=None):
+        count = game.picks if count is None else count
+        return dict(target_date=day, picks=[dict(number=n) for n in range(first, first + count)])
 
     target = '2026-12-29'
     upcoming = '2027-01-01'
     path = tmp_path / 'selection-history.json'
-    prior = {'cutoff': '2026-12-25', 'five_groups': {'selection': pick(target, 1)}}
+    prior = {'cutoff': '2026-12-25',
+             'five_groups': {'selection': pick(target, 1, game.picks + 1)}}
     (tmp_path / 'latest.json').write_text(json.dumps(prior))
     draw = dict(draw_date=target, draw_no='115000118',
                 numbers=hits + list(range(11, 11 + game.picks - len(hits))))
@@ -460,6 +463,7 @@ def test_pre_draw_selections_survive_new_results_and_reprints(tmp_path, game, hi
     again = selection_history(tmp_path, game, [draw], pick(upcoming, 20))
     assert again['draws'][target] == history['draws'][target]
     assert again['draws'][upcoming]['numbers'][0] == 20
+    assert len(again['draws'][upcoming]['numbers']) == game.picks
     assert 'hit_count' not in again['draws'][upcoming]
     checked = previous_selection(tmp_path, game, again, {'cutoff': target}, [draw], {}, [])
     assert checked['origin'] == 'saved'
@@ -484,12 +488,12 @@ def test_five_group_ties_and_roll_forward():
         'figure_nine': {'sorted_numbers': list(range(1, 10))},
     }
     before = five_group_stats(periods, meta)['selection']
-    assert [p['number'] for p in before['picks']] == [1, 2, 3, 4, 8, 9]
+    assert [p['number'] for p in before['picks']] == [1, 2, 3, 8, 9]
 
     # A hit on 37 in the first official column now scores 11 in the upcoming sheet.
     periods = periods[1:] + [dict(day='2026-12-19', actual=[8, 12, 13, 14, 37], groups=groups)]
     meta.update(cutoff={'draw_date': '2026-12-19'}, target_date='2026-12-21')
     after = five_group_stats(periods, meta)['selection']
     assert after['target_date'] == '2026-12-21'
-    assert [p['number'] for p in after['picks']] == [1, 2, 3, 8, 9, 11]
+    assert [p['number'] for p in after['picks']] == [1, 2, 8, 9, 11]
     assert after['picks'][-1]['score'] == 1
