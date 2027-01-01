@@ -122,7 +122,7 @@ def score_groups(periods, groups, game):
                 entry['score'] += hits[j][k]
     ranked = sorted(candidates.values(), key=lambda x: (
         -x['score'], -x['zones'], -x['drawn'], x['number']))
-    picks = sorted(ranked[:game.picks], key=lambda x: x['number'])
+    picks = ranked[:game.picks]
     return widths, hits, picks
 
 

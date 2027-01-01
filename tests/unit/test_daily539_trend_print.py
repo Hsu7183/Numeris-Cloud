@@ -403,7 +403,7 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
         points = sum(counts[j][k] for j, k in positions if k < widths[j])
         drawn = sum(ball in period['actual'] for period in periods)
         candidates.append((-points, -len(positions), -drawn, ball))
-    chosen = sorted(sorted(candidates)[:game.picks], key=lambda x: x[3])
+    chosen = sorted(candidates)[:game.picks]
     selection = trend['five_groups']['selection']
     assert selection['target_date'] == meta['target_date']
     assert selection['provisional'] == meta['provisional']
@@ -499,12 +499,12 @@ def test_five_group_ties_and_roll_forward():
         'figure_nine': {'sorted_numbers': list(range(1, 10))},
     }
     before = five_group_stats(periods, meta)['selection']
-    assert [p['number'] for p in before['picks']] == [1, 2, 3, 8, 9]
+    assert [p['number'] for p in before['picks']] == [9, 8, 1, 2, 3]
 
     # A hit on 37 in the first official column now scores 11 in the upcoming sheet.
     periods = periods[1:] + [dict(day='2026-12-19', actual=[8, 12, 13, 14, 37], groups=groups)]
     meta.update(cutoff={'draw_date': '2026-12-19'}, target_date='2026-12-21')
     after = five_group_stats(periods, meta)['selection']
     assert after['target_date'] == '2026-12-21'
-    assert [p['number'] for p in after['picks']] == [1, 2, 8, 9, 11]
-    assert after['picks'][-1]['score'] == 1
+    assert [p['number'] for p in after['picks']] == [11, 9, 8, 1, 2]
+    assert after['picks'][0]['score'] == 1

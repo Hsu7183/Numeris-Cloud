@@ -1,7 +1,7 @@
 {
   "report_date": "2027-01-01",
   "cutoff": "2026-12-31",
-  "generated_at": "2027-01-01T09:02:20.405966+00:00",
+  "generated_at": "2027-01-01T09:25:23.601286+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
@@ -8175,22 +8175,16 @@
       "provisional": false,
       "picks": [
         {
-          "number": 14,
-          "score": 10,
-          "zones": 4,
-          "drawn": 4
-        },
-        {
           "number": 16,
           "score": 11,
           "zones": 4,
           "drawn": 5
         },
         {
-          "number": 18,
-          "score": 7,
-          "zones": 3,
-          "drawn": 0
+          "number": 14,
+          "score": 10,
+          "zones": 4,
+          "drawn": 4
         },
         {
           "number": 33,
@@ -8203,6 +8197,12 @@
           "score": 8,
           "zones": 2,
           "drawn": 5
+        },
+        {
+          "number": 18,
+          "score": 7,
+          "zones": 3,
+          "drawn": 0
         }
       ]
     },
