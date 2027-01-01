@@ -209,11 +209,11 @@ if combined:
    for entries in summary_entries:
     for text in entries:
      current=''
-     for char in text.split(' '):
-      char=char+' '
-      if pdfmetrics.stringWidth(current+char,'CJK',summary_size)>column_width-12:
-       summary_lines.append(current);current=''
-      current+=char
+     for token in text.split():
+      candidate=(current+' ' if current else '')+token
+      if current and pdfmetrics.stringWidth(candidate,'CJK',summary_size)>column_width-12:
+       summary_lines.append(current);current=token
+      else:current=candidate
      if current:summary_lines.append(current)
     summary_lines.append(None)
    required=sum(summary_size+0.5 if v is not None else 1 for v in summary_lines)

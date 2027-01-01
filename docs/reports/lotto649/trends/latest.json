@@ -1,7 +1,7 @@
 {
   "report_date": "2027-01-01",
   "cutoff": "2026-12-29",
-  "generated_at": "2027-01-01T06:56:51.021922+00:00",
+  "generated_at": "2027-01-01T07:24:52.736958+00:00",
   "window": 30,
   "columns": "ranking_position",
   "count_scope": "displayed_30_draws",
