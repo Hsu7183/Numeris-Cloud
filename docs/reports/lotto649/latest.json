@@ -571,8 +571,8 @@
       ]
     }
   ],
-  "report_date": "2027-01-01",
-  "target_date": "2027-01-01",
+  "report_date": "2027-01-02",
+  "target_date": "2027-01-05",
   "provisional": false,
   "remaining_groups": [],
   "remaining_numbers": [],
@@ -618,7 +618,7 @@
       "star": 10
     }
   ],
-  "generated_at": "2027-01-01T21:00:30.882595+08:00",
+  "generated_at": "2027-01-02T04:33:32.233840+08:00",
   "figure_nine": {
     "columns": [
       {
