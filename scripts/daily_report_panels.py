@@ -1,17 +1,47 @@
 """Shared panels of the landscape Daily 539 and Lotto 6/49 sheets."""
 
+from reportlab.pdfbase import pdfmetrics
+
+ZONE_INDEX_SIZE = 4.8
+ZONE_INDEX_GRAY = .72
+
+
+def draw_zone_indexes(canvas, page_height, zone, positions):
+    """Label the five selections in their actual per-zone order, restarting at 1."""
+    canvas.saveState()
+    canvas.setFillGray(ZONE_INDEX_GRAY)
+    canvas.setFont('CJK', ZONE_INDEX_SIZE)
+    for index, (number, left, baseline) in enumerate(positions, 1):
+        canvas.addLiteral(f'/Artifact <</Type /Layout /NumerisZone {zone} '
+                          f'/NumerisIndex {index} /NumerisBall {number}>> BDC')
+        canvas.drawString(left, page_height - baseline, str(index))
+        canvas.addLiteral('EMC')
+    canvas.restoreState()
+
+
+def draw_line_zone_indexes(canvas, page_height, numbers, *, x, baseline, size):
+    """Match the existing figure line's full-width-space advances exactly."""
+    positions = []
+    cursor = x
+    for number in numbers:
+        positions.append((number, cursor + .6, baseline))
+        cursor += pdfmetrics.stringWidth(f'{number:02}　', 'CJK', size)
+    draw_zone_indexes(canvas, page_height, 5, positions)
+
 
 def draw_omission_panel(canvas, page_height, items, *, x, y, width, txt, rect, score_style):
     """Two rows of ranked balls, with each omission shown as a light lower-right guide."""
     cols = (len(items) + 1) // 2
     cellw, cellh = width / cols, 14
     rect(x, y, width, 10 + 2 * cellh, '#ffffff', '#000000')
-    txt(x + width / 2, y + 5, f'最後遺漏 {len(items)} 名｜漏期標右下', 6.4)
+    txt(x + width / 2, y + 5, f'第4區｜最後遺漏 {len(items)} 名｜漏期標右下', 6.4)
+    indexes = []
     for i, item in enumerate(items):
         row, col = divmod(i, cols)
         left, top = x + col * cellw, y + 10 + row * cellh
         rect(left, top, cellw, cellh, '#ffffff', '#000000')
         number = item['number']
+        indexes.append((number, left + 1, top + 4.1))
         txt(left + cellw / 2, top + 4.8, f'{number:02}', 8, score_style(number)[0])
         canvas.saveState()
         canvas.addLiteral('/Artifact BMC')
@@ -21,9 +51,10 @@ def draw_omission_panel(canvas, page_height, items, *, x, y, width, txt, rect, s
                                f"漏{item['gap']}")
         canvas.addLiteral('EMC')
         canvas.restoreState()
+    draw_zone_indexes(canvas, page_height, 4, indexes)
 
 
-def draw_report_panels(data, co, *, x, y, width, height, txt, rect, line, dash,
+def draw_report_panels(data, co, *, canvas, page_height, x, y, width, height, txt, rect, line, dash,
                        score_style, simulation_label, window_label):
     """Use one frame and aligned headings for the two strategies and pair statistics."""
     third = width / 3
@@ -36,14 +67,20 @@ def draw_report_panels(data, co, *, x, y, width, height, txt, rect, line, dash,
     for offset in (header, detail, grid):
         line(x, y + offset, x + width, y + offset)
 
-    def draw_merged(left, numbers, cols, rows, scored):
+    def draw_merged(left, numbers, cols, rows, scored, zone=None):
         cellw = third / cols
         cellh = (height - grid) / rows
+        indexes = []
         for q, n in enumerate(numbers):
             row, col = divmod(q, cols)
             bx, by = left + col * cellw, y + grid + row * cellh
             rect(bx, by, cellw, cellh, '#ffffff', ink)
             txt(bx + cellw / 2, by + cellh / 2, f'{n:02}', 9.5, score_style(n)[0] if scored else ink)
+            indexes.append((n, bx + 1, by + 4.1))
+        # Paint the labels after all ball text so existing PDF readers still
+        # extract the original union as one uninterrupted run of ball numbers.
+        if zone is not None:
+            draw_zone_indexes(canvas, page_height, zone, indexes)
 
     names = {'hot': '熱號', 'cold': '冷號', 'overdue': '遺漏回補', 'hybrid': '混合'}
     cutoff = data['cutoff']
@@ -53,7 +90,7 @@ def draw_report_panels(data, co, *, x, y, width, height, txt, rect, line, dash,
         ('real', '官網真實資料', '#1c5845', official_label),
     )):
         left = x + k * third
-        txt(left + 7, y + 9, title, 10, color, 'left')
+        txt(left + 7, y + 9, f'第{k+1}區｜{title}', 10, color, 'left')
         txt(left + third - 7, y + 9, '四組合併・不重複', 7, ink, 'right')
         txt(left + 7, y + 25.5, meta, 7, ink, 'left')
         for i, group in enumerate(data[source]):
@@ -66,7 +103,7 @@ def draw_report_panels(data, co, *, x, y, width, height, txt, rect, line, dash,
                 dash(left, center + 7.5, third)
         numbers = sorted({n for group in data[source] for n in group['numbers']})
         txt(left + 7, y + 101, f'四組合併去重｜共 {len(numbers)} 碼｜由小到大', 8, ink, 'left')
-        draw_merged(left, numbers, 10, 2, scored=True)
+        draw_merged(left, numbers, 10, 2, scored=True, zone=k+1)
 
     left = x + 2 * third
     txt(left + 7, y + 9, f"共現極值｜{window_label} {co['draw_count']} 期", 8.5, ink, 'left')

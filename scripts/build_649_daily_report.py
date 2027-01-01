@@ -17,7 +17,7 @@ from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups
 from scripts.daily539_blank_report import calculate_blank_summaries
-from scripts.daily_report_panels import draw_omission_panel, draw_report_panels
+from scripts.daily_report_panels import draw_omission_panel, draw_report_panels, draw_zone_indexes, draw_line_zone_indexes
 from scripts.first_panel_308 import summarize as summarize_first_panel_308, replay as replay_first_panel
 from scripts.daily649_trends import build_trend_reports, lotto_cooccurrence, lotto_longest_omissions
 
@@ -130,19 +130,20 @@ if combined:
  def panel_dash(x,y,width):
   c.setStrokeColor(HexColor(ink));c.setLineWidth(.25);c.setDash([2,2])
   c.line(x,PH-y,x+width,PH-y);c.setDash([])
- draw_report_panels(data,co,x=X+6,y=TOP+hh+4,width=R-X-12,height=rh*10-8,
+ draw_report_panels(data,co,canvas=c,page_height=PH,x=X+6,y=TOP+hh+4,width=R-X-12,height=rh*10-8,
                     txt=txt,rect=rect,line=line,dash=panel_dash,score_style=score_style,
                     simulation_label=f"下期 {target_date:%m/%d}｜模擬 {data['simN']} 期｜種子 {data['seed']}｜W＝{data['W']} 期",
                     window_label='近')
  pairs=star_pairs(data['ranking'])
  sy=TOP+hh+rh*10+5; sx=X+6; sw=R-X-12; sh=rh*4-11
  rect(sx,sy,sw,sh,'#fffefb','#a5b5a6');rect(sx,sy,sw,15,'#edf1eb','#a5b5a6')
- txt(sx+7,sy+7.5,'星號對應球號｜依球號由小到大',8,ink,'left')
+ txt(sx+7,sy+7.5,'第3區｜星號對應球號｜依球號由小到大',8,ink,'left')
  for j,(n,star) in enumerate(pairs):
   a=sx+j*sw/10
   if j:line(a,sy+15,a,sy+sh,'#b4bfb0',.4)
   txt(a+sw/20,sy+25,f'{n:02}',11,score_style(n)[0])
   txt(a+sw/20,sy+39,f'{star}*',7.8,muted)
+ draw_zone_indexes(c,PH,3,[(n,sx+j*sw/10+1,sy+19.2) for j,(n,star) in enumerate(pairs)])
  if pending:
   px=X+6; py=TOP+hh+16*rh+2; pw=24*cw-12; ph=5*rh-4
   ox=px; oy=py
@@ -166,11 +167,12 @@ if combined:
   rect(fx,fy,fw,fh,'#fffefb','#a5b5a6')
   rect(fx,fy,fw,13,'#edf3ef','#a5b5a6')
   shape='、'.join(str(n) for n in figure['shape'])
-  txt(fx+6,fy+6.5,'每日圖形9碼｜'+report_date.strftime('%m/%d')+'・'+shape,7.6,note,'left')
+  txt(fx+6,fy+6.5,'第5區｜每日圖形9碼｜'+report_date.strftime('%m/%d')+'・'+shape,7.6,note,'left')
   txt(fx+6,fy+24,'　'.join(f'{n:02}' for n in figure['sorted_numbers']),11.3,note,'left')
   order='｜'.join('、'.join(f'{n:02}' for n in col['numbers']) for col in figure['columns'])
   txt(fx+6,fy+40,'左起順序：'+order,6.9,note,'left')
   txt(fx+6,fy+50,'依最新排名及整數分組重算；統計參考。',6,muted,'left')
+  draw_line_zone_indexes(c,PH,figure['sorted_numbers'],x=fx+6,baseline=fy+17.5,size=11.3)
  # AI brief intersection sits in the remaining lower-left table cells.
  ax=X+6; ay=TOP+hh+25*rh+3; aw=24*cw-12; ah=6*rh-6
  rect(ax,ay,aw,ah,'#ffffff','#000000')
