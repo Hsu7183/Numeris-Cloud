@@ -5,9 +5,24 @@
   "special_included": false,
   "algorithm": "exhaustive-bitslice-v1",
   "engine_sha256": "845575a33ef52d92cabd02b6802dfbb62e57512331957794db7291f7fb87ae5b",
-  "source_sha256": "027181d87fd0a0fc2eee5cb28f6767500c88f65380be101ae424497c846c2cd7",
+  "source_sha256": "5352c6d8256ec824b0cb855823348221da18b0cf4f9140e48e269e5050bfcafa",
   "source_draw_count": 308,
   "source_draws": [
+    {
+      "draw_no": "116000001",
+      "draw_date": "2027-01-01",
+      "numbers": [
+        4,
+        19,
+        34,
+        36,
+        42,
+        48
+      ],
+      "special_numbers": [
+        23
+      ]
+    },
     {
       "draw_no": "115000118",
       "draw_date": "2026-12-29",
@@ -4612,26 +4627,11 @@
       "special_numbers": [
         14
       ]
-    },
-    {
-      "draw_no": "113000047",
-      "draw_date": "2024-04-26",
-      "numbers": [
-        13,
-        21,
-        22,
-        26,
-        33,
-        34
-      ],
-      "special_numbers": [
-        35
-      ]
     }
   ],
-  "start_date": "2024-04-26",
-  "end_date": "2026-12-29",
-  "latest_draw_no": "115000118",
+  "start_date": "2024-04-30",
+  "end_date": "2027-01-01",
+  "latest_draw_no": "116000001",
   "sets": [
     {
       "target": 6,
@@ -4720,10 +4720,10 @@
         47
       ],
       "match_count": 4,
-      "optimal_tie_count": 70,
+      "optimal_tie_count": 71,
       "exact_counts": [
-        100,
-        133,
+        101,
+        132,
         62,
         9,
         0,
@@ -5123,6 +5123,6 @@
     "selection_size": 8,
     "objective": "exact-main-hit-count",
     "tie_break": "ascending-number-lexicographic",
-    "elapsed_ms": 3954
+    "elapsed_ms": 4152
   }
 }

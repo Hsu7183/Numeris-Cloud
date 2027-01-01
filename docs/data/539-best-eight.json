@@ -2,12 +2,23 @@
   "schema_version": 1,
   "algorithm": "exhaustive-bitslice-v1",
   "engine_sha256": "03dd311ee52585e2d637bb0b1a08ce28627f60e2945f37d65644578cf7f5b41c",
-  "source_sha256": "ecf74607f81e64939ae7d33f9971e2bf567636b98de93dfec66fec17f3d1c5d2",
+  "source_sha256": "b4e1f8a4d52180884f6ee5bdf219b4c0ef9c2530b4a30d5deac0a6e640e3b61c",
   "source_draw_count": 308,
-  "start_date": "2026-01-10",
-  "end_date": "2026-12-31",
-  "latest_draw_no": "115000316",
+  "start_date": "2026-01-12",
+  "end_date": "2027-01-01",
+  "latest_draw_no": "116000001",
   "source_draws": [
+    {
+      "draw_no": "116000001",
+      "draw_date": "2027-01-01",
+      "numbers": [
+        3,
+        5,
+        14,
+        19,
+        38
+      ]
+    },
     {
       "draw_no": "115000316",
       "draw_date": "2026-12-31",
@@ -3384,17 +3395,6 @@
         24,
         30
       ]
-    },
-    {
-      "draw_no": "115000009",
-      "draw_date": "2026-01-10",
-      "numbers": [
-        11,
-        25,
-        26,
-        34,
-        38
-      ]
     }
   ],
   "search": {
@@ -3404,7 +3404,7 @@
     "selection_size": 8,
     "objective": "exact-hit-count",
     "tie_break": "ascending-number-lexicographic",
-    "elapsed_ms": 491
+    "elapsed_ms": 461
   },
   "sets": [
     {
@@ -3524,8 +3524,8 @@
       "optimal_tie_count": 3,
       "exact_counts": [
         78,
-        148,
-        58,
+        147,
+        59,
         14,
         10,
         0
@@ -3726,11 +3726,11 @@
         38
       ],
       "match_count": 35,
-      "optimal_tie_count": 7,
+      "optimal_tie_count": 6,
       "exact_counts": [
         91,
-        114,
-        68,
+        115,
+        67,
         35,
         0,
         0
