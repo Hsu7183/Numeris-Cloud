@@ -34,7 +34,7 @@ def test_total_sheet_indexes_match_all_five_selections_and_bundled_copies(folder
               [r['number'] for r in metadata['stars']],
               [r['number'] for r in metadata['longest_omission']['items']],
               metadata['figure_nine']['sorted_numbers']]
-    expected = [(zone, i, n, str(i), 4.8, .72)
+    expected = [(zone, i, n, str(i), 6.24, .72)
                 for zone, numbers in enumerate(groups, 1) for i, n in enumerate(numbers, 1)]
     for file, index in ((directory / 'latest.pdf', 0),
                         (directory / 'trends/latest-with-trends.pdf', 0),

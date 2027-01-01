@@ -2,7 +2,7 @@
 
 from reportlab.pdfbase import pdfmetrics
 
-ZONE_INDEX_SIZE = 4.8
+ZONE_INDEX_SIZE = 6.24  # Original 4.8pt, enlarged by 30%.
 ZONE_INDEX_GRAY = .72
 
 
@@ -41,7 +41,7 @@ def draw_omission_panel(canvas, page_height, items, *, x, y, width, txt, rect, s
         left, top = x + col * cellw, y + 10 + row * cellh
         rect(left, top, cellw, cellh, '#ffffff', '#000000')
         number = item['number']
-        indexes.append((number, left + 1, top + 4.1))
+        indexes.append((number, left + 1, top + 5.2))
         txt(left + cellw / 2, top + 4.8, f'{number:02}', 8, score_style(number)[0])
         canvas.saveState()
         canvas.addLiteral('/Artifact BMC')
@@ -76,7 +76,7 @@ def draw_report_panels(data, co, *, canvas, page_height, x, y, width, height, tx
             bx, by = left + col * cellw, y + grid + row * cellh
             rect(bx, by, cellw, cellh, '#ffffff', ink)
             txt(bx + cellw / 2, by + cellh / 2, f'{n:02}', 9.5, score_style(n)[0] if scored else ink)
-            indexes.append((n, bx + 1, by + 4.1))
+            indexes.append((n, bx + 1, by + 5.2))
         # Paint the labels after all ball text so existing PDF readers still
         # extract the original union as one uninterrupted run of ball numbers.
         if zone is not None:

@@ -143,7 +143,7 @@ if combined:
   if j:line(a,sy+15,a,sy+sh,'#b4bfb0',.4)
   txt(a+sw/20,sy+25,f'{n:02}',11,score_style(n)[0])
   txt(a+sw/20,sy+39,f'{star}*',7.8,muted)
- draw_zone_indexes(c,PH,3,[(n,sx+j*sw/10+1,sy+19.2) for j,(n,star) in enumerate(pairs)])
+ draw_zone_indexes(c,PH,3,[(n,sx+j*sw/10+1,sy+20.3) for j,(n,star) in enumerate(pairs)])
  if pending:
   px=X+6; py=TOP+hh+16*rh+2; pw=24*cw-12; ph=5*rh-4
   ox=px; oy=py
@@ -172,7 +172,7 @@ if combined:
   order='｜'.join('、'.join(f'{n:02}' for n in col['numbers']) for col in figure['columns'])
   txt(fx+6,fy+40,'左起順序：'+order,6.9,note,'left')
   txt(fx+6,fy+50,'依最新排名及整數分組重算；統計參考。',6,muted,'left')
-  draw_line_zone_indexes(c,PH,figure['sorted_numbers'],x=fx+6,baseline=fy+17.5,size=11.3)
+  draw_line_zone_indexes(c,PH,figure['sorted_numbers'],x=fx+6,baseline=fy+18.6,size=11.3)
  # AI brief intersection sits in the remaining lower-left table cells.
  ax=X+6; ay=TOP+hh+25*rh+3; aw=24*cw-12; ah=6*rh-6
  rect(ax,ay,aw,ah,'#ffffff','#000000')
