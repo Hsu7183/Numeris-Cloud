@@ -188,8 +188,14 @@ def previous_selection(root, game, history, trend, draws, sources, periods):
                 numbers=numbers, hits=hits, hit_count=len(hits))
 
 
-def original_groups(text, previous, gaps, game=DAILY539):
+def original_groups(text, previous, gaps, game=DAILY539, *, target_date=None):
     """Extract printed selections, excluding the separate co-occurrence panel."""
+    if target_date is not None:
+        printed_dates = re.findall(
+            r'(\d{4}-\d\d-\d\d)\s*(?:資料截至|最新開獎日)\s*(\d{4}-\d\d-\d\d)', text)
+        if (not printed_dates or printed_dates[-1][1] != previous['draw_date']
+                or not previous['draw_date'] <= printed_dates[-1][0] <= target_date):
+            raise ValueError('原表製表日不屬於該期的開獎前資料')
     stamp = re.search(r'官網真實資料.*?截至\s*(\d{4}-\d\d-\d\d)｜(\d+)\s*期', text, re.S)
     if not stamp or stamp.groups() != (previous['draw_date'], str(previous['draw_no'])):
         raise ValueError('原表的資料截止期與前一期不符')
@@ -260,7 +266,7 @@ def load_periods(root, trend=None, draws=None, snapshots=None, *, game=DAILY539)
             path = folder / 'archive' / source['source_pdf']
             text = PdfReader(path).pages[0].extract_text()
             try:
-                groups = original_groups(text, prev, gaps, game)
+                groups = original_groups(text, prev, gaps, game, target_date=day)
             except ValueError as exc:
                 raise ValueError(f'{path}: {exc}') from exc
             rebuilt = '最後遺漏' not in text

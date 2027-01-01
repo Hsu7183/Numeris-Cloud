@@ -437,6 +437,17 @@ def test_fourth_page_matches_current_archive_and_18_draws(game, folder):
                          for n in previous['numbers']]
 
 
+@pytest.mark.parametrize('game', [DAILY539, LOTTO649])
+@pytest.mark.parametrize('printed_date', ['2026-12-28', '2026-12-31'])
+def test_five_group_original_must_belong_to_the_target_draw(game, printed_date):
+    from scripts.report_five_groups import original_groups
+
+    previous = {'draw_date': '2026-12-29', 'draw_no': '115000314'}
+    text = f'製表日 {printed_date} 最新開獎日 2026-12-29'
+    with pytest.raises(ValueError, match='原表製表日'):
+        original_groups(text, previous, [], game, target_date='2026-12-30')
+
+
 @pytest.mark.parametrize('game,hits', [(DAILY539, []), (LOTTO649, [1, 2])])
 def test_pre_draw_selections_survive_new_results_and_reprints(tmp_path, game, hits):
     from scripts.report_five_groups import selection_history, previous_selection
