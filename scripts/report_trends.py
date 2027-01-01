@@ -69,6 +69,20 @@ def original_rankings(path, game=DAILY539):
         return None
     report_date, cutoff = dates[-1]
     result = {'cutoff': cutoff, 'report_date': report_date, 'source_pdf': path.name}
+    from scripts.a4_numbered_308 import pdf_fields, printed_value
+    marked = pdf_fields(page)
+    if marked:
+        frequency = sorted((r for r in marked if (r['panel'], r['part'], r['field']) ==
+                            (6, 'Upper', 'Number')), key=lambda r: r['rank'])
+        values = {r['number']: printed_value(r) for r in marked
+                  if (r['panel'], r['field']) == (7, 'Frequency')}
+        result['frequency'] = [printed_value(r) for r in frequency]
+        if (len(result['frequency']) != game.balls
+                or set(result['frequency']) != set(range(1, game.balls + 1))):
+            raise ValueError(f'Incomplete 308-draw frequency strip in {path}')
+        result['frequency_window'] = 308
+        put_counts(result, values, 'latest_308_actual_draws', game)
+        return result
     for kind, entries in strips.items():
         numbers = [number for _, number in sorted(entries)]
         result[kind] = numbers if len(numbers) == game.balls and set(numbers) == set(range(1, game.balls + 1)) else None
@@ -99,13 +113,13 @@ def put_counts(source, values, origin, game=DAILY539):
     source['counts_origin'] = origin
 
 
-def frequency_ranking(history, *, gap_first=False, game=DAILY539):
-    """Same preceding-18-draw frequency/gap ordering as the original report."""
-    recent = history[-18:]
-    if len(recent) < 18:
-        raise ValueError('At least 18 preceding draws required')
+def frequency_ranking(history, *, gap_first=False, game=DAILY539, window=18):
+    """Use the original sheet's actual window, including the new 308-draw strips."""
+    recent = history[-window:]
+    if len(recent) < window:
+        raise ValueError(f'At least {window} preceding draws required')
     counts = Counter(n for draw in recent for n in draw['numbers'])
-    gaps = {n: next((i for i, row in enumerate(reversed(recent)) if n in row['numbers']), 19)
+    gaps = {n: next((i for i, row in enumerate(reversed(recent)) if n in row['numbers']), window + 1)
             for n in range(1, game.balls + 1)}
     if gap_first:
         return sorted(range(1, game.balls + 1), key=lambda n: (-gaps[n], -counts[n], n))

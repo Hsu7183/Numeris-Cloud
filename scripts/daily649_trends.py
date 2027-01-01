@@ -173,6 +173,7 @@ def collect_sources(root, history, metadata, directory):
         expected = frequency_ranking(history[:i], game=LOTTO649)
         item = archived_sheet(archive, cutoff, target)
         if item:
+            expected = frequency_ranking(history[:i], game=LOTTO649, window=item.get('frequency_window', 18))
             if item['frequency'] != expected:
                 raise ValueError(f'Frequency strip disagrees with preceding 18 draws for {target}')
         else:
@@ -207,11 +208,12 @@ def collect_sources(root, history, metadata, directory):
     report_date = metadata['report_date']
     if report_date < max(current, saved.get(current, {}).get('report_date', '')):
         raise ValueError('Refusing to replace a newer pre-draw sheet')
+    window = 308 if metadata.get('a4_308') else 18
     pending = dict(cutoff=current, report_date=report_date, source_pdf='preceding/'+current+'.pdf',
-                   frequency=frequency_ranking(history, game=LOTTO649))
+                   frequency_window=window, frequency=frequency_ranking(history, game=LOTTO649, window=window))
     counts = metadata['whole_report_number_counts']
     put_counts(pending, {b['number']: b['count'] for b in counts}, 'original_pdf', LOTTO649)
-    if (pending['frequency'] != [b['number'] for b in metadata['lastWindowSnapshot']] or
+    if (pending['frequency'] != [b['number'] for b in metadata.get('a4_308', {}).get('frequency', metadata['lastWindowSnapshot'])] or
             pending['counts'] != [b['number'] for b in counts]):
         raise ValueError('Incorrect frequency or count ordering in current Lotto report')
     sources[current] = pending

@@ -8,9 +8,16 @@
       if(!['daily539','lotto649'].includes(game))throw Error('無法辨識彩種。');
       const read=async name=>{const response=await fetch(`reports/${game}/${name}?replay=${stamp}`,{cache:'no-store'});if(!response.ok)throw Error('逐期第一格暫時無法載入。');return response.json();};
       const [payload,metadata]=await Promise.all([read('first-panel-replay.json'),read('latest.json')]);
-      api.validate(payload,metadata,game==='daily539'?39:49);
-      section.querySelector('[data-replay-body]').innerHTML=api.render(payload);
-      status.textContent=`${payload.start_date}～${payload.end_date}，完整${payload.draw_count}期。浮水印編號固定，每期球號與頻漏會變動；依每期獎號所在的原編號累計次數，統計後由多到少排成一列。`;
+      const balls=game==='daily539'?39:49;
+      if(metadata.a4_308){
+        api.validateCurrent(payload,metadata,balls);
+        section.querySelector('[data-replay-body]').innerHTML=api.renderCurrent(metadata.a4_308);
+        status.textContent=`${metadata.a4_308.start_date}～${metadata.a4_308.end_date}，完整308期。直接計算開獎主號的頻次、漏期與順位；下列次數保留6上編號，由多到少排列。`;
+      }else{
+        api.validate(payload,metadata,balls);
+        section.querySelector('[data-replay-body]').innerHTML=api.render(payload);
+        status.textContent=`${payload.start_date}～${payload.end_date}，完整${payload.draw_count}期。浮水印編號固定，每期球號與頻漏會變動；依每期獎號所在的原編號累計次數，統計後由多到少排成一列。`;
+      }
     }catch(error){status.textContent=error.message||'逐期第一格核對失敗。';status.setAttribute('role','alert');}})();
   }
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
@@ -43,9 +50,23 @@
     }
     return data;
   }
-  function render(data){
-    const items=data.statistics.items;
-    return `<div class="first-panel-count-scroll"><div class="first-panel-count-row" style="--replay-columns:${items.length}" role="list" aria-label="308期各固定原編號的次數，由多到少排列">${items.map(item=>`<div class="first-panel-count-cell" data-stat-original-rank="${escape(item.rank)}" role="listitem" aria-label="原編號${escape(item.rank)}，${escape(item.frequency)}次"><span class="first-panel-count-watermark" aria-hidden="true">${escape(item.rank)}</span><span class="first-panel-count-value">${escape(item.frequency)}</span></div>`).join('')}</div></div>`;
+  function validateCurrent(data,metadata,balls){
+    validate(data,metadata,balls);
+    const p=metadata.a4_308,fail=()=>{throw Error('第6、7區308期統計或第8區原相鄰排名不一致。');};
+    if(!p||p.mode!=='latest_308_actual_draws'||p.window!==308||p.ranking_mode!=='original_adjacent_score'||p.draw_count!==308||p.ball_count!==balls||p.main_number_count!==data.main_number_count||p.special_number_included!==false||p.latest_draw_no!==data.latest_draw_no||p.start_date!==data.start_date||p.end_date!==data.end_date||p.total_number_occurrences!==308*data.main_number_count)fail();
+    const counts=Array(balls+1).fill(0),gaps=Array(balls+1).fill(308);
+    data.records.forEach((row,i)=>row.numbers.forEach(n=>{counts[n]++;if(gaps[n]===308)gaps[n]=i;}));
+    const numbers=Array.from({length:balls},(_,i)=>i+1);
+    const frequency=numbers.slice().sort((a,b)=>counts[b]-counts[a]||gaps[b]-gaps[a]||a-b).map((n,i)=>({rank:i+1,number:n,frequency:counts[n],gap:gaps[n]}));
+    const ordered=numbers.slice().sort((a,b)=>counts[b]-counts[a]||a-b).map((n,i)=>({rank:i+1,number:n,count:counts[n],gap:gaps[n]}));
+    const original=metadata.ranking.map((r,i)=>({rank:i+1,number:r.number,score:r.score}));
+    if(JSON.stringify(p.frequency)!==JSON.stringify(frequency)||JSON.stringify(p.ranking)!==JSON.stringify(original)||JSON.stringify(p.counts)!==JSON.stringify(ordered)||JSON.stringify(p.statistics?.items)!==JSON.stringify(frequency)||JSON.stringify(metadata.whole_report_number_counts)!==JSON.stringify(ordered))fail();
+    return p;
   }
-  return {validate,render};
+  function render(data,current=false){
+    const items=data.statistics.items;
+    return `<div class="first-panel-count-scroll"><div class="first-panel-count-row" style="--replay-columns:${items.length}" role="list" aria-label="${current?'6下最新308期主號開出次數，保留6上編號':'308期各固定原編號的次數'}，由多到少排列">${items.map(item=>`<div class="first-panel-count-cell" data-stat-original-rank="${escape(item.rank)}" role="listitem" aria-label="${current?'6上編號':'原編號'}${escape(item.rank)}，${escape(item.frequency)}次"><span class="first-panel-count-watermark" aria-hidden="true">${escape(item.rank)}</span><span class="first-panel-count-value">${escape(item.frequency)}</span></div>`).join('')}</div></div>`;
+  }
+  const renderCurrent=data=>render({statistics:data.statistics},true);
+  return {validate,render,validateCurrent,renderCurrent};
 });

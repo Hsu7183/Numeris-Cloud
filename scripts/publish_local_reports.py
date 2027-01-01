@@ -102,6 +102,8 @@ def adopt_verified_build(root, output, paths, git, head):
         for key in ('cutoff', 'report_date', 'target_date', 'lastWindowSnapshot'):
             if built[key] != current[key]:
                 raise ValueError('Cloud rebuild has a different report source: ' + game + '/' + key)
+        if built.get('a4_308') != current.get('a4_308'):
+            raise ValueError('Cloud rebuild changed numbered A4 308-draw panels: ' + game)
         if built['first_panel_308']['items'] != current['first_panel_308']['items']:
             raise ValueError('Cloud rebuild changed original-watermark statistics')
     verify_local(stage)

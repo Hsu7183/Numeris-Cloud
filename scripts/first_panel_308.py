@@ -144,6 +144,15 @@ def verify(root):
                 or stats['total_number_occurrences'] != 308 * main_count
                 or sum(item['frequency'] for item in stats['items']) != 308 * main_count):
             raise ValueError(f'{title} 第一格統計後原編號或多到少排名不符')
+        if metadata.get('a4_308'):
+            from scripts.a4_numbered_308 import calculate as direct_308, verify_pdf
+            direct = direct_308(history, metadata['cutoff'], balls=ball_count, picks=main_count,
+                                adjacent_ranking=metadata['ranking'])
+            if metadata['a4_308'] != direct or metadata['whole_report_number_counts'] != direct['counts']:
+                raise ValueError(f'{title} 第6、7區308期統計或第8區原相鄰排名不符')
+            verify_pdf(PdfReader(directory / 'latest.pdf').pages[0], direct)
+            print(f'{title} 第6上／6下、7區：308期；第8區：原相鄰排名，全部統計與編號核對完成')
+            continue
         frequency_labels = [str(item['frequency']) for item in stats['items']]
         page = PdfReader(directory / 'latest.pdf').pages[0]
         printed = {80.6: [], 89.1: []}

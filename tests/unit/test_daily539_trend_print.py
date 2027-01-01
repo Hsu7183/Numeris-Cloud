@@ -117,31 +117,20 @@ def test_printed_dates_show_first_visible_draw_of_month_and_single_weekday():
 def test_ranking_strips_print_units_only_in_leftmost_cell(game, folder):
     report = TRENDS.parents[1] / folder
     data = json.loads((report / "latest.json").read_bytes())
-    snapshot = data["lastWindowSnapshot"]
+    snapshot = data['a4_308']['frequency']
     assert len(snapshot) == game.balls
-    frequency_labels = []
-    for i, ball in enumerate(snapshot):
-        frequency_labels.append(str(i + 1))
-        frequency_labels.append(f"{ball['number']:02}")
-        if i == 0:
-            frequency_labels.append("頻")
-        frequency_labels.append(str(ball["frequency"]))
-        frequency_labels.append(("漏" if i == 0 else "") + str(ball["gap"]))
-        recent = data['first_panel_308']['items'][i]
-        frequency_labels.append(str(recent['rank']))
-        frequency_labels.append(str(recent['frequency']))
     counts = data["whole_report_number_counts"]
     assert len(counts) == game.balls
-    labels = []
-    for i, ball in enumerate(counts):
-        labels.extend([f"{ball['number']:02}", str(ball["count"]) + ("次" if i == 0 else "")])
     for path in [report / "latest.pdf", report / "trends/latest-with-trends.pdf"]:
-        text = PdfReader(path).pages[0].extract_text()
-        top = text.split("最後一窗快照")[-1].split("全表球號出現次數")[0]
-        assert [value.strip() for value in top.splitlines()[2:]] == frequency_labels
-        printed = text.split("全表球號出現次數")[-1].splitlines()[2:]
-        assert [value.strip() for value in printed] == labels
+        from scripts.a4_numbered_308 import pdf_fields, printed_value, verify_pdf
+        page = PdfReader(path).pages[0]
+        verify_pdf(page, data['a4_308'])
+        fields = [r for r in pdf_fields(page) if (r['panel'], r['field']) == (7, 'Frequency')]
+        assert [printed_value(r) for r in fields] == [r['count'] for r in counts]
+        # ReportLab can split the CJK unit from ASCII; it belongs only to cell 1.
+        assert [any(not c.isdigit() for c in r['text']) for r in fields] == [True] + [False] * (game.balls - 1)
         ranking = original_rankings(path, game)
+        assert ranking['frequency_window'] == 308
         assert ranking["frequency"] == [ball["number"] for ball in snapshot]
         assert ranking["counts"] == [ball["number"] for ball in counts]
         if game == LOTTO649:

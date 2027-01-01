@@ -72,7 +72,7 @@ def collect_sources(root, draws, metadata, directory):
             if len(values) != 39 or sorted(range(1, 40), key=lambda n: (-values[n-1], n)) != item['counts']:
                 raise ValueError(f'Inconsistent reconstructed ranking for {target}')
         gap_first = item.get('frequency_order') == 'gap_first'
-        expected = frequency_ranking(history[:index], gap_first=gap_first)
+        expected = frequency_ranking(history[:index], gap_first=gap_first, window=item.get('frequency_window', 18))
         if not item.get('frequency'):
             item['frequency'] = expected
             item['frequency_origin'] = 'recalculated_from_preceding_draws'
@@ -88,10 +88,11 @@ def collect_sources(root, draws, metadata, directory):
     pending = {
         'cutoff': current, 'report_date': metadata['report_date'],
         'source_pdf': 'preceding/' + current + '.pdf',
-        'frequency': [x['number'] for x in metadata['lastWindowSnapshot']],
+        'frequency_window': 308 if metadata.get('a4_308') else 18,
+        'frequency': [x['number'] for x in metadata.get('a4_308', {}).get('frequency', metadata['lastWindowSnapshot'])],
         'counts': [x['number'] for x in metadata['whole_report_number_counts']],
     }
-    if pending['frequency'] != frequency_ranking(history):
+    if pending['frequency'] != frequency_ranking(history, window=pending['frequency_window']):
         raise ValueError('Current frequency ranking disagrees with official draws')
     if (len(pending['counts']) != 39 or set(pending['counts']) != set(range(1, 40)) or
             metadata['whole_report_number_counts'] != sorted(metadata['whole_report_number_counts'],

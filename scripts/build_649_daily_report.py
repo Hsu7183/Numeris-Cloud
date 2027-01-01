@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups
 from scripts.daily539_blank_report import calculate_blank_summaries
 from scripts.daily_report_panels import draw_omission_panel, draw_report_panels, draw_zone_indexes, draw_line_zone_indexes
+from scripts.a4_numbered_308 import calculate as calculate_a4_308, draw_top, draw_rank_strip
 from scripts.first_panel_308 import summarize as summarize_first_panel_308, replay as replay_first_panel
 from scripts.daily649_trends import build_trend_reports, lotto_cooccurrence, lotto_longest_omissions
 
@@ -30,6 +31,7 @@ report_date=date.fromisoformat(args.date)
 california={'draw':None}
 data=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/calculate_649_daily_report.cjs')],cwd=ROOT,text=True,encoding='utf-8'))
 if data['cutoff']['draw_date']>report_date.isoformat():raise ValueError('Future dated source')
+a4_308=calculate_a4_308(data['draws'],data['cutoff'],balls=49,picks=6,adjacent_ranking=data['ranking'])
 first_panel_replay=replay_first_panel(data['draws'],data['cutoff'],ball_count=49,main_count=6)
 first_panel_308=summarize_first_panel_308(first_panel_replay)
 first_panel_replay['statistics']=first_panel_308
@@ -46,9 +48,7 @@ ai_brief=report_tables['ai_brief']
 omissions=omission_groups(data['draws'],data['cutoff']['draw_date'],ball_count=49)
 longest=lotto_longest_omissions(data['draws'],data['cutoff']['draw_date'])
 co=lotto_cooccurrence(data['draws'],data['cutoff']['draw_date'])
-report_counts=whole_report_counts(data,[],figure,blank_summaries,ai_brief,california,omissions,
-                                  longest_omission=longest,
-                                  co_pairs=co['high']+co['low'],ball_count=49)
+report_counts=a4_308['counts']
 provisional=False
 register_report_font()
 out=ROOT/'docs/reports/lotto649';out.mkdir(parents=True,exist_ok=True)
@@ -111,10 +111,6 @@ for row in [15,22]:
  for col,label in [(4,'4*1'),(5,'5*2'),(7,'7*3'),(11,'11*4'),(17,'17*5'),(19,'19*6'),(26,'26*8'),(28,'28*9'),(35,'35*10')]:txt(cx(col),cy(row),label,4.6,'#8f968b')
 for col,label in [(12,'*4'),(17,'*5'),(19,'*6'),(26,'*8')]:txt(cx(col),cy(17),label,8,'#91988c')
 ranking=[r['number'] for r in data['ranking']]
-for col,n in enumerate(ranking,1):
- foreground,background=score_style(n)
- rect(X+(col-1)*cw+.4,TOP+hh+15*rh+.5,cw-.8,rh-1,background)
- txt(cx(col),cy(16),f'{n:02}',8.8,foreground)
 matrix=[ranking[row::4] for row in range(4)]
 for row,nums in enumerate(matrix,18):
  for j,n in enumerate(nums):
@@ -144,6 +140,8 @@ if combined:
   txt(a+sw/20,sy+25,f'{n:02}',11,score_style(n)[0])
   txt(a+sw/20,sy+39,f'{star}*',7.8,muted)
  draw_zone_indexes(c,PH,3,[(n,sx+j*sw/10+1,sy+20.3) for j,(n,star) in enumerate(pairs)])
+ draw_rank_strip(c,PH,a4_308,x=X,y=TOP+hh+14*rh,width=R-X,row_height=rh,
+                 txt=txt,rect=rect,line=line,score_style=score_style)
  if pending:
   px=X+6; py=TOP+hh+16*rh+2; pw=24*cw-12; ph=5*rh-4
   ox=px; oy=py
@@ -247,40 +245,7 @@ for i,(_,label,foreground,background) in enumerate(score_bands):
 txt(L,BOT+20,'號碼依相鄰分數自動分色；遺漏按開獎期數計算，當期開出為0。所有統計不含特別號。',6.5,align='left')
 txt(L,BOT+30,f"每次開獎後重新模擬 {data['simN']} 期，同一期重印號碼相同。官網統計取近 {data['W']} 期。統計供參考，非開獎預測。",6.5,muted,align='left')
 c.restoreState()
-sx=20; sy=16; sw=PW-40; cellw=sw/49
-rect(sx,sy,sw,66,'#ffffff','#000000')
-txt(sx+5,sy+8,'最後一窗快照｜官網真實資料｜最後18期｜'+data['windowStart']['date']+'～'+data['cutoff']['draw_date'],8,ink,'left')
-txt(sx+sw-5,sy+8,'上18期頻／漏；下308期原編號次數（多到少）',6.5,ink,'right')
-line(sx,sy+16,sx+sw,sy+16)
-line(sx,sy+53,sx+sw,sy+53)
-for i,ball in enumerate(data['lastWindowSnapshot']):
- xx=sx+i*cellw
- if i:line(xx,sy+16,xx,sy+66)
- txt(xx+1,sy+19.5,i+1,8,'#999999','left')
- txt(xx+cellw/2,sy+29,f"{ball['number']:02}",8.5,score_style(ball['number'])[0])
- if i == 0:
-  frequency_size=6*1.15 if ball['frequency']>=3 else 6
-  frequency_label=str(ball['frequency'])
-  frequency_width=pdfmetrics.stringWidth('頻','CJK',frequency_size)
-  frequency_left=xx+(cellw-frequency_width-pdfmetrics.stringWidth(frequency_label,'CJK',6))/2
-  txt(frequency_left,sy+38,'頻',frequency_size,ink,'left')
-  txt(frequency_left+frequency_width,sy+38,frequency_label,6,ink,'left')
- else:
-  txt(xx+cellw/2,sy+38,ball['frequency'],6)
- txt(xx+cellw/2,sy+47,('漏' if i == 0 else '') + str(ball['gap']),6)
- item=first_panel_308['items'][i]
- txt(xx+1,sy+56.5,item['rank'],8,'#999999','left')
- txt(xx+cellw/2,sy+62.5,str(item['frequency']),6)
-ry=88; ranking_height=36
-rect(sx,ry,sw,ranking_height,'#ffffff','#000000')
-txt(sx+5,ry+7,'全表球號出現次數｜由多至少・同次數按球號升序',7.5,ink,'left')
-txt(sx+sw-5,ry+7,'不計底圖編號、日期、頻漏數值及本排序列',6,ink,'right')
-line(sx,ry+13,sx+sw,ry+13)
-for i,ball in enumerate(report_counts):
- xx=sx+i*cellw
- if i:line(xx,ry+13,xx,ry+ranking_height)
- txt(xx+cellw/2,ry+21,f"{ball['number']:02}",8.5,score_style(ball['number'])[0])
- txt(xx+cellw/2,ry+31,str(ball['count']) + ('次' if i == 0 else ''),6)
+draw_top(c,PH,PW,a4_308,txt=txt,rect=rect,line=line,score_style=score_style)
 c.showPage();c.save()
 assert len(PdfReader(p).pages)==1
 doc=pdfium.PdfDocument(str(p));doc[0].render(scale=2).to_pil().save(p.with_suffix('.png'))
@@ -288,6 +253,7 @@ doc.close()
 metadata={k:v for k,v in data.items() if k!='draws'}
 metadata.update(report_date=report_date.isoformat(),target_date=target_date.isoformat(),provisional=provisional,remaining_groups=groups,remaining_numbers=union,stars=[{'number':n,'star':s} for n,s in pairs],generated_at=datetime.now(ZoneInfo('Asia/Taipei')).isoformat())
 metadata['figure_nine']=figure
+metadata['a4_308']=a4_308
 metadata['whole_report_number_counts']=report_counts
 metadata['first_panel_308']=first_panel_308
 metadata['first_panel_replay']={k:v for k,v in first_panel_replay.items() if k not in ('records','statistics')}

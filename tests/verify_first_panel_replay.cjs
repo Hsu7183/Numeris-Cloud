@@ -34,6 +34,17 @@ for(const [game,source,balls,picks] of [['daily539','539-workbench.json',39,5],[
   assert.deepEqual([...html.matchAll(/class="first-panel-count-value">(\d+)<\/span>/g)].map(x=>Number(x[1])),data.statistics.items.map(x=>x.frequency));
   assert.equal(data.statistics.items.reduce((sum,x)=>sum+x.frequency,0),308*picks);
   assert(!html.includes('✓'));assert(!/class="[^"]*\bhit\b/.test(html));assert(!html.includes('data-hits='));
+  if(meta.a4_308){
+    view.validateCurrent(data,meta,balls);
+    const current=view.renderCurrent(meta.a4_308);
+    assert.equal((current.match(/class="first-panel-count-row"/g)||[]).length,1);
+    assert.deepEqual([...current.matchAll(/class="first-panel-count-value">(\d+)<\/span>/g)].map(x=>Number(x[1])),meta.a4_308.statistics.items.map(x=>x.frequency));
+    assert.equal(meta.a4_308.ranking_mode,'original_adjacent_score');
+    const bad=structuredClone(meta);bad.a4_308.frequency[0].frequency++;
+    assert.throws(()=>view.validateCurrent(data,bad,balls));
+    const wrongWindow=structuredClone(meta);wrongWindow.a4_308.ranking_mode='frequency';
+    assert.throws(()=>view.validateCurrent(data,wrongWindow,balls));
+  }
   const damaged=structuredClone(data);damaged.records[0].cells[0].rank=balls;
   assert.throws(()=>view.validate(damaged,meta,balls));
   const wrongOrder=structuredClone(data);wrongOrder.statistics.items.reverse();
