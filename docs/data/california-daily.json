@@ -13,8 +13,11 @@
     ],
     "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
   },
-  "checked_at": "2027-01-02T13:55:59.913894+08:00",
-  "errors": [],
+  "checked_at": "2027-01-02T14:56:09.241337+08:00",
+  "errors": [
+    "HTTPError",
+    "HTTPError"
+  ],
   "draws": {
     "2026-11-24": {
       "draw_date": "2026-11-24",
