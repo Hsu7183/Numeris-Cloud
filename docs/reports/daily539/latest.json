@@ -566,7 +566,7 @@
       "star": 3
     }
   ],
-  "generated_at": "2027-01-02T17:08:14.587747+08:00",
+  "generated_at": "2027-01-02T17:11:28.078477+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -2522,11 +2522,28 @@
       ],
       "source_url": "https://www.sc888.net/index.php?id=winningnum&s=/LotteryFan/index"
     },
-    "checked_at": "2027-01-02T16:37:57.297359+08:00",
+    "checked_at": "2027-01-02T17:11:23.432120+08:00",
     "errors": [
       "HTTPError",
       "HTTPError"
     ]
+  },
+  "previous_day_539": {
+    "mode": "previous_calendar_day",
+    "report_date": "2027-01-02",
+    "source_date": "2027-01-01",
+    "status": "available",
+    "draw": {
+      "draw_date": "2027-01-01",
+      "draw_no": "116000001",
+      "numbers": [
+        3,
+        5,
+        14,
+        19,
+        38
+      ]
+    }
   },
   "score_colors": [
     {
@@ -2559,22 +2576,5 @@
       "foreground": "#000000",
       "background": "#ffffff"
     }
-  ],
-  "previous_day_539": {
-    "mode": "previous_calendar_day",
-    "report_date": "2027-01-02",
-    "source_date": "2027-01-01",
-    "status": "available",
-    "draw": {
-      "draw_date": "2027-01-01",
-      "draw_no": "116000001",
-      "numbers": [
-        3,
-        5,
-        14,
-        19,
-        38
-      ]
-    }
-  }
+  ]
 }
