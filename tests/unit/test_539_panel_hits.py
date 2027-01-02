@@ -7,7 +7,7 @@ import json
 import subprocess
 import unittest
 
-from scripts.build_539_panel_hits import ROOT, game_specs, build_data, render_fragment, render_csv
+from scripts.build_539_panel_hits import ROOT, game_specs, build_data, panel_orders, render_fragment, render_csv
 from scripts.build_539_five_group_hits import GAMES, read_history
 
 
@@ -32,15 +32,25 @@ class PanelHitsTest(unittest.TestCase):
             counts = Counter(n for p in prior for n in p['numbers'])
             gaps = {n: next((i for i, p in enumerate(prior) if n in p['numbers']), 308)
                     for n in range(1, self.config['balls'] + 1)}
-            expected_6 = sorted(gaps, key=lambda n: (-counts[n], -gaps[n], n))[:self.specs[0][3]]
+            full_upper = sorted(gaps, key=lambda n: (-counts[n], -gaps[n], n))
+            expected_6 = full_upper[:self.specs[0][3]]
             expected_7 = sorted(gaps, key=lambda n: (-counts[n], n))[:self.specs[2][3]]
-            self.assertEqual([z['numbers'] for z in period['panels'][:3]],
-                             [expected_6, expected_6, expected_7])
+            self.assertEqual(period['panels'][0]['numbers'], expected_6)
+            self.assertEqual(period['panels'][2]['numbers'], expected_7)
+            lower = period['panels'][1]
+            self.assertEqual(lower['numbers'], [full_upper[r['id'] - 1] for r in lower['numbered_selection']])
+            if self.game == '649':
+                self.assertEqual(lower['numbers'], expected_6)
             self.assertLess(period['source_cutoff'], period['draw_date'])
             self.assertEqual(period['source_window']['start_date'], prior[-1]['draw_date'])
             for z, spec in zip(period['panels'], self.specs, strict=True):
                 self.assertEqual((z['zone'], len(z['numbers'])), (spec[0], spec[3]))
-                self.assertEqual([r['id'] for r in z['numbered_selection']], list(range(1, spec[3] + 1)))
+                ids = [r['id'] for r in z['numbered_selection']]
+                if self.game == '539' and z['zone'] == '6-down':
+                    self.assertEqual(len(set(ids)), spec[3])
+                    self.assertTrue(all(1 <= n <= 39 for n in ids))
+                else:
+                    self.assertEqual(ids, list(range(1, spec[3] + 1)))
 
     def test_panel_8_matches_original_javascript_ranking_at_multiple_dates(self):
         targets = [self.data['periods'][i] for i in (0, 153, 307)]
@@ -74,7 +84,7 @@ process.stdout.write(JSON.stringify(i.targets.map(t=>replay(i.history,t).ranking
         by_level = Counter()
         for period in self.data['periods']:
             for z in period['panels']:
-                winning_ids = [i for i, n in enumerate(z['numbers'], 1) if n in period['numbers']]
+                winning_ids = [r['id'] for r in z['numbered_selection'] if r['number'] in period['numbers']]
                 self.assertEqual(z['hit_ids'], winning_ids)
                 self.assertEqual(z['hit_count'], len(winning_ids))
                 if len(winning_ids) >= 3:
@@ -115,6 +125,36 @@ process.stdout.write(JSON.stringify(i.targets.map(t=>replay(i.history,t).ranking
         self.assertEqual(len(csv_rows), len(self.data['hits']))
         for row, record in zip(csv_rows, self.data['hits'], strict=True):
             self.assertEqual(row['命中原編號'], ' '.join(map(str, record['hit_ids'])))
+
+    def test_lower_watermark_counts_and_matching_upper_balls(self):
+        if self.game != '539':
+            return
+        for offset in (0, 153, 307):
+            period = self.data['periods'][offset]
+            target = len(self.history) - 1 - offset
+            counts = Counter()
+            for end in range(target - 308, target):
+                before = self.history[end - 18:end]
+                freq = Counter(n for r in before for n in r['numbers'])
+                gaps = {n: next((i for i,r in enumerate(before[::-1]) if n in r['numbers']),19) for n in range(1,40)}
+                ordered = sorted(gaps, key=lambda n: (-freq[n], -gaps[n], n))
+                counts.update(ordered.index(n) + 1 for n in self.history[end]['numbers'])
+            selected = sorted(range(1,40), key=lambda n: (-counts[n],n))[:11]
+            lower = period['panels'][1]
+            self.assertEqual([r['id'] for r in lower['numbered_selection']], selected)
+            self.assertEqual([r['frequency'] for r in lower['numbered_selection']], [counts[n] for n in selected])
+
+    def test_user_supplied_december_31_watermark_fixture(self):
+        if self.game != '539':
+            return
+        prior = [r for r in self.history if r['draw_date'] <= '2026-12-31'][-326:]
+        _, orders = panel_orders(prior)
+        expected_ids = [15,30,12,13,37,32,1,3,31,35,36]
+        expected_counts = [57,56,49,49,47,46,45,44,44,44,44]
+        self.assertEqual([r['rank'] for r in orders['6-down'][:11]], expected_ids)
+        self.assertEqual([r['frequency'] for r in orders['6-down'][:11]], expected_counts)
+        self.assertEqual([r['number'] for r in orders['6-down'][:11]],
+                         [orders['6-up'][i - 1]['number'] for i in expected_ids])
 
 
 if __name__ == '__main__':

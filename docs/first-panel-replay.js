@@ -12,7 +12,9 @@
       if(metadata.a4_308){
         api.validateCurrent(payload,metadata,balls);
         section.querySelector('[data-replay-body]').innerHTML=api.renderCurrent(metadata.a4_308);
-        status.textContent=`${metadata.a4_308.start_date}～${metadata.a4_308.end_date}，完整308期。直接計算開獎主號的頻次、漏期與順位；下列次數保留6上編號，由多到少排列。`;
+        status.textContent=metadata.a4_308.statistics.mode==='pre_draw_watermark_statistics'
+          ? `${metadata.a4_308.start_date}～${metadata.a4_308.end_date}，完整308期。逐期固定開獎前18期快照的原浮水印編號，累計當期獎號所在編號的次數；保留原編號，由多到少排列。`
+          : `${metadata.a4_308.start_date}～${metadata.a4_308.end_date}，完整308期。直接計算開獎主號的頻次、漏期與順位；下列次數保留6上編號，由多到少排列。`;
       }else{
         api.validate(payload,metadata,balls);
         section.querySelector('[data-replay-body]').innerHTML=api.render(payload);
@@ -60,13 +62,15 @@
     const frequency=numbers.slice().sort((a,b)=>counts[b]-counts[a]||gaps[b]-gaps[a]||a-b).map((n,i)=>({rank:i+1,number:n,frequency:counts[n],gap:gaps[n]}));
     const ordered=numbers.slice().sort((a,b)=>counts[b]-counts[a]||a-b).map((n,i)=>({rank:i+1,number:n,count:counts[n],gap:gaps[n]}));
     const original=metadata.ranking.map((r,i)=>({rank:i+1,number:r.number,score:r.score}));
-    if(JSON.stringify(p.frequency)!==JSON.stringify(frequency)||JSON.stringify(p.ranking)!==JSON.stringify(original)||JSON.stringify(p.counts)!==JSON.stringify(ordered)||JSON.stringify(p.statistics?.items)!==JSON.stringify(frequency)||JSON.stringify(metadata.whole_report_number_counts)!==JSON.stringify(ordered))fail();
+    const lower=p.statistics?.mode==='pre_draw_watermark_statistics'
+      ? data.statistics.items.map(item=>({...item,number:frequency[item.rank-1].number})) : frequency;
+    if(JSON.stringify(p.frequency)!==JSON.stringify(frequency)||JSON.stringify(p.ranking)!==JSON.stringify(original)||JSON.stringify(p.counts)!==JSON.stringify(ordered)||JSON.stringify(p.statistics?.items)!==JSON.stringify(lower)||JSON.stringify(metadata.whole_report_number_counts)!==JSON.stringify(ordered))fail();
     return p;
   }
   function render(data,current=false){
     const items=data.statistics.items;
     return `<div class="first-panel-count-scroll"><div class="first-panel-count-row" style="--replay-columns:${items.length}" role="list" aria-label="${current?'6下最新308期主號開出次數，保留6上編號':'308期各固定原編號的次數'}，由多到少排列">${items.map(item=>`<div class="first-panel-count-cell" data-stat-original-rank="${escape(item.rank)}" role="listitem" aria-label="${current?'6上編號':'原編號'}${escape(item.rank)}，${escape(item.frequency)}次"><span class="first-panel-count-watermark" aria-hidden="true">${escape(item.rank)}</span><span class="first-panel-count-value">${escape(item.frequency)}</span></div>`).join('')}</div></div>`;
   }
-  const renderCurrent=data=>render({statistics:data.statistics},true);
+  const renderCurrent=data=>render({statistics:data.statistics},data.statistics.mode!=='pre_draw_watermark_statistics');
   return {validate,render,validateCurrent,renderCurrent};
 });

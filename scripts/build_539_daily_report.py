@@ -25,15 +25,17 @@ ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
 parser.add_argument('--date',default=datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat())
 parser.add_argument('--target-date')
+parser.add_argument('--reuse-current-panels',action='store_true',help='Reuse verified non-A4 panels only when cutoff and report date match')
 args=parser.parse_args()
 report_date=date.fromisoformat(args.date)
 california=refresh_california(ROOT,report_date.isoformat())
 data=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/calculate_539_daily_report.cjs'),f'--date={report_date.isoformat()}'],cwd=ROOT,text=True,encoding='utf-8'))
 if data['cutoff']['draw_date']>report_date.isoformat():raise ValueError('Future dated source')
-a4_308=calculate_a4_308(data['draws'],data['cutoff'],balls=39,picks=5,adjacent_ranking=data['ranking'])
 first_panel_replay=replay_first_panel(data['draws'],data['cutoff'],ball_count=39,main_count=5)
 first_panel_308=summarize_first_panel_308(first_panel_replay)
 first_panel_replay['statistics']=first_panel_308
+a4_308=calculate_a4_308(data['draws'],data['cutoff'],balls=39,picks=5,
+                      adjacent_ranking=data['ranking'],lower_statistics=first_panel_308)
 previous_file=ROOT/'docs/reports/daily539/latest.json'
 previous_target=json.loads(previous_file.read_text(encoding='utf-8')).get('target_date') if previous_file.exists() else None
 target_date=date.fromisoformat(args.target_date) if args.target_date else choose_target_date(
@@ -41,7 +43,13 @@ target_date=date.fromisoformat(args.target_date) if args.target_date else choose
 groups=remaining_groups(data['draws'],target_date.isoformat(),data['cutoff']['draw_date'],offsets=(4,2,9,10),sunday_forward=True)
 union=sorted({n for g in groups for n in g['numbers']})
 figure=figure_nine(data['ranking'])
-report_tables=calculate_blank_summaries(ROOT, include_ai=True)
+if args.reuse_current_panels:
+ cached=json.loads((ROOT/'docs/reports/daily539/latest.json').read_bytes())
+ if (cached['report_date']!=report_date.isoformat() or any(cached['cutoff'][k]!=data['cutoff'][k] for k in ('draw_no','draw_date','numbers'))):
+  raise ValueError('Cached panels must have the same verified cutoff and report date')
+ report_tables={'blank_summaries':cached['blank_summaries'],'ai_brief':cached['ai_brief_comparison']}
+else:
+ report_tables=calculate_blank_summaries(ROOT, include_ai=True)
 blank_summaries=report_tables['blank_summaries']
 ai_brief=report_tables['ai_brief']
 omissions=omission_groups(data['draws'],data['cutoff']['draw_date'])

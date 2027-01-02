@@ -35,7 +35,11 @@ def test_latest_308_actual_draws_and_all_printed_copies(folder, source, balls, p
     assert data['total_number_occurrences'] == sum(totals.values()) == 308 * picks
     assert data['frequency'] == [dict(rank=i + 1, number=n, frequency=totals[n], gap=gaps[n])
                                  for i, n in enumerate(frequency)]
-    assert data['frequency'] == data['statistics']['items']
+    if folder == 'daily539':
+        assert data['statistics']['mode'] == 'pre_draw_watermark_statistics'
+        assert data['statistics']['items'] == [dict(r, number=frequency[r['rank'] - 1]) for r in meta['first_panel_308']['items']]
+    else:
+        assert data['frequency'] == data['statistics']['items']
     assert data['ranking_mode'] == 'original_adjacent_score'
     assert data['ranking_windows'] == [20, 50, 100, 200]
     assert data['ranking'] == [dict(rank=i + 1, number=r['number'], score=r['score'])
@@ -52,8 +56,9 @@ def test_latest_308_actual_draws_and_all_printed_copies(folder, source, balls, p
         for panel, part in ((6, 'Upper'), (6, 'Lower'), (7, 'Whole'), (8, 'Rank')):
             labels = [r for r in marks if (r['panel'], r['part'], r['field']) ==
                       (panel, part, 'Index')]
-            assert [printed_value(r) for r in labels] == list(range(1, balls + 1))
-            assert [r['rank'] for r in labels] == list(range(1, balls + 1))
+            expected_ids = [r['rank'] for r in data['statistics']['items']] if (panel, part) == (6, 'Lower') else list(range(1, balls + 1))
+            assert [printed_value(r) for r in labels] == expected_ids
+            assert [r['rank'] for r in labels] == expected_ids
             assert all(r['size'] == (6.8 if panel == 6 else 6.24) for r in labels)
         upper = [r for r in marks if (r['panel'], r['part'], r['field']) == (6, 'Upper', 'Number')]
         rank8 = [r for r in marks if (r['panel'], r['field']) == (8, 'Number')]

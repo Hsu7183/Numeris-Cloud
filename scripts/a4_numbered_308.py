@@ -6,7 +6,7 @@ import json
 import re
 
 
-def calculate(draws, cutoff, *, balls, picks, adjacent_ranking):
+def calculate(draws, cutoff, *, balls, picks, adjacent_ranking, lower_statistics=None):
     rows = sorted((r for r in draws if r['draw_date'] <= cutoff['draw_date']),
                   key=lambda r: (r['draw_date'], r['draw_no']), reverse=True)[:308]
     if (len(rows) != 308 or len({r['draw_no'] for r in rows}) != 308
@@ -30,6 +30,20 @@ def calculate(draws, cutoff, *, balls, picks, adjacent_ranking):
     ranking = [dict(rank=i + 1, number=r['number'], score=r['score'])
                for i, r in enumerate(adjacent_ranking)]
     source = [{k: r[k] for k in ('draw_no', 'draw_date', 'numbers')} for r in rows]
+    statistics = dict(mode='latest_308_ball_frequency', order='frequency_desc_upper_rank_asc',
+                      items=[r.copy() for r in frequency])
+    if lower_statistics is not None:
+        items = lower_statistics['items']
+        if (lower_statistics.get('mode') != 'pre_draw_watermark_statistics'
+                or lower_statistics.get('draw_count') != 308
+                or lower_statistics.get('latest_draw_no') != rows[0]['draw_no']
+                or lower_statistics.get('ball_count') != balls
+                or lower_statistics.get('main_number_count') != picks
+                or {r['rank'] for r in items} != set(range(1, balls + 1))
+                or sum(r['frequency'] for r in items) != 308 * picks
+                or items != sorted(items, key=lambda r: (-r['frequency'], r['rank']))):
+            raise ValueError('6-lower original watermark statistics do not match the cutoff')
+        statistics = {**lower_statistics, 'items': [dict(r, number=frequency[r['rank'] - 1]['number']) for r in items]}
     return dict(mode='latest_308_actual_draws', draw_count=308, window=308,
                 ball_count=balls, main_number_count=picks, special_number_included=False,
                 start_date=rows[-1]['draw_date'], end_date=rows[0]['draw_date'],
@@ -38,9 +52,7 @@ def calculate(draws, cutoff, *, balls, picks, adjacent_ranking):
                 frequency_order='frequency_desc_gap_desc_ball_asc',
                 count_order='frequency_desc_ball_asc', frequency=frequency, counts=count_order,
                 ranking_mode='original_adjacent_score', ranking_windows=[20, 50, 100, 200], ranking=ranking,
-                statistics=dict(mode='latest_308_ball_frequency',
-                                order='frequency_desc_upper_rank_asc',
-                                items=[r.copy() for r in frequency]))
+                statistics=statistics)
 
 
 @contextmanager
@@ -80,7 +92,10 @@ def draw_top(c, height, width, data, *, txt, rect, line, score_style):
     rect(sx, sy, sw, 66, '#ffffff', '#000000')
     section_mark(c, height, 6, sx + 5, sy + 11)
     txt(sx + 21, sy + 8, '最後一窗快照｜最新308期頻漏｜' + data['start_date'] + '～' + data['end_date'], 8, '#000000', 'left')
-    txt(sx + sw - 5, sy + 8, '只計開獎主號｜上頻漏、下開出次數', 6.5, '#000000', 'right')
+    note = ('只計主號｜6下依原浮水印編號累計'
+            if data['statistics']['mode'] == 'pre_draw_watermark_statistics'
+            else '只計開獎主號｜上頻漏、下開出次數')
+    txt(sx + sw - 5, sy + 8, note, 6.5, '#000000', 'right')
     line(sx, sy + 16, sx + sw, sy + 16)
     line(sx, sy + 53, sx + sw, sy + 53)
     line(start, sy + 16, start, sy + 66)

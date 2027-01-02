@@ -39,6 +39,11 @@ for(const [game,source,balls,picks] of [['daily539','539-workbench.json',39,5],[
     const current=view.renderCurrent(meta.a4_308);
     assert.equal((current.match(/class="first-panel-count-row"/g)||[]).length,1);
     assert.deepEqual([...current.matchAll(/class="first-panel-count-value">(\d+)<\/span>/g)].map(x=>Number(x[1])),meta.a4_308.statistics.items.map(x=>x.frequency));
+    assert.deepEqual([...current.matchAll(/data-stat-original-rank="(\d+)"/g)].map(x=>Number(x[1])),meta.a4_308.statistics.items.map(x=>x.rank));
+    if(game==='daily539'){
+      assert.equal(meta.a4_308.statistics.mode,'pre_draw_watermark_statistics');
+      assert.deepEqual(meta.a4_308.statistics.items.map(({rank,frequency})=>({rank,frequency})),data.statistics.items.map(({rank,frequency})=>({rank,frequency})));
+    }
     assert.equal(meta.a4_308.ranking_mode,'original_adjacent_score');
     const bad=structuredClone(meta);bad.a4_308.frequency[0].frequency++;
     assert.throws(()=>view.validateCurrent(data,bad,balls));
