@@ -249,7 +249,7 @@ def render(data, panel_data=None):
     simulation_note = ('15期模擬，種子1120715，以115/12/12為基準日逐日增加，早於基準日固定1120715' if game == '539'
                        else '18期模擬，以前一期開獎日期為種子日期；種子為1120715加上該日期與115/12/12的日數差')
     panel_section = panel_link = ''
-    if game == '539' and panel_data is not None:
+    if panel_data is not None:
         from scripts.build_539_panel_hits import render_fragment
         panel_section = render_fragment(panel_data)
         panel_link = '<a href="#panel-replay">6上／6下／7／8區統計 ↓</a>'
@@ -280,7 +280,7 @@ def render(data, panel_data=None):
 <p>模擬區沿用目前規則：{simulation_note}；相同日期重算得到相同選號。前420期歷史資料供每期計算暖機，統計結果只計最新308期。{special_note}</p>
 <p>下載的JSON保留308期各區完整選號、欄位編號、命中數、統計次數及資料截止日。這是依現行規則回推的歷史試算。</p></details>
 {panel_section}<footer>本機資料截至 {roc(data['latest']['draw_date'])}・{data['latest']['draw_no']} 期。{'五區' if game == '539' else ''}共308期、1,540區次，依開獎前資料回推。</footer></main>
-<script src="539-five-group-hits.js?v={4 if game == '539' else 3}"></script></body></html>'''
+<script src="539-five-group-hits.js?v=4"></script></body></html>'''
 
 
 def render_csv(data):
@@ -296,10 +296,8 @@ def render_csv(data):
 
 def main(game='539'):
     data = build_data(game=game)
-    panel_data = None
-    if game == '539':
-        from scripts.build_539_panel_hits import build_data as build_panels
-        panel_data = build_panels(ROOT)
+    from scripts.build_539_panel_hits import build_data as build_panels
+    panel_data = build_panels(ROOT, game=game)
     folder = ROOT / 'docs/data'
     folder.mkdir(parents=True, exist_ok=True)
     outputs = {
@@ -309,8 +307,8 @@ def main(game='539'):
     }
     if panel_data is not None:
         from scripts.build_539_panel_hits import render_csv as panel_csv
-        outputs[folder / '539-panel-hits.json'] = json.dumps(panel_data, ensure_ascii=False, separators=(',', ':')) + '\n'
-        outputs[folder / '539-panel-hits.csv'] = '\ufeff' + panel_csv(panel_data)
+        outputs[folder / f'{game}-panel-hits.json'] = json.dumps(panel_data, ensure_ascii=False, separators=(',', ':')) + '\n'
+        outputs[folder / f'{game}-panel-hits.csv'] = '\ufeff' + panel_csv(panel_data)
     for path, content in outputs.items():
         pending = path.with_suffix(path.suffix + '.tmp')
         pending.write_text(content, encoding='utf-8', newline='')

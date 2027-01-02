@@ -24,7 +24,7 @@ DATA = ('daily539.json', '539-workbench.json', '539-aibrief.json', '539-aibrief-
         '649-aibrief.json', '649-aibrief-status.json', '649-best-eight.json',
         '649-combined.json', 'california-daily.json', '539-five-group-hits.json',
         '539-five-group-hits.csv', '649-five-group-hits.json', '649-five-group-hits.csv',
-        '539-panel-hits.json', '539-panel-hits.csv')
+        '539-panel-hits.json', '539-panel-hits.csv', '649-panel-hits.json', '649-panel-hits.csv')
 REPORTS = ('latest.pdf', 'latest.png', 'latest.json', 'first-panel-replay.json', 'archive.json',
            'trends/latest-with-trends.pdf', 'trends/latest.json', 'trends/rank-snapshots.json',
            'trends/selection-history.json', 'trends/frequency.pdf', 'trends/frequency.png',
