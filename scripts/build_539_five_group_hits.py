@@ -200,7 +200,7 @@ def balls(numbers, hits=(), *, numbered=False):
                     ('</span>' if numbered else '') for i, n in enumerate(numbers, 1))
 
 
-def render(data):
+def render(data, panel_data=None):
     game = data['game']
     config = GAMES[game]
     names = zone_names(game)
@@ -248,11 +248,16 @@ def render(data):
         for i, p in enumerate(selection['ranking'], 1))
     simulation_note = ('15期模擬，種子1120715，以115/12/12為基準日逐日增加，早於基準日固定1120715' if game == '539'
                        else '18期模擬，以前一期開獎日期為種子日期；種子為1120715加上該日期與115/12/12的日數差')
+    panel_section = panel_link = ''
+    if game == '539' and panel_data is not None:
+        from scripts.build_539_panel_hits import render_fragment
+        panel_section = render_fragment(panel_data)
+        panel_link = '<a href="#panel-replay">6上／6下／7／8區統計 ↓</a>'
     return f'''<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{config['name']}｜308期五區回推・中3碼以上</title><link rel="stylesheet" href="539-five-group-hits.css?v=3"></head><body><main>
 <header><nav><a href="index.html">← 首頁</a><a href="{a4}">A4總表</a><a href="{trends}">五區對照表</a><a href="{other}-five-group-hits.html">{GAMES[other]['name']}回推統計</a><a href="data/{game}-five-group-hits.csv" download>下載命中CSV</a><a href="data/{game}-five-group-hits.json" download>完整308期資料</a></nav>
-<p class="eyebrow">{'DAILY 539' if game == '539' else 'LOTTO 6/49'} · FIVE ZONES</p><h1>{config['name']}最新308期・五區逐期回推</h1><p class="subtitle">中{hit_label}碼紀錄與編號次數</p>
+{panel_link}<p class="eyebrow">{'DAILY 539' if game == '539' else 'LOTTO 6/49'} · FIVE ZONES</p><h1>{config['name']}最新308期・五區逐期回推</h1><p class="subtitle">中{hit_label}碼紀錄與編號次數</p>
 <p>{roc(data['oldest']['draw_date'])} — {roc(data['latest']['draw_date'])}　｜　最新 {data['latest']['draw_no']} 期</p>
 <p class="muted">全部308期統一依現行五區規則回推。每期先用開獎前資料選號，再核對當期獎號；各區分開計算。{special_note}</p></header>
 <div class="metrics"><div class="metric"><span>{summary['hit_records']}</span><label>中3碼以上紀錄・{summary['hit_draws']}個不同期別</label></div>
@@ -274,8 +279,8 @@ def render(data):
 <p>第3區星號及第5區每日圖形：依前200期相鄰分數排名計算。第4區最後遺漏：以前一期截止的漏期排名取{config['omissions']}碼，依漏期多到少、同漏期按球號排列。</p>
 <p>模擬區沿用目前規則：{simulation_note}；相同日期重算得到相同選號。前420期歷史資料供每期計算暖機，統計結果只計最新308期。{special_note}</p>
 <p>下載的JSON保留308期各區完整選號、欄位編號、命中數、統計次數及資料截止日。這是依現行規則回推的歷史試算。</p></details>
-<footer>本機資料截至 {roc(data['latest']['draw_date'])}・{data['latest']['draw_no']} 期。共308期、1,540區次，依開獎前資料回推。</footer></main>
-<script src="539-five-group-hits.js?v=3"></script></body></html>'''
+{panel_section}<footer>本機資料截至 {roc(data['latest']['draw_date'])}・{data['latest']['draw_no']} 期。{'五區' if game == '539' else ''}共308期、1,540區次，依開獎前資料回推。</footer></main>
+<script src="539-five-group-hits.js?v={4 if game == '539' else 3}"></script></body></html>'''
 
 
 def render_csv(data):
@@ -291,13 +296,21 @@ def render_csv(data):
 
 def main(game='539'):
     data = build_data(game=game)
+    panel_data = None
+    if game == '539':
+        from scripts.build_539_panel_hits import build_data as build_panels
+        panel_data = build_panels(ROOT)
     folder = ROOT / 'docs/data'
     folder.mkdir(parents=True, exist_ok=True)
     outputs = {
         folder / f'{game}-five-group-hits.json': json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n',
         folder / f'{game}-five-group-hits.csv': '\ufeff' + render_csv(data),
-        ROOT / f'docs/{game}-five-group-hits.html': render(data),
+        ROOT / f'docs/{game}-five-group-hits.html': render(data, panel_data),
     }
+    if panel_data is not None:
+        from scripts.build_539_panel_hits import render_csv as panel_csv
+        outputs[folder / '539-panel-hits.json'] = json.dumps(panel_data, ensure_ascii=False, separators=(',', ':')) + '\n'
+        outputs[folder / '539-panel-hits.csv'] = '\ufeff' + panel_csv(panel_data)
     for path, content in outputs.items():
         pending = path.with_suffix(path.suffix + '.tmp')
         pending.write_text(content, encoding='utf-8', newline='')

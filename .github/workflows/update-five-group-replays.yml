@@ -10,6 +10,9 @@ on:
       - "docs/data/lotto649.json"
       - "docs/data/649-history.json"
       - "scripts/build_539_five_group_hits.py"
+      - "scripts/build_539_panel_hits.py"
+      - "scripts/a4_numbered_308.py"
+      - "scripts/backtest_539_adjacent.py"
       - "scripts/build_649_five_group_hits.py"
       - "scripts/replay_539_five_groups.cjs"
       - "scripts/replay_649_five_groups.cjs"
@@ -42,7 +45,7 @@ jobs:
         run: |
           python -m scripts.build_539_five_group_hits
           python -m scripts.build_649_five_group_hits
-          python -m unittest tests.unit.test_539_five_group_hits tests.unit.test_649_five_group_hits -v
+          python -m unittest tests.unit.test_539_five_group_hits tests.unit.test_649_five_group_hits tests.unit.test_539_panel_hits -v
       - name: 儲存兩款回推頁與資料
         run: |
           git config user.name "github-actions[bot]"
@@ -50,6 +53,7 @@ jobs:
           git add -- docs/539-five-group-hits.html docs/649-five-group-hits.html
           git add -- docs/data/539-five-group-hits.json docs/data/539-five-group-hits.csv
           git add -- docs/data/649-five-group-hits.json docs/data/649-five-group-hits.csv
+          git add -- docs/data/539-panel-hits.json docs/data/539-panel-hits.csv
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): refresh five-zone replays and qualified-position selections"
             git pull --rebase origin main

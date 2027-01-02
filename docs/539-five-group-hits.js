@@ -1,8 +1,11 @@
 'use strict';
-const zone = document.getElementById('zone');
-const hitCount = document.getElementById('hit-count');
-const search = document.getElementById('search');
-const rows = [...document.querySelectorAll('#hit-rows tr')];
+function setupHitFilter(prefix = '') {
+const get = id => document.getElementById(prefix + id);
+const zone = get('zone');
+const hitCount = get('hit-count');
+const search = get('search');
+if (!zone || !hitCount || !search) return;
+const rows = [...get('hit-rows').querySelectorAll('tr')];
 function filter() {
   let count = 0;
   const query = search.value.trim().toLowerCase();
@@ -12,11 +15,14 @@ function filter() {
       (query && !row.textContent.toLowerCase().includes(query)));
     if (!row.hidden) count++;
   }
-  document.getElementById('visible-count').textContent = `顯示 ${count} / ${rows.length} 筆`;
-  document.getElementById('empty').hidden = count > 0;
+  get('visible-count').textContent = `顯示 ${count} / ${rows.length} 筆`;
+  get('empty').hidden = count > 0;
 }
 for (const control of [zone, hitCount, search]) control.addEventListener('input', filter);
-document.getElementById('reset').addEventListener('click', () => {
+get('reset').addEventListener('click', () => {
   zone.value = ''; hitCount.value = ''; search.value = ''; filter();
 });
 filter();
+}
+setupHitFilter();
+setupHitFilter('panel-');
