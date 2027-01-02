@@ -32,7 +32,7 @@ def panel_orders(prior, game='539'):
     if len(prior) < SIZE:
         raise ValueError('Each replay requires 308 preceding actual draws')
     config = GAMES[game]
-    lower = watermark_statistics(prior, prior[-1], ball_count=39, main_count=5) if game == '539' else None
+    lower = watermark_statistics(prior, prior[-1], ball_count=config['balls'], main_count=config['picks'])
     data = calculate(prior, prior[-1], balls=config['balls'], picks=config['picks'],
                      adjacent_ranking=rank(prior[-200:], ball_count=config['balls']), lower_statistics=lower)
     orders = {key: (data['statistics']['items'] if field == 'statistics' else data[field])
@@ -40,11 +40,11 @@ def panel_orders(prior, game='539'):
     return data, orders
 
 
-def statistics(periods, key, label, width, picks=5, original_indices=False):
+def statistics(periods, key, label, width, picks=5, original_indices=False, ball_count=39):
     rows = [next(z for z in p['panels'] if z['zone'] == key) for p in periods]
     counts = Counter(r['hit_count'] for r in rows)
     positions = []
-    for slot in range(1, (39 if original_indices else width) + 1):
+    for slot in range(1, (ball_count if original_indices else width) + 1):
         by_level = {str(n): sum(r['hit_count'] == n and slot in r['hit_ids'] for r in rows)
                     for n in range(picks, 2, -1)}
         selected_draws = sum(any(i['id'] == slot for i in r['numbered_selection']) for r in rows)
@@ -59,7 +59,7 @@ def build_data(root=ROOT, history=None, game='539'):
     config, specs = GAMES[game], game_specs(game)
     levels = list(range(config['picks'], 2, -1))
     history = read_history(root, game) if history is None else history
-    warmup = 18 if game == '539' else 0
+    warmup = 18
     if len(history) < SIZE * 2 + warmup:
         raise ValueError('Insufficient historical draws for 308 fully warmed-up replays')
     if history != sorted(history, key=lambda r: (r['draw_date'], r['draw_no'])):
@@ -95,23 +95,21 @@ def build_data(root=ROOT, history=None, game='539'):
     _, current_orders = panel_orders(history[-SIZE - warmup:], game)
     current = [{'zone': key, 'label': label, 'numbers': [r['number'] for r in current_orders[key][:width]]}
                for key, label, _, width in specs]
-    if game == '539':
-        current[1]['original_ids'] = [r['rank'] for r in current_orders['6-down'][:specs[1][3]]]
-        current[1]['frequencies'] = [r['frequency'] for r in current_orders['6-down'][:specs[1][3]]]
+    current[1]['original_ids'] = [r['rank'] for r in current_orders['6-down'][:specs[1][3]]]
+    current[1]['frequencies'] = [r['frequency'] for r in current_orders['6-down'][:specs[1][3]]]
     source = history[-(SIZE * 2 + warmup):]
     result = {'schema_version': 1, 'game': game, 'window': SIZE, 'minimum_hits': 3,
               'latest': history[-1], 'oldest': history[start],
               'mode': 'pre_draw_308_replay', 'source_sha256': sha256(json.dumps(source, sort_keys=True).encode()).hexdigest(),
               'rules': {'6-up': f'308 draws: frequency desc, gap desc, ball asc; first {specs[0][3]}',
-                        '6-down': (f'308 preceding draws of original pre-draw 18-window watermark hits; first {specs[1][3]} original IDs mapped to matching 6-upper positions'
-                                   if game == '539' else f'6-lower original indices/underlying balls; first {specs[1][3]}'),
+                        '6-down': f'308 preceding draws of original pre-draw 18-window watermark hits; first {specs[1][3]} original IDs mapped to matching 6-upper positions',
                         '7': f'308 draws: frequency desc, ball asc; first {specs[2][3]}',
                         '8': f'original adjacent scores over 20/50/100/200 preceding draws; first {specs[3][3]}',
                         'qualified_position_points': 'One per winning slot only in exact ' + '/'.join(str(n) for n in reversed(levels)) + '-hit records'},
               'summary': {'draw_count': SIZE, 'panel_checks': SIZE * len(specs),
                           'hit_records': len(records), 'hit_draws': len({r['draw_no'] for r in records}),
                           'counts': {str(n): counts[n] for n in levels}},
-              'panel_statistics': [statistics(periods, key, label, width, config['picks'], game == '539' and key == '6-down') for key, label, _, width in specs],
+              'panel_statistics': [statistics(periods, key, label, width, config['picks'], key == '6-down', config['balls']) for key, label, _, width in specs],
               'current_panels': current, 'hits': records, 'periods': periods}
     validate(result)
     return result
@@ -156,8 +154,7 @@ def render_fragment(data):
     levels = list(range(config['picks'], 2, -1))
     hit_label = '、'.join(str(n) for n in reversed(levels))
     special_note = '只計6個主號，特別號另列且不計命中。' if game == '649' else ''
-    lower_note = ('6下先依308期原浮水印編號次數取左側編號，再到當期6上同編號的位置取對應球號；浮水印保留原編號。'
-                  if game == '539' else '6上、6下沿用總表原編號對應的球號，依現行總表規則兩列排序相同，各自分列。')
+    lower_note = '6下先依308期原浮水印編號次數取左側編號，再到當期6上同編號的位置取對應球號；浮水印保留原編號。'
     totals, positions = [], []
     for s in data['panel_statistics']:
         totals.append(f'<tr><th>{s["label"]}</th><td>左起{s["selected_numbers"]}碼</td>' +

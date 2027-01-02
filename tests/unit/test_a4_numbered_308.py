@@ -35,11 +35,8 @@ def test_latest_308_actual_draws_and_all_printed_copies(folder, source, balls, p
     assert data['total_number_occurrences'] == sum(totals.values()) == 308 * picks
     assert data['frequency'] == [dict(rank=i + 1, number=n, frequency=totals[n], gap=gaps[n])
                                  for i, n in enumerate(frequency)]
-    if folder == 'daily539':
-        assert data['statistics']['mode'] == 'pre_draw_watermark_statistics'
-        assert data['statistics']['items'] == [dict(r, number=frequency[r['rank'] - 1]) for r in meta['first_panel_308']['items']]
-    else:
-        assert data['frequency'] == data['statistics']['items']
+    assert data['statistics']['mode'] == 'pre_draw_watermark_statistics'
+    assert data['statistics']['items'] == [dict(r, number=frequency[r['rank'] - 1]) for r in meta['first_panel_308']['items']]
     assert data['ranking_mode'] == 'original_adjacent_score'
     assert data['ranking_windows'] == [20, 50, 100, 200]
     assert data['ranking'] == [dict(rank=i + 1, number=r['number'], score=r['score'])

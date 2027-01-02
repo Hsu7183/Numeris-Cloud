@@ -39,16 +39,14 @@ class PanelHitsTest(unittest.TestCase):
             self.assertEqual(period['panels'][2]['numbers'], expected_7)
             lower = period['panels'][1]
             self.assertEqual(lower['numbers'], [full_upper[r['id'] - 1] for r in lower['numbered_selection']])
-            if self.game == '649':
-                self.assertEqual(lower['numbers'], expected_6)
             self.assertLess(period['source_cutoff'], period['draw_date'])
             self.assertEqual(period['source_window']['start_date'], prior[-1]['draw_date'])
             for z, spec in zip(period['panels'], self.specs, strict=True):
                 self.assertEqual((z['zone'], len(z['numbers'])), (spec[0], spec[3]))
                 ids = [r['id'] for r in z['numbered_selection']]
-                if self.game == '539' and z['zone'] == '6-down':
+                if z['zone'] == '6-down':
                     self.assertEqual(len(set(ids)), spec[3])
-                    self.assertTrue(all(1 <= n <= 39 for n in ids))
+                    self.assertTrue(all(1 <= n <= self.config['balls'] for n in ids))
                 else:
                     self.assertEqual(ids, list(range(1, spec[3] + 1)))
 
@@ -127,8 +125,6 @@ process.stdout.write(JSON.stringify(i.targets.map(t=>replay(i.history,t).ranking
             self.assertEqual(row['命中原編號'], ' '.join(map(str, record['hit_ids'])))
 
     def test_lower_watermark_counts_and_matching_upper_balls(self):
-        if self.game != '539':
-            return
         for offset in (0, 153, 307):
             period = self.data['periods'][offset]
             target = len(self.history) - 1 - offset
@@ -136,10 +132,10 @@ process.stdout.write(JSON.stringify(i.targets.map(t=>replay(i.history,t).ranking
             for end in range(target - 308, target):
                 before = self.history[end - 18:end]
                 freq = Counter(n for r in before for n in r['numbers'])
-                gaps = {n: next((i for i,r in enumerate(before[::-1]) if n in r['numbers']),19) for n in range(1,40)}
+                gaps = {n: next((i for i,r in enumerate(before[::-1]) if n in r['numbers']),19) for n in range(1,self.config['balls']+1)}
                 ordered = sorted(gaps, key=lambda n: (-freq[n], -gaps[n], n))
                 counts.update(ordered.index(n) + 1 for n in self.history[end]['numbers'])
-            selected = sorted(range(1,40), key=lambda n: (-counts[n],n))[:11]
+            selected = sorted(range(1,self.config['balls']+1), key=lambda n: (-counts[n],n))[:self.specs[1][3]]
             lower = period['panels'][1]
             self.assertEqual([r['id'] for r in lower['numbered_selection']], selected)
             self.assertEqual([r['frequency'] for r in lower['numbered_selection']], [counts[n] for n in selected])

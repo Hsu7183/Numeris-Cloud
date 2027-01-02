@@ -148,7 +148,7 @@ def verify(root):
             from scripts.a4_numbered_308 import calculate as direct_308, verify_pdf
             direct = direct_308(history, metadata['cutoff'], balls=ball_count, picks=main_count,
                                 adjacent_ranking=metadata['ranking'],
-                                lower_statistics=stats if ball_count == 39 else None)
+                                lower_statistics=stats)
             if metadata['a4_308'] != direct or metadata['whole_report_number_counts'] != direct['counts']:
                 raise ValueError(f'{title} 第6、7區308期統計或第8區原相鄰排名不符')
             verify_pdf(PdfReader(directory / 'latest.pdf').pages[0], direct)

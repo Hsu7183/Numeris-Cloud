@@ -618,7 +618,7 @@
       "star": 5
     }
   ],
-  "generated_at": "2027-01-02T14:55:47.874934+08:00",
+  "generated_at": "2027-01-02T15:05:26.363004+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -1541,302 +1541,363 @@
       }
     ],
     "statistics": {
-      "mode": "latest_308_ball_frequency",
-      "order": "frequency_desc_upper_rank_asc",
+      "mode": "pre_draw_watermark_statistics",
+      "draw_count": 308,
+      "start_date": "2024-04-30",
+      "end_date": "2027-01-01",
+      "latest_draw_no": "116000001",
+      "window": 18,
+      "ball_count": 49,
+      "main_number_count": 6,
+      "special_number_included": false,
+      "source_sha256": "559d80c455254861728fce7045bc2a8ed74693cf5ce9e6ba1f6c89a297c397a3",
+      "total_number_occurrences": 1848,
+      "order": "frequency_desc_original_rank_asc",
+      "frequency_definition": "逐期先固定開獎前的第一格編號，再以當期獎號累計各原編號出現次數。",
+      "gap_definition": "原編號目前連續未出現期數，最新期有出現為0；全窗未出現則標≥統計期數。",
       "items": [
         {
-          "rank": 1,
-          "number": 25,
-          "frequency": 56,
-          "gap": 6
-        },
-        {
-          "rank": 2,
-          "number": 35,
-          "frequency": 48,
-          "gap": 8
-        },
-        {
-          "rank": 3,
-          "number": 26,
-          "frequency": 46,
-          "gap": 4
-        },
-        {
-          "rank": 4,
-          "number": 33,
-          "frequency": 46,
-          "gap": 3
-        },
-        {
-          "rank": 5,
-          "number": 15,
-          "frequency": 44,
-          "gap": 13
-        },
-        {
-          "rank": 6,
-          "number": 39,
-          "frequency": 44,
-          "gap": 6
-        },
-        {
-          "rank": 7,
-          "number": 40,
-          "frequency": 44,
-          "gap": 4
-        },
-        {
-          "rank": 8,
-          "number": 49,
-          "frequency": 44,
-          "gap": 4
-        },
-        {
-          "rank": 9,
-          "number": 11,
-          "frequency": 44,
-          "gap": 1
-        },
-        {
-          "rank": 10,
-          "number": 7,
-          "frequency": 43,
-          "gap": 2
-        },
-        {
-          "rank": 11,
-          "number": 13,
-          "frequency": 43,
-          "gap": 2
-        },
-        {
-          "rank": 12,
-          "number": 48,
-          "frequency": 43,
-          "gap": 0
-        },
-        {
-          "rank": 13,
-          "number": 12,
-          "frequency": 42,
-          "gap": 7
-        },
-        {
-          "rank": 14,
-          "number": 20,
-          "frequency": 42,
-          "gap": 2
-        },
-        {
-          "rank": 15,
-          "number": 6,
-          "frequency": 42,
-          "gap": 1
-        },
-        {
-          "rank": 16,
-          "number": 29,
-          "frequency": 41,
-          "gap": 17
-        },
-        {
-          "rank": 17,
-          "number": 47,
-          "frequency": 41,
-          "gap": 1
-        },
-        {
-          "rank": 18,
-          "number": 41,
-          "frequency": 40,
-          "gap": 15
-        },
-        {
-          "rank": 19,
-          "number": 14,
-          "frequency": 40,
-          "gap": 1
-        },
-        {
-          "rank": 20,
-          "number": 2,
-          "frequency": 39,
-          "gap": 12
-        },
-        {
-          "rank": 21,
-          "number": 18,
-          "frequency": 39,
-          "gap": 8
-        },
-        {
-          "rank": 22,
-          "number": 24,
-          "frequency": 38,
-          "gap": 11
-        },
-        {
-          "rank": 23,
-          "number": 5,
-          "frequency": 37,
-          "gap": 16
-        },
-        {
-          "rank": 24,
-          "number": 10,
-          "frequency": 37,
-          "gap": 3
-        },
-        {
-          "rank": 25,
-          "number": 4,
-          "frequency": 37,
-          "gap": 0
-        },
-        {
-          "rank": 26,
-          "number": 19,
-          "frequency": 37,
-          "gap": 0
-        },
-        {
-          "rank": 27,
-          "number": 36,
-          "frequency": 37,
-          "gap": 0
-        },
-        {
-          "rank": 28,
-          "number": 22,
-          "frequency": 36,
-          "gap": 18
-        },
-        {
           "rank": 29,
-          "number": 16,
-          "frequency": 36,
-          "gap": 12
-        },
-        {
-          "rank": 30,
-          "number": 23,
-          "frequency": 36,
-          "gap": 11
-        },
-        {
-          "rank": 31,
-          "number": 45,
-          "frequency": 36,
-          "gap": 5
-        },
-        {
-          "rank": 32,
-          "number": 8,
-          "frequency": 36,
-          "gap": 4
-        },
-        {
-          "rank": 33,
-          "number": 32,
-          "frequency": 36,
-          "gap": 2
-        },
-        {
-          "rank": 34,
-          "number": 37,
-          "frequency": 36,
-          "gap": 1
-        },
-        {
-          "rank": 35,
-          "number": 38,
-          "frequency": 35,
-          "gap": 12
-        },
-        {
-          "rank": 36,
-          "number": 46,
-          "frequency": 34,
-          "gap": 14
-        },
-        {
-          "rank": 37,
-          "number": 30,
-          "frequency": 34,
-          "gap": 3
-        },
-        {
-          "rank": 38,
-          "number": 27,
-          "frequency": 33,
-          "gap": 8
-        },
-        {
-          "rank": 39,
-          "number": 43,
-          "frequency": 33,
-          "gap": 2
-        },
-        {
-          "rank": 40,
-          "number": 34,
-          "frequency": 33,
-          "gap": 0
-        },
-        {
-          "rank": 41,
-          "number": 17,
-          "frequency": 32,
-          "gap": 3
-        },
-        {
-          "rank": 42,
-          "number": 3,
-          "frequency": 31,
-          "gap": 5
-        },
-        {
-          "rank": 43,
-          "number": 28,
-          "frequency": 31,
-          "gap": 3
-        },
-        {
-          "rank": 44,
-          "number": 42,
-          "frequency": 31,
-          "gap": 0
+          "frequency": 49,
+          "gap": 1,
+          "gap_at_least": false,
+          "number": 16
         },
         {
           "rank": 45,
-          "number": 9,
-          "frequency": 30,
-          "gap": 2
+          "frequency": 46,
+          "gap": 7,
+          "gap_at_least": false,
+          "number": 9
         },
         {
-          "rank": 46,
-          "number": 1,
-          "frequency": 29,
-          "gap": 12
+          "rank": 20,
+          "frequency": 45,
+          "gap": 2,
+          "gap_at_least": false,
+          "number": 2
         },
         {
-          "rank": 47,
-          "number": 21,
-          "frequency": 29,
-          "gap": 6
+          "rank": 32,
+          "frequency": 45,
+          "gap": 5,
+          "gap_at_least": false,
+          "number": 8
         },
         {
-          "rank": 48,
-          "number": 31,
-          "frequency": 26,
-          "gap": 5
+          "rank": 41,
+          "frequency": 45,
+          "gap": 2,
+          "gap_at_least": false,
+          "number": 17
         },
         {
           "rank": 49,
-          "number": 44,
-          "frequency": 21,
-          "gap": 7
+          "frequency": 45,
+          "gap": 0,
+          "gap_at_least": false,
+          "number": 44
+        },
+        {
+          "rank": 33,
+          "frequency": 44,
+          "gap": 3,
+          "gap_at_least": false,
+          "number": 32
+        },
+        {
+          "rank": 36,
+          "frequency": 44,
+          "gap": 0,
+          "gap_at_least": false,
+          "number": 46
+        },
+        {
+          "rank": 38,
+          "frequency": 44,
+          "gap": 7,
+          "gap_at_least": false,
+          "number": 27
+        },
+        {
+          "rank": 46,
+          "frequency": 44,
+          "gap": 1,
+          "gap_at_least": false,
+          "number": 1
+        },
+        {
+          "rank": 9,
+          "frequency": 43,
+          "gap": 1,
+          "gap_at_least": false,
+          "number": 11
+        },
+        {
+          "rank": 31,
+          "frequency": 43,
+          "gap": 8,
+          "gap_at_least": false,
+          "number": 45
+        },
+        {
+          "rank": 1,
+          "frequency": 42,
+          "gap": 2,
+          "gap_at_least": false,
+          "number": 25
+        },
+        {
+          "rank": 6,
+          "frequency": 42,
+          "gap": 1,
+          "gap_at_least": false,
+          "number": 39
+        },
+        {
+          "rank": 27,
+          "frequency": 42,
+          "gap": 13,
+          "gap_at_least": false,
+          "number": 36
+        },
+        {
+          "rank": 22,
+          "frequency": 41,
+          "gap": 5,
+          "gap_at_least": false,
+          "number": 24
+        },
+        {
+          "rank": 48,
+          "frequency": 41,
+          "gap": 0,
+          "gap_at_least": false,
+          "number": 31
+        },
+        {
+          "rank": 7,
+          "frequency": 40,
+          "gap": 20,
+          "gap_at_least": false,
+          "number": 40
+        },
+        {
+          "rank": 25,
+          "frequency": 40,
+          "gap": 3,
+          "gap_at_least": false,
+          "number": 4
+        },
+        {
+          "rank": 21,
+          "frequency": 39,
+          "gap": 22,
+          "gap_at_least": false,
+          "number": 18
+        },
+        {
+          "rank": 3,
+          "frequency": 38,
+          "gap": 5,
+          "gap_at_least": false,
+          "number": 26
+        },
+        {
+          "rank": 17,
+          "frequency": 38,
+          "gap": 1,
+          "gap_at_least": false,
+          "number": 47
+        },
+        {
+          "rank": 37,
+          "frequency": 38,
+          "gap": 6,
+          "gap_at_least": false,
+          "number": 30
+        },
+        {
+          "rank": 8,
+          "frequency": 37,
+          "gap": 13,
+          "gap_at_least": false,
+          "number": 49
+        },
+        {
+          "rank": 19,
+          "frequency": 37,
+          "gap": 21,
+          "gap_at_least": false,
+          "number": 14
+        },
+        {
+          "rank": 43,
+          "frequency": 37,
+          "gap": 15,
+          "gap_at_least": false,
+          "number": 28
+        },
+        {
+          "rank": 10,
+          "frequency": 36,
+          "gap": 0,
+          "gap_at_least": false,
+          "number": 7
+        },
+        {
+          "rank": 13,
+          "frequency": 36,
+          "gap": 10,
+          "gap_at_least": false,
+          "number": 12
+        },
+        {
+          "rank": 14,
+          "frequency": 36,
+          "gap": 23,
+          "gap_at_least": false,
+          "number": 20
+        },
+        {
+          "rank": 18,
+          "frequency": 36,
+          "gap": 17,
+          "gap_at_least": false,
+          "number": 41
+        },
+        {
+          "rank": 34,
+          "frequency": 36,
+          "gap": 9,
+          "gap_at_least": false,
+          "number": 37
+        },
+        {
+          "rank": 11,
+          "frequency": 35,
+          "gap": 0,
+          "gap_at_least": false,
+          "number": 13
+        },
+        {
+          "rank": 42,
+          "frequency": 35,
+          "gap": 7,
+          "gap_at_least": false,
+          "number": 3
+        },
+        {
+          "rank": 15,
+          "frequency": 34,
+          "gap": 15,
+          "gap_at_least": false,
+          "number": 6
+        },
+        {
+          "rank": 16,
+          "frequency": 34,
+          "gap": 4,
+          "gap_at_least": false,
+          "number": 29
+        },
+        {
+          "rank": 44,
+          "frequency": 34,
+          "gap": 9,
+          "gap_at_least": false,
+          "number": 42
+        },
+        {
+          "rank": 4,
+          "frequency": 33,
+          "gap": 4,
+          "gap_at_least": false,
+          "number": 33
+        },
+        {
+          "rank": 5,
+          "frequency": 33,
+          "gap": 14,
+          "gap_at_least": false,
+          "number": 15
+        },
+        {
+          "rank": 23,
+          "frequency": 33,
+          "gap": 1,
+          "gap_at_least": false,
+          "number": 5
+        },
+        {
+          "rank": 24,
+          "frequency": 33,
+          "gap": 10,
+          "gap_at_least": false,
+          "number": 10
+        },
+        {
+          "rank": 39,
+          "frequency": 33,
+          "gap": 2,
+          "gap_at_least": false,
+          "number": 43
+        },
+        {
+          "rank": 26,
+          "frequency": 32,
+          "gap": 9,
+          "gap_at_least": false,
+          "number": 19
+        },
+        {
+          "rank": 35,
+          "frequency": 32,
+          "gap": 15,
+          "gap_at_least": false,
+          "number": 38
+        },
+        {
+          "rank": 47,
+          "frequency": 32,
+          "gap": 3,
+          "gap_at_least": false,
+          "number": 21
+        },
+        {
+          "rank": 40,
+          "frequency": 31,
+          "gap": 10,
+          "gap_at_least": false,
+          "number": 34
+        },
+        {
+          "rank": 12,
+          "frequency": 30,
+          "gap": 2,
+          "gap_at_least": false,
+          "number": 48
+        },
+        {
+          "rank": 30,
+          "frequency": 29,
+          "gap": 16,
+          "gap_at_least": false,
+          "number": 23
+        },
+        {
+          "rank": 2,
+          "frequency": 28,
+          "gap": 0,
+          "gap_at_least": false,
+          "number": 35
+        },
+        {
+          "rank": 28,
+          "frequency": 28,
+          "gap": 2,
+          "gap_at_least": false,
+          "number": 22
         }
       ]
     }
