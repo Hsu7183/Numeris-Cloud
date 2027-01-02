@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 SITE = 'https://hsu7183.github.io/Numeris-Cloud/'
 REMOTE = 'https://github.com/Hsu7183/Numeris-Cloud.git'
-FRONTEND = ('index.html', 'daily539-report.html', 'daily649-report.html',
+FRONTEND = ('index.html', 'daily539-report.html', '539-blank-grids-print.html', 'daily649-report.html',
             'daily539-report.css', 'daily539-report.js', 'daily649-report.js',
             'first-panel-replay.js', '539-frequency-top8.html', '539-frequency-top8.css',
             '539-frequency-top8-core.js', '539-frequency-top8.js',
