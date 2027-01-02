@@ -1,9 +1,39 @@
 import unittest
 
-from scripts.daily539_report_data import remaining_groups, star_pairs, choose_target_date, figure_nine, omission_groups
+from scripts.daily539_report_data import remaining_groups, star_pairs, choose_target_date, figure_nine, omission_groups, previous_day_draw
 
 
 class DailyReportTests(unittest.TestCase):
+    def test_previous_day_uses_calendar_day_and_excludes_today(self):
+        previous = {'draw_date': '2027-01-01', 'draw_no': '116000001', 'numbers': [3, 5, 14, 19, 38]}
+        today = {'draw_date': '2027-01-02', 'draw_no': '116000002', 'numbers': [1, 2, 3, 4, 5]}
+        result = previous_day_draw([today, previous], '2027-01-02')
+        self.assertEqual(result['draw'], previous)
+        self.assertEqual(result['source_date'], '2027-01-01')
+        self.assertEqual(result['status'], 'available')
+
+    def test_previous_day_missing_result_is_not_replaced_with_an_older_draw(self):
+        older = {'draw_date': '2027-01-01', 'draw_no': '116000001', 'numbers': [3, 5, 14, 19, 38]}
+        result = previous_day_draw([older], '2027-01-03')
+        self.assertEqual(result['source_date'], '2027-01-02')
+        self.assertEqual(result['status'], 'pending')
+        self.assertIsNone(result['draw'])
+        result = previous_day_draw([older], '2027-01-04')
+        self.assertEqual(result['source_date'], '2027-01-03')
+        self.assertEqual(result['status'], 'no_draw')
+
+    def test_previous_day_actual_sunday_result_takes_precedence_over_calendar(self):
+        sunday = {'draw_date': '2027-01-03', 'draw_no': '116000003', 'numbers': [1, 2, 3, 4, 5]}
+        self.assertEqual(previous_day_draw([sunday], '2027-01-04')['draw'], sunday)
+
+    def test_previous_day_rejects_invalid_or_duplicate_results(self):
+        row = {'draw_date': '2027-01-01', 'draw_no': '116000001', 'numbers': [3, 3, 14, 19, 38]}
+        with self.assertRaises(ValueError):
+            previous_day_draw([row], '2027-01-02')
+        row['numbers'] = [3, 5, 14, 19, 38]
+        with self.assertRaises(ValueError):
+            previous_day_draw([row, row], '2027-01-02')
+
     def test_omissions_count_draws_skip_sunday_and_exclude_future(self):
         rows = [{'draw_date': f'2026-11-{day:02}', 'numbers': [1, 2, 3, 4, 5]}
                 for day in (16, 14, 13, 12, 11, 10, 9, 7, 6, 5)]

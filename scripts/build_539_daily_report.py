@@ -15,7 +15,7 @@ pending=True
 import argparse,subprocess,tempfile,shutil
 from datetime import datetime,date,timedelta
 from zoneinfo import ZoneInfo
-from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission,cooccurrence_extremes
+from scripts.daily539_report_data import remaining_groups,star_pairs,choose_target_date,figure_nine,whole_report_counts,omission_groups,longest_omission,cooccurrence_extremes,previous_day_draw
 from scripts.daily539_blank_report import calculate_blank_summaries
 from scripts.daily_report_panels import draw_omission_panel, draw_report_panels, draw_zone_indexes, draw_line_zone_indexes
 from scripts.first_panel_308 import summarize as summarize_first_panel_308, replay as replay_first_panel
@@ -31,6 +31,7 @@ report_date=date.fromisoformat(args.date)
 california=refresh_california(ROOT,report_date.isoformat())
 data=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/calculate_539_daily_report.cjs'),f'--date={report_date.isoformat()}'],cwd=ROOT,text=True,encoding='utf-8'))
 if data['cutoff']['draw_date']>report_date.isoformat():raise ValueError('Future dated source')
+previous_539=previous_day_draw(data['draws'],report_date.isoformat())
 first_panel_replay=replay_first_panel(data['draws'],data['cutoff'],ball_count=39,main_count=5)
 first_panel_308=summarize_first_panel_308(first_panel_replay)
 first_panel_replay['statistics']=first_panel_308
@@ -234,12 +235,35 @@ if combined:
  # Morning-only sources share the bottom band, after all evening calculations.
  mx=bx; my=ay; mw=bw; mh=ah
  rect(mx,my,mw,mh,'#ffffff','#000000')
- txt(mx+6,my+10,'白天 11:00 資料區｜加州天天樂',9,ink,'left')
+ half=mw/2; split=mx+half
+ c.addLiteral('/Artifact <</NumerisBottom /Divider>> BDC')
+ middle_divider(split,my,my+mh)
+ c.addLiteral('EMC')
+ txt(mx+6,my+10,'白天11:00｜加州天天樂',9,ink,'left')
+ txt(split+6,my+10,'前一日今彩539',9,ink,'left')
  line(mx,my+19,mx+mw,my+19)
  ca=california['draw']
- txt(mx+6,my+32,report_date.isoformat()+(f"｜第{ca['draw_no']}期" if ca else '｜當日資料待更新'),9,ink,'left')
- txt(mx+6,my+50,'開出獎號：'+'　'.join(f'{n:02}' for n in ca['numbers']) if ca else '尚未取得當日有效獎號，等待更新。',11,ink,'left')
- txt(mx+6,my+mh-8,'來源：速彩｜以實際公布時間為準',7,ink,'left')
+ txt(mx+6,my+31,report_date.isoformat()+(f"｜第{ca['draw_no']}期" if ca else '｜資料待更新'),8,ink,'left')
+ if ca:
+  txt(mx+6,my+43,'開出獎號',7.5,ink,'left')
+  txt(mx+6,my+58,'　'.join(f'{n:02}' for n in ca['numbers']),13,ink,'left')
+ else:
+  txt(mx+6,my+52,'尚未取得當日有效獎號，等待更新。',8,ink,'left')
+ txt(mx+6,my+mh-8,'來源：速彩｜以實際公布時間為準',6.3,ink,'left')
+ previous=previous_539['draw']
+ c.addLiteral('/Span <</NumerisBottom /Previous539 /NumerisField /DateIssue>> BDC')
+ txt(split+6,my+31,previous_539['source_date']+(f"｜第{previous['draw_no']}期" if previous else ''),8,ink,'left')
+ c.addLiteral('EMC')
+ if previous:
+  txt(split+6,my+43,'開出獎號',7.5,ink,'left')
+  c.addLiteral('/Span <</NumerisBottom /Previous539 /NumerisField /Numbers>> BDC')
+  txt(split+6,my+58,'　'.join(f'{n:02}' for n in previous['numbers']),13,ink,'left')
+  c.addLiteral('EMC')
+ else:
+  c.addLiteral('/Span <</NumerisBottom /Previous539 /NumerisField /Status>> BDC')
+  txt(split+6,my+52,'前一日無開獎' if previous_539['status']=='no_draw' else '尚未取得前一日有效獎號',9,ink,'left')
+  c.addLiteral('EMC')
+ txt(split+6,my+mh-8,'來源：今彩539官方開獎資料',6.3,ink,'left')
  txt(L,10,'今彩539｜上部：晚上 22:00 資料區　下部：白天 11:00 更新區',7,align='left')
  txt(L+TOTAL,10,f"製表日 {report_date.isoformat()}　最新開獎日 {data['cutoff']['draw_date']}（第{data['cutoff']['draw_no']}期）",8,ink,'right')
 else:
@@ -270,6 +294,7 @@ metadata['omission_analysis']={'cutoff_date':data['cutoff']['draw_date'],'refere
 metadata['longest_omission']={'cutoff_date':data['cutoff']['draw_date'],'reference_url':'https://lotto.arclink.com.tw/Lotto39yltj.do','definition':'依最近未出現期數由多至少取最後11名；同漏期依球號升序','items':longest}
 metadata['cooccurrence_extremes']={'draw_count':co['draw_count'],'scope':'全部官網真實資料期數','probability':co['probability'],'expected':co['expected'],'high':co['high'],'low':co['low'],'merged_numbers':sorted({n for p in co['high']+co['low'] for n in p['numbers']}),'definition':'兩碼同期共現次數相對理論期望的 z 值排序，取最高三組與最低三組；隨每日資料更新重算'}
 metadata['california_daily']={key:value for key,value in california.items() if key!='draws'}
+metadata['previous_day_539']=previous_539
 metadata['score_colors']=[{'minimum':minimum,'label':label,'foreground':foreground,'background':background} for minimum,label,foreground,background in score_bands]
 (stage/'latest.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 (stage/'first-panel-replay.json').write_text(json.dumps(first_panel_replay,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')

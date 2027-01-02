@@ -4,6 +4,26 @@ from collections import Counter
 from math import comb, sqrt
 
 
+def previous_day_draw(draws, report_date):
+    """Use the prior calendar day, including explicit missing/no-draw states."""
+    day = date.fromisoformat(report_date) - timedelta(days=1)
+    matches = [row for row in draws if row['draw_date'] == day.isoformat()]
+    if len(matches) > 1:
+        raise ValueError('Conflicting draws for the previous calendar day')
+    draw = None
+    if matches:
+        row = matches[0]
+        numbers = row['numbers']
+        if (not row.get('draw_no') or len(numbers) != 5 or len(set(numbers)) != 5
+                or any(type(n) is not int or not 1 <= n <= 39 for n in numbers)):
+            raise ValueError('Invalid previous-day Daily 539 result')
+        draw = {key: row[key] for key in ('draw_date', 'draw_no', 'numbers')}
+    return {'mode': 'previous_calendar_day', 'report_date': report_date,
+            'source_date': day.isoformat(),
+            'status': 'available' if draw else 'no_draw' if day.weekday() == 6 else 'pending',
+            'draw': draw}
+
+
 def draw_frequencies(draws, ball_count=39):
     """Build frequency counts and appearance positions from the exported draws."""
     frequencies = {n: {'number': n, 'count': 0, 'appearances': []}

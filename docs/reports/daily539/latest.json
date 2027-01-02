@@ -566,7 +566,7 @@
       "star": 3
     }
   ],
-  "generated_at": "2027-01-02T16:38:02.766363+08:00",
+  "generated_at": "2027-01-02T17:08:14.587747+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -2559,5 +2559,22 @@
       "foreground": "#000000",
       "background": "#ffffff"
     }
-  ]
+  ],
+  "previous_day_539": {
+    "mode": "previous_calendar_day",
+    "report_date": "2027-01-02",
+    "source_date": "2027-01-01",
+    "status": "available",
+    "draw": {
+      "draw_date": "2027-01-01",
+      "draw_no": "116000001",
+      "numbers": [
+        3,
+        5,
+        14,
+        19,
+        38
+      ]
+    }
+  }
 }
