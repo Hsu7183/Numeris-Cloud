@@ -56,7 +56,7 @@ def test_latest_308_actual_draws_and_all_printed_copies(folder, source, balls, p
             expected_ids = [r['rank'] for r in data['statistics']['items']] if (panel, part) == (6, 'Lower') else list(range(1, balls + 1))
             assert [printed_value(r) for r in labels] == expected_ids
             assert [r['rank'] for r in labels] == expected_ids
-            assert all(r['size'] == (6.8 if panel == 6 else 6.24) for r in labels)
+            assert all(r['size'] == (8.84 if panel == 6 else 6.24) for r in labels)
         upper = [r for r in marks if (r['panel'], r['part'], r['field']) == (6, 'Upper', 'Number')]
         rank8 = [r for r in marks if (r['panel'], r['field']) == (8, 'Number')]
         assert [printed_value(r) for r in upper] == frequency

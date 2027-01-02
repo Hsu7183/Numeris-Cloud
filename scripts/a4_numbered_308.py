@@ -6,8 +6,10 @@ import json
 import re
 
 LOWER_POSITION_COLUMNS = {39: (1, 3, 5, 7, 9, 11), 49: (2, 4, 6, 8, 10, 12, 14)}
-LOWER_POSITION_SIZE = 5.5
-LOWER_POSITION_BASELINE = 85.5
+LOWER_POSITION_SIZE = 5.5  # Already enlarged from 4.2pt by approximately 30%.
+LOWER_POSITION_BASELINE = 88.5
+SNAPSHOT_INDEX_SIZE = 8.84  # Add the outstanding 30% to the existing 6.8pt.
+RANK_INDEX_SIZE = 6.24  # Already enlarged from 4.8pt by 30%.
 
 
 def calculate(draws, cutoff, *, balls, picks, adjacent_ranking, lower_statistics=None):
@@ -69,7 +71,7 @@ def field(c, panel, part, kind, rank=0, number=0):
         c.addLiteral('EMC')
 
 
-def index(c, height, panel, part, row, x, baseline, *, size=6.24, gray=.72):
+def index(c, height, panel, part, row, x, baseline, *, size=RANK_INDEX_SIZE, gray=.72):
     c.saveState()
     c.setFont('CJK', size)
     c.setFillGray(gray)
@@ -113,7 +115,7 @@ def draw_top(c, height, width, data, *, txt, rect, line, score_style):
         if i:
             line(xx, sy + 16, xx, lower_bottom)
         n = row['number']
-        index(c, height, 6, 'Upper', row, xx + 1, sy + 21.88, size=6.8, gray=.6)
+        index(c, height, 6, 'Upper', row, xx + 1, sy + 23.5, size=SNAPSHOT_INDEX_SIZE, gray=.6)
         with field(c, 6, 'Upper', 'Number', row['rank'], n):
             txt(xx + cellw / 2, sy + 29, f'{n:02}', 8.5, score_style(n)[0])
         with field(c, 6, 'Upper', 'Frequency', row['rank'], n):
@@ -128,9 +130,9 @@ def draw_top(c, height, width, data, *, txt, rect, line, score_style):
         with field(c, 6, 'Upper', 'Gap', row['rank'], n):
             txt(xx + cellw / 2, sy + 47, ('漏' if i == 0 else '') + str(row['gap']), 6)
         lower = data['statistics']['items'][i]
-        index(c, height, 6, 'Lower', lower, xx + 1, sy + 58.88, size=6.8, gray=.6)
+        index(c, height, 6, 'Lower', lower, xx + 1, sy + 60.5, size=SNAPSHOT_INDEX_SIZE, gray=.6)
         with field(c, 6, 'Lower', 'Frequency', lower['rank'], lower['number']):
-            txt(xx + cellw / 2, sy + 62.5, lower['frequency'], 6)
+            txt(xx + cellw / 2, sy + 64.5, lower['frequency'], 6)
         if i + 1 in LOWER_POSITION_COLUMNS.get(data['ball_count'], ()):
             c.saveState()
             c.setFont('CJK', LOWER_POSITION_SIZE)
@@ -139,7 +141,7 @@ def draw_top(c, height, width, data, *, txt, rect, line, score_style):
                 c.drawRightString(xx + cellw - .8, height - LOWER_POSITION_BASELINE, str(i + 1))
             c.restoreState()
 
-    ry, rh = 88, 36
+    ry, rh = 92, 34
     cellw = sw / data['ball_count']
     rect(sx, ry, sw, rh, '#ffffff', '#000000')
     section_mark(c, height, 7, sx + 5, ry + 11)
@@ -151,9 +153,9 @@ def draw_top(c, height, width, data, *, txt, rect, line, score_style):
         if i:
             line(xx, ry + 13, xx, ry + rh)
         with field(c, 7, 'Whole', 'Number', row['rank'], n):
-            txt(xx + cellw / 2, ry + 24.5, f'{n:02}', 8.5, score_style(n)[0])
+            txt(xx + cellw / 2, ry + 24, f'{n:02}', 8.5, score_style(n)[0])
         with field(c, 7, 'Whole', 'Frequency', row['rank'], n):
-            txt(xx + cellw / 2, ry + 31.5, str(row['count']) + ('次' if i == 0 else ''), 6)
+            txt(xx + cellw / 2, ry + 29.9, str(row['count']) + ('次' if i == 0 else ''), 6)
     for i, row in enumerate(data['counts']):
         index(c, height, 7, 'Whole', row, sx + i * cellw + 1, ry + 18.3)
 
@@ -240,7 +242,7 @@ def verify_pdf(page, data):
         if key in actual:
             raise ValueError('Duplicate numbered A4 cell')
         actual[key] = row['number'], printed_value(row)
-        if row['field'] == 'Index' and abs(row['size'] - (6.8 if row['panel'] == 6 else 6.24)) > .001:
+        if row['field'] == 'Index' and abs(row['size'] - (SNAPSHOT_INDEX_SIZE if row['panel'] == 6 else RANK_INDEX_SIZE)) > .001:
             raise ValueError('Wrong numbered A4 watermark size')
     if actual != expected:
         raise ValueError('Numbered A4 cells disagree with latest 308 actual draws')
