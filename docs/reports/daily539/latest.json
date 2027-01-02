@@ -566,7 +566,7 @@
       "star": 3
     }
   ],
-  "generated_at": "2027-01-02T06:12:07.807664+08:00",
+  "generated_at": "2027-01-02T08:52:39.476174+08:00",
   "figure_nine": {
     "columns": [
       {
@@ -2253,42 +2253,43 @@
     }
   ],
   "ai_brief_comparison": {
-    "source_draw_date": "2026-12-31",
+    "source_draw_date": "2027-01-01",
     "groups": [
       {
         "count": 4,
-        "numbers": [
-          9
-        ]
+        "numbers": []
       },
       {
         "count": 3,
         "numbers": [
-          2,
-          3,
-          5
+          5,
+          12
         ]
       },
       {
         "count": 2,
         "numbers": [
           4,
-          8,
+          6,
+          20,
+          30,
           34
         ]
       },
       {
         "count": 1,
         "numbers": [
-          11,
-          16
+          16,
+          27
         ]
       },
       {
         "count": 0,
         "numbers": [
           1,
-          25,
+          14,
+          18,
+          19,
           36,
           37
         ]
@@ -2459,11 +2460,8 @@
     "report_date": "2027-01-02",
     "status": "pending",
     "draw": null,
-    "checked_at": "2027-01-02T06:12:02.331434+08:00",
-    "errors": [
-      "HTTPError",
-      "HTTPError"
-    ]
+    "checked_at": "2027-01-02T08:52:30.674116+08:00",
+    "errors": []
   },
   "score_colors": [
     {
