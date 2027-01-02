@@ -5,6 +5,10 @@ from hashlib import sha256
 import json
 import re
 
+LOWER_POSITION_COLUMNS = {39: (1, 3, 5, 7, 9, 11), 49: (2, 4, 6, 8, 10, 12, 14)}
+LOWER_POSITION_SIZE = 5.5
+LOWER_POSITION_BASELINE = 85.5
+
 
 def calculate(draws, cutoff, *, balls, picks, adjacent_ranking, lower_statistics=None):
     rows = sorted((r for r in draws if r['draw_date'] <= cutoff['draw_date']),
@@ -89,7 +93,8 @@ def draw_top(c, height, width, data, *, txt, rect, line, score_style):
 
     sx, sy, sw, gutter = 20, 16, width - 40, 24
     start, cellw = sx + gutter, (sw - gutter) / data['ball_count']
-    rect(sx, sy, sw, 66, '#ffffff', '#000000')
+    lower_bottom = LOWER_POSITION_BASELINE + 1
+    rect(sx, sy, sw, lower_bottom - sy, '#ffffff', '#000000')
     section_mark(c, height, 6, sx + 5, sy + 11)
     txt(sx + 21, sy + 8, '最後一窗快照｜最新308期頻漏｜' + data['start_date'] + '～' + data['end_date'], 8, '#000000', 'left')
     note = ('只計主號｜6下依原浮水印編號累計'
@@ -98,15 +103,15 @@ def draw_top(c, height, width, data, *, txt, rect, line, score_style):
     txt(sx + sw - 5, sy + 8, note, 6.5, '#000000', 'right')
     line(sx, sy + 16, sx + sw, sy + 16)
     line(sx, sy + 53, sx + sw, sy + 53)
-    line(start, sy + 16, start, sy + 66)
+    line(start, sy + 16, start, lower_bottom)
     with field(c, 6, 'Upper', 'Label'):
         txt(sx + gutter / 2, sy + 34.5, '6上', 9)
     with field(c, 6, 'Lower', 'Label'):
-        txt(sx + gutter / 2, sy + 59.5, '6下', 7.8)
+        txt(sx + gutter / 2, (sy + 53 + lower_bottom) / 2, '6下', 7.8)
     for i, row in enumerate(data['frequency']):
         xx = start + i * cellw
         if i:
-            line(xx, sy + 16, xx, sy + 66)
+            line(xx, sy + 16, xx, lower_bottom)
         n = row['number']
         index(c, height, 6, 'Upper', row, xx + 1, sy + 21.88, size=6.8, gray=.6)
         with field(c, 6, 'Upper', 'Number', row['rank'], n):
@@ -126,6 +131,13 @@ def draw_top(c, height, width, data, *, txt, rect, line, score_style):
         index(c, height, 6, 'Lower', lower, xx + 1, sy + 58.88, size=6.8, gray=.6)
         with field(c, 6, 'Lower', 'Frequency', lower['rank'], lower['number']):
             txt(xx + cellw / 2, sy + 62.5, lower['frequency'], 6)
+        if i + 1 in LOWER_POSITION_COLUMNS.get(data['ball_count'], ()):
+            c.saveState()
+            c.setFont('CJK', LOWER_POSITION_SIZE)
+            c.setFillGray(.6)
+            with field(c, 6, 'Lower', 'Position', lower['rank'], lower['number']):
+                c.drawRightString(xx + cellw - .8, height - LOWER_POSITION_BASELINE, str(i + 1))
+            c.restoreState()
 
     ry, rh = 88, 36
     cellw = sw / data['ball_count']
@@ -163,7 +175,7 @@ def draw_rank_strip(c, height, data, *, x, y, width, row_height, txt, rect, line
 
 def pdf_fields(page):
     """Read marked printed text, including its actual font and position."""
-    active, fields, size, position = None, [], None, (0, 0)
+    active, fields, size, position, gray = None, [], None, (0, 0), None
     for args, op in page.get_contents().operations:
         if op == b'BDC' and '/NumerisPanel' in args[1]:
             a = args[1]
@@ -178,9 +190,13 @@ def pdf_fields(page):
             size = float(args[1])
         elif op == b'Tm':
             position = (float(args[4]), float(args[5]))
+        elif op == b'g':
+            gray = float(args[0])
+        elif op in (b'rg', b'k'):
+            gray = None
         elif active is not None and op == b'Tj':
             active['text'] += str(args[0])
-            active.update(size=size, x=position[0], y=position[1])
+            active.update(size=size, x=position[0], y=position[1], gray=gray)
     return fields
 
 
@@ -212,6 +228,10 @@ def verify_pdf(page, data):
                 value = (item['rank'] if kind == 'Index' else item['number'] if kind == 'Number'
                          else item['gap'] if kind == 'Gap' else item.get('frequency', item.get('count')))
                 expected[panel, part, item['rank'], kind] = (item['number'], value)
+    position_columns = LOWER_POSITION_COLUMNS.get(data['ball_count'], ())
+    for position in position_columns:
+        item = data['statistics']['items'][position - 1]
+        expected[6, 'Lower', item['rank'], 'Position'] = (item['number'], position)
     actual = {}
     for row in rows:
         if row['field'] in ('Section', 'Label'):
@@ -224,3 +244,17 @@ def verify_pdf(page, data):
             raise ValueError('Wrong numbered A4 watermark size')
     if actual != expected:
         raise ValueError('Numbered A4 cells disagree with latest 308 actual draws')
+    from reportlab.pdfbase import pdfmetrics
+    from scripts.report_font import register_report_font
+    font = register_report_font()
+    positions = [row for row in rows if row['field'] == 'Position']
+    if [printed_value(row) for row in positions] != list(position_columns):
+        raise ValueError('Wrong 6-lower positional watermark sequence')
+    cell_width = (float(page.mediabox.width) - 64) / data['ball_count']
+    for position, row in zip(position_columns, positions, strict=True):
+        right = 44 + position * cell_width - .8
+        text_width = pdfmetrics.stringWidth(row['text'], font, LOWER_POSITION_SIZE)
+        if (row['size'] != LOWER_POSITION_SIZE or row['gray'] != .6
+                or abs(row['x'] + text_width - right) > .001
+                or abs(row['y'] - (float(page.mediabox.height) - LOWER_POSITION_BASELINE)) > .001):
+            raise ValueError('6-lower positional watermark must sit at the lower right')
