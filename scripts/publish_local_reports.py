@@ -78,6 +78,7 @@ def public_paths(root):
             'archive/preceding/' + meta['cutoff']['draw_date'] + '.pdf',
             'trends/archive/' + meta['report_date'] + '.pdf'))
     paths.update('docs/reports/539-6-months/latest' + ext for ext in ('.pdf', '.png', '.json'))
+    paths.update('docs/reports/daily539/worksheets/blank-16x9-8up' + ext for ext in ('.pdf', '.png'))
     return sorted(p for p in paths if (root / p).is_file())
 
 
